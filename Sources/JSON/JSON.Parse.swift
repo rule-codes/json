@@ -1,0 +1,121 @@
+import RFC_8259
+
+extension JSON {
+
+    public struct Parse: Sendable {
+        @usableFromInline
+        internal init() {}
+
+        @usableFromInline
+        internal let maxDepth: Int = 512
+    }
+
+    public static var parse: Parse { Parse() }
+}
+
+extension JSON.Parse {
+
+    @inlinable
+    public func callAsFunction(_ string: String) throws(JSON.Error) -> JSON {
+        do throws(IETF.RFC.`8259`.Error) {
+            let value = try JSON.Decode.parse(string, maxDepth: maxDepth)
+            return JSON(value)
+        } catch {
+            throw JSON.Error(error)
+        }
+    }
+
+    @inlinable
+    public func callAsFunction<Bytes>(_ bytes: Bytes) throws(JSON.Error) -> JSON
+    where Bytes: Swift.Collection<Byte>, Bytes: Sendable, Bytes.Index: Sendable {
+        do throws(IETF.RFC.`8259`.Error) {
+            let value = try JSON.Decode.parse(bytes, maxDepth: maxDepth)
+            return JSON(value)
+        } catch {
+            throw JSON.Error(error)
+        }
+    }
+}
+
+extension JSON.Parse {
+
+    @inlinable
+    public func prepared(maxDepth: Int = 512) -> JSON.Prepared {
+        JSON.Prepared(maxDepth: maxDepth)
+    }
+}
+
+extension JSON.Parse {
+
+    @inlinable
+    public func located(maxDepth: Int = 512) -> JSON.Located {
+        JSON.Located(maxDepth: maxDepth)
+    }
+}
+
+extension JSON {
+}
+
+extension JSON.Prepared {
+
+    @inlinable
+    public func parse(_ string: String) throws(JSON.Error) -> JSON {
+        do throws(IETF.RFC.`8259`.Error) {
+            let value = try JSON.Decode.parse(string, maxDepth: maxDepth)
+            return JSON(value)
+        } catch {
+            throw JSON.Error(error)
+        }
+    }
+
+    @inlinable
+    public func parse<Bytes>(_ bytes: Bytes) throws(JSON.Error) -> JSON
+    where Bytes: Swift.Collection<Byte>, Bytes: Sendable, Bytes.Index: Sendable {
+        do throws(IETF.RFC.`8259`.Error) {
+            let value = try JSON.Decode.parse(bytes, maxDepth: maxDepth)
+            return JSON(value)
+        } catch {
+            throw JSON.Error(error)
+        }
+    }
+}
+
+extension JSON {
+}
+
+extension JSON.Located {
+
+    @inlinable
+    public func parse(_ string: String) throws(JSON.Error.Located) -> JSON {
+        do throws(IETF.RFC.`8259`.Error) {
+            let value = try JSON.Decode.parse(string, maxDepth: maxDepth)
+            return JSON(value)
+        } catch let error {
+            throw JSON.Error.Located(JSON.Error(error), at: _offset(of: error))
+        }
+    }
+
+    @inlinable
+    public func parse<Bytes>(_ bytes: Bytes) throws(JSON.Error.Located) -> JSON
+    where Bytes: Swift.Collection<Byte>, Bytes: Sendable, Bytes.Index: Sendable {
+        do throws(IETF.RFC.`8259`.Error) {
+            let value = try JSON.Decode.parse(bytes, maxDepth: maxDepth)
+            return JSON(value)
+        } catch let error {
+            throw JSON.Error.Located(JSON.Error(error), at: _offset(of: error))
+        }
+    }
+}
+
+@usableFromInline
+internal func _offset(of error: IETF.RFC.`8259`.Error) -> Text.Position {
+    switch error {
+    case .unexpectedToken(let pos, _, _): return pos.offset
+    case .unexpectedEndOfInput(let pos, _): return pos.offset
+    case .invalidNumber(let pos, _): return pos.offset
+    case .invalidString(let pos, _): return pos.offset
+    case .invalidUTF8(let pos, _): return pos.offset
+    case .depthExceeded(let pos, _): return pos.offset
+    case .trailingContent(let pos): return pos.offset
+    }
+}
