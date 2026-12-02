@@ -66,7 +66,7 @@ let package = Package(
             url: "https://github.com/rule-codes/either",
             branch: "main"
         ),
-        .package(url: "https://github.com/rule-codes/async-stream", branch: "main"),
+        .package(url: "https://github.com/rule-codes/async", branch: "main", traits: ["Clock"]),
         .package(url: "https://github.com/rule-codes/ascii", branch: "main", traits: ["Coder", "Parser", "Serializer"]),
         .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Carrier", "Map"]),
         .package(url: "https://github.com/rule-codes/ratio", branch: "main", traits: ["Bit", "Ordinal", "Difference"]),
@@ -105,7 +105,7 @@ let package = Package(
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Either", package: "either"),
                 .product(name: "Memory Small", package: "memory-allocation"),
-                .product(name: "Async Stream", package: "async-stream"),
+                .product(name: "Async Stream", package: "async"),
             ]
         ),
         .target(
@@ -136,7 +136,7 @@ let package = Package(
             name: "JSON Tests",
             dependencies: [
                 .target(name: "JSON"),
-                .product(name: "Async Stream", package: "async-stream"),
+                .product(name: "Async Stream", package: "async"),
             ]
         ),
         .testTarget(
