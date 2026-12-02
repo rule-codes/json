@@ -1,4 +1,5 @@
 #if Stream
+import Async_Stream
 import Testing
 
 @testable import JSON

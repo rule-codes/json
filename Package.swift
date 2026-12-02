@@ -135,7 +135,8 @@ let package = Package(
         .testTarget(
             name: "JSON Tests",
             dependencies: [
-                .target(name: "JSON")
+                .target(name: "JSON"),
+                .product(name: "Async Stream", package: "async-stream"),
             ]
         ),
         .testTarget(
