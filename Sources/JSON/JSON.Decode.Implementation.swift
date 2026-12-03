@@ -3,7 +3,6 @@ public import ASCII
 public import Array_Small_Primitive
 import Buffer
 public import Buffer_Linear
-import Buffer_Linear_Primitive
 public import Byte
 public import Index
 public import Lexer
