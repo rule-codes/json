@@ -48,11 +48,6 @@ let package = Package(
             traits: ["Generational", "Memory"]
         ),
         .package(
-            url: "https://github.com/rule-codes/memory-allocation",
-            branch: "main",
-            traits: ["MemorySmall", "MemoryAllocatorArena", "MemoryInline"]
-        ),
-        .package(
             url: "https://github.com/rule-codes/byte",
             branch: "main"
         ),
@@ -67,10 +62,10 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/async", branch: "main", traits: ["Clock"]),
         .package(url: "https://github.com/rule-codes/ascii", branch: "main", traits: ["Coder", "Parser", "Serializer"]),
         .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Carrier", "Map"]),
-        .package(url: "https://github.com/rule-codes/ratio", branch: "main", traits: ["Bit", "Ordinal", "Difference"]),
+        .package(url: "https://github.com/rule-codes/ratio", branch: "main", traits: ["Ordinal", "Difference"]),
         .package(url: "https://github.com/rule-codes/span", branch: "main", traits: ["Iterator"]),
         .package(url: "https://github.com/rule-codes/finite", branch: "main", traits: ["Tagged"]),
-        .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["Lock", "Map", "Shared", "Cursor"]),
+        .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["Lock", "Map", "Shared", "Cursor", "MemorySmall", "MemoryAllocatorArena", "MemoryInline"]),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
     ],
     targets: [
@@ -93,14 +88,14 @@ let package = Package(
                 .product(name: "Storage", package: "storage"),
                 .product(
                     name: "Memory Allocator",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Index", package: "index"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Either", package: "either"),
-                .product(name: "Memory Small", package: "memory-allocation"),
+                .product(name: "Memory Small", package: "memory"),
                 .product(name: "Async Stream", package: "async"),
             ]
         ),
