@@ -17,11 +17,9 @@ let package = Package(
             name: "JSON Foundation Integration",
             targets: ["JSON Foundation Integration"]
         ),
-        .library(name: "JSON Email Address", targets: ["JSON Email Address"]),
         .library(name: "JSON ISO 639", targets: ["JSON ISO 639"]),
     ],
     traits: [
-        .trait(name: "EmailAddress_Standard"),
         .trait(name: "ISO_639"),
         .trait(name: "Stream"),
     ],
@@ -73,9 +71,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/span", branch: "main", traits: ["Iterator"]),
         .package(url: "https://github.com/rule-codes/finite", branch: "main", traits: ["Tagged"]),
         .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["Lock", "Map", "Shared", "Cursor"]),
-        .package(url: "https://github.com/rule-codes/emailaddress-standard", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-6531", branch: "main"),
     ],
     targets: [
         .target(
@@ -116,15 +112,6 @@ let package = Package(
             ]
         ),
         .target(
-            name: "JSON Email Address",
-            dependencies: [
-                .target(name: "JSON"),
-                .product(name: "Either", package: "either"),
-                .product(name: "EmailAddress Standard", package: "emailaddress-standard"),
-                .product(name: "RFC 6531", package: "ietf-rfc-6531"),
-            ]
-        ),
-        .target(
             name: "JSON ISO 639",
             dependencies: [
                 .target(name: "JSON"),
@@ -144,16 +131,6 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .target(name: "JSON Foundation Integration"),
-            ]
-        ),
-        .testTarget(
-            name: "JSON Email Address Tests",
-            dependencies: [
-                .target(name: "JSON"),
-                .target(name: "JSON Email Address"),
-                .product(name: "Either", package: "either"),
-                .product(name: "EmailAddress Standard", package: "emailaddress-standard"),
-                .product(name: "RFC 6531", package: "ietf-rfc-6531"),
             ]
         ),
         .testTarget(
