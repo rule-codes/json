@@ -26,14 +26,15 @@ extension JSON {
                 )
 
             case .unexpectedEndOfInput(let pos, _):
-                if pos.offset == .zero {
-                    self = .emptyInput
-                } else {
-                    self = .invalidSyntax(
-                        message: "Unexpected end of input",
-                        location: pos.location
-                    )
-                }
+                self =
+                    if pos.offset == .zero {
+                        .emptyInput
+                    } else {
+                        .invalidSyntax(
+                            message: "Unexpected end of input",
+                            location: pos.location
+                        )
+                    }
 
             case .invalidNumber(let pos, let reason):
                 self = .invalidSyntax(

@@ -10,9 +10,10 @@ extension JSON.Decode {
     @inlinable
     public static func parse<C: Swift.Collection & Sendable>(
         _ bytes: C,
-        maxDepth: Int = 512
+        maxDepth: Cardinal = 512
     ) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value
     where C.Element == Byte, C.Index: Sendable {
+        let maxDepth = Int(clamping: maxDepth)
         var parserError: IETF.RFC.`8259`.Error? = nil
         let fastResult: IETF.RFC.`8259`.Value? =
             bytes.withContiguousStorageIfAvailable {
@@ -44,7 +45,7 @@ extension JSON.Decode {
     @inlinable
     public static func parse(
         _ string: String,
-        maxDepth: Int = 512
+        maxDepth: Cardinal = 512
     ) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
         let byteArray = [Byte](utf8: string)
         return try parse(byteArray, maxDepth: maxDepth)
@@ -56,9 +57,43 @@ extension JSON.Decode {
     @inlinable
     public static func parse(
         _ string: Substring,
-        maxDepth: Int = 512
+        maxDepth: Cardinal = 512
     ) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
         let byteArray: [Byte] = string.utf8.map(Byte.init(bitPattern:))
         return try parse(byteArray, maxDepth: maxDepth)
+    }
+}
+
+extension JSON.Decode {
+
+    @available(*, deprecated, message: "rewrite: parse($0, maxDepth: Cardinal(UInt(clamping: $1)))")
+    @_disfavoredOverload
+    @inlinable
+    public static func parse<C: Swift.Collection & Sendable>(
+        _ bytes: C,
+        maxDepth: some BinaryInteger
+    ) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value
+    where C.Element == Byte, C.Index: Sendable {
+        try parse(bytes, maxDepth: Cardinal(UInt(clamping: maxDepth)))
+    }
+
+    @available(*, deprecated, message: "rewrite: parse($0, maxDepth: Cardinal(UInt(clamping: $1)))")
+    @_disfavoredOverload
+    @inlinable
+    public static func parse(
+        _ string: String,
+        maxDepth: some BinaryInteger
+    ) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
+        try parse(string, maxDepth: Cardinal(UInt(clamping: maxDepth)))
+    }
+
+    @available(*, deprecated, message: "rewrite: parse($0, maxDepth: Cardinal(UInt(clamping: $1)))")
+    @_disfavoredOverload
+    @inlinable
+    public static func parse(
+        _ string: Substring,
+        maxDepth: some BinaryInteger
+    ) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
+        try parse(string, maxDepth: Cardinal(UInt(clamping: maxDepth)))
     }
 }

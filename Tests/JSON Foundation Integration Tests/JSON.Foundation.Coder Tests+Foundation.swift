@@ -3,7 +3,7 @@ import JSON
 
 @testable import JSON_Foundation_Integration
 
-enum FoundationFixture {
+enum Fixture {
 
     static func parse<Value>(
         _ coder: JSON.Foundation.Coder<Value>,

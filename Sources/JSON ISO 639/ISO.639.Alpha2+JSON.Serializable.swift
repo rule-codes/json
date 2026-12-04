@@ -39,7 +39,7 @@
 
         @inlinable
         public static func deserialize(
-            events: inout JSON.Span.EventStream
+            events: inout JSON.Span.Stream
         ) throws(JSON.Error) -> ISO.`639`.Alpha2 {
             try validated(try String.deserialize(events: &events))
         }

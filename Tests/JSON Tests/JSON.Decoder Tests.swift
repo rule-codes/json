@@ -92,7 +92,12 @@ extension Retry {
         var container = try decoder.unkeyedContainer()
         self.before = container.currentIndex
 
-        self.failed = (try? container.decode(Int.self)) == nil
+        do {
+            _ = try container.decode(Int.self)
+            self.failed = false
+        } catch {
+            self.failed = true
+        }
         self.afterFailure = container.currentIndex
         self.text = try container.decode(String.self)
         self.afterSuccess = container.currentIndex
@@ -109,7 +114,9 @@ extension Nested {
     fileprivate init(from decoder: any Decoder) throws {
         var container = try decoder.unkeyedContainer()
 
-        _ = try? container.nestedContainer(keyedBy: Year.self)
+        do {
+            _ = try container.nestedContainer(keyedBy: Year.self)
+        } catch {}
         self.afterFailure = container.currentIndex
         self.value = try container.decode(Int.self)
         self.afterSuccess = container.currentIndex
@@ -126,7 +133,9 @@ extension Deep {
     fileprivate init(from decoder: any Decoder) throws {
         var container = try decoder.unkeyedContainer()
 
-        _ = try? container.nestedUnkeyedContainer()
+        do {
+            _ = try container.nestedUnkeyedContainer()
+        } catch {}
         self.afterFailure = container.currentIndex
         self.value = try container.decode(Int.self)
         self.afterSuccess = container.currentIndex

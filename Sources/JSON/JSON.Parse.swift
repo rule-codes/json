@@ -7,7 +7,7 @@ extension JSON {
         internal init() {}
 
         @usableFromInline
-        internal let maxDepth: Int = 512
+        internal let maxDepth: Cardinal = 512
     }
 
     public static var parse: Parse { Parse() }
@@ -40,16 +40,30 @@ extension JSON.Parse {
 extension JSON.Parse {
 
     @inlinable
-    public func prepared(maxDepth: Int = 512) -> JSON.Prepared {
+    public func prepared(maxDepth: Cardinal = 512) -> JSON.Prepared {
         JSON.Prepared(maxDepth: maxDepth)
+    }
+
+    @available(*, deprecated, message: "rewrite: prepared(maxDepth: Cardinal(UInt(clamping: $0)))")
+    @_disfavoredOverload
+    @inlinable
+    public func prepared(maxDepth: some BinaryInteger) -> JSON.Prepared {
+        prepared(maxDepth: Cardinal(UInt(clamping: maxDepth)))
     }
 }
 
 extension JSON.Parse {
 
     @inlinable
-    public func located(maxDepth: Int = 512) -> JSON.Located {
+    public func located(maxDepth: Cardinal = 512) -> JSON.Located {
         JSON.Located(maxDepth: maxDepth)
+    }
+
+    @available(*, deprecated, message: "rewrite: located(maxDepth: Cardinal(UInt(clamping: $0)))")
+    @_disfavoredOverload
+    @inlinable
+    public func located(maxDepth: some BinaryInteger) -> JSON.Located {
+        located(maxDepth: Cardinal(UInt(clamping: maxDepth)))
     }
 }
 

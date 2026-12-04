@@ -6,18 +6,35 @@ extension JSON {
 
     public struct Coder: Sendable {
 
-        public let maxDepth: Int
+        public let maxDepth: Cardinal
 
         public let encodeOptions: IETF.RFC.`8259`.Encode.Options
 
         @inlinable
         public init(
-            maxDepth: Int = 512,
+            maxDepth: Cardinal = 512,
             encodeOptions: IETF.RFC.`8259`.Encode.Options = IETF.RFC.`8259`.Encode.Options()
         ) {
             self.maxDepth = maxDepth
             self.encodeOptions = encodeOptions
         }
+    }
+}
+
+extension JSON.Coder {
+
+    @available(*, deprecated, message: "rewrite: .init(maxDepth: Cardinal(UInt(clamping: $0)))")
+    @_disfavoredOverload
+    @inlinable
+    public init(maxDepth: some BinaryInteger) {
+        self.init(maxDepth: Cardinal(UInt(clamping: maxDepth)))
+    }
+
+    @available(*, deprecated, message: "rewrite: .init(maxDepth: Cardinal(UInt(clamping: $0)), encodeOptions: $1)")
+    @_disfavoredOverload
+    @inlinable
+    public init(maxDepth: some BinaryInteger, encodeOptions: IETF.RFC.`8259`.Encode.Options) {
+        self.init(maxDepth: Cardinal(UInt(clamping: maxDepth)), encodeOptions: encodeOptions)
     }
 }
 
@@ -34,7 +51,7 @@ extension JSON.Coder: Coder::Coding {
     ) throws(Failure) -> IETF.RFC.`8259`.Value {
         let value: IETF.RFC.`8259`.Value
         do throws(IETF.RFC.`8259`.Error) {
-            value = try JSON.Decode.Implementation.parse(input, maxDepth: maxDepth)
+            value = try JSON.Decode.Implementation.parse(input, maxDepth: Int(clamping: maxDepth))
         } catch {
             throw .left(error)
         }

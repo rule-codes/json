@@ -12,8 +12,8 @@ Use this package when you read or write JSON text in Swift and want typed errors
 - Reading a missing key, an index out of range, or a key or index on the wrong kind of value gives `JSON.null`. Navigation never traps.
 - A parsed object keeps its members in order, repeated keys included. Looking up a repeated key, and decoding a `Decodable` type, reads its first value.
 - Encoding an `Encodable` type that writes the same key twice keeps the last value.
-- Output is compact unless pretty printing is on. Pretty printing puts each member and element on its own line, indents with two spaces by default, and writes a space after each colon. Empty arrays and objects stay on one line.
-- With `sortKeys`, keys are ordered by their UTF-8 bytes, not by Unicode collation.
+- Output is compact (`layout: .compacted`) unless it is indented (`layout: .indented`). An indented layout puts each member and element on its own line, indents with two spaces by default, and writes a space after each colon. Empty arrays and objects stay on one line.
+- With `keys: .sorted`, keys are ordered by their UTF-8 bytes, not by Unicode collation.
 - Strings are written as UTF-8 without escaping non-ASCII characters. Quote, backslash and control characters are escaped, with the short form where JSON has one and a lowercase hex escape otherwise. A slash is escaped only when `escapeSlashes` is true.
 - `JSON.decode(_:from:)` checks the whole text first, as strictly as the parser. Malformed text fails even inside members the type never reads. Members the type doesn't ask for are skipped and never built.
 - Decoding never converts between strings, booleans and numbers. An integer type accepts a number with no fractional part, however it is written, so `1e2` decodes as 100. A fractional number or one out of the target's range fails as corrupted data. A number too large for `Float` fails, and one too small rounds to zero.
