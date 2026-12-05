@@ -1,4 +1,4 @@
-import RFC_8259
+import IETF_RFC_8259
 
 extension JSON.Decoder {
 
@@ -8,18 +8,18 @@ extension JSON.Decoder {
 
         internal let bytes: [Byte]
 
-        internal let maxDepth: Int
+        internal let depth: Int
 
         /// Counts what is built from the text, for tests; nil otherwise.
         internal let tally: Tally?
 
         /// Checks `bytes` as strictly as `JSON.Decode.parse` does, building nothing.
-        internal init(_ bytes: [Byte], maxDepth: Int, tally: Tally? = nil) throws(IETF.RFC.`8259`.Error) {
+        internal init(_ bytes: [Byte], depth: Int, tally: Tally? = nil) throws(IETF.RFC.`8259`.Error) {
             try bytes.withUnsafeBufferPointer { (buffer: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
-                try unsafe JSON.Decode.Implementation.check(buffer.span, maxDepth: maxDepth)
+                try unsafe JSON.Decode.Implementation.check(buffer.span, depth: depth)
             }
             self.bytes = bytes
-            self.maxDepth = maxDepth
+            self.depth = depth
             self.tally = tally
         }
     }
@@ -37,7 +37,7 @@ extension JSON.Decoder.Document {
     /// The value in `range`, built in full.
     internal func value(_ range: Range<Int>) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
         let value = try bytes.withUnsafeBufferPointer { (buffer: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
-            try unsafe JSON.Decode.Implementation.parse(UnsafeBufferPointer(rebasing: buffer[range]).span, maxDepth: maxDepth)
+            try unsafe JSON.Decode.Implementation.parse(UnsafeBufferPointer(rebasing: buffer[range]).span, depth: depth)
         }
         tally?.built += value.size
         return value
@@ -49,7 +49,7 @@ extension JSON.Decoder.Document {
         let members = try bytes.withUnsafeBufferPointer { (buffer: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
             try unsafe JSON.Decode.Implementation.members(
                 UnsafeBufferPointer(rebasing: buffer[range]).span,
-                maxDepth: maxDepth,
+                depth: depth,
                 offsetBy: range.lowerBound
             )
         }
@@ -63,7 +63,7 @@ extension JSON.Decoder.Document {
         return try bytes.withUnsafeBufferPointer { (buffer: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
             try unsafe JSON.Decode.Implementation.elements(
                 UnsafeBufferPointer(rebasing: buffer[range]).span,
-                maxDepth: maxDepth,
+                depth: depth,
                 offsetBy: range.lowerBound
             )
         }

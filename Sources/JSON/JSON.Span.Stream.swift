@@ -1,4 +1,4 @@
-import RFC_8259
+import IETF_RFC_8259
 
 extension JSON.Span {
 
@@ -10,8 +10,8 @@ extension JSON.Span {
 
         @inlinable
         @_lifetime(borrow bytes)
-        public init(_ bytes: borrowing Swift.Span<Byte>, maxDepth: Cardinal = 512) {
-            self.inner = Lexer.Pull.Stream<IETF.RFC.`8259`.Pull.Tokens>(bytes, limit: Int(clamping: maxDepth))
+        public init(_ bytes: borrowing Swift.Span<Byte>, depth: Cardinal = 512) {
+            self.inner = Lexer.Pull.Stream<IETF.RFC.`8259`.Pull.Tokens>.init(bytes, limit: Cardinal(UInt(clamping: Int(clamping: depth))))
         }
     }
 }
@@ -124,12 +124,19 @@ extension JSON.Span.Stream {
 
 extension JSON.Span.Stream {
 
-    @available(*, deprecated, message: "rewrite: .init($0, maxDepth: Cardinal(UInt(clamping: $1)))")
+    @available(*, deprecated, renamed: "init(_:depth:)")
+    @inlinable
+    @_lifetime(borrow bytes)
+    public init(_ bytes: borrowing Swift.Span<Byte>, maxDepth: Cardinal) {
+        self.init(bytes, depth: maxDepth)
+    }
+
+    @available(*, deprecated, message: "rewrite: .init($0, depth: Cardinal(UInt(clamping: $1)))")
     @_disfavoredOverload
     @inlinable
     @_lifetime(borrow bytes)
     public init(_ bytes: borrowing Swift.Span<Byte>, maxDepth: some BinaryInteger) {
-        self.init(bytes, maxDepth: Cardinal(UInt(clamping: maxDepth)))
+        self.init(bytes, depth: Cardinal(UInt(clamping: maxDepth)))
     }
 
     @available(*, deprecated, renamed: "string()")

@@ -64,7 +64,7 @@ let package = Package(
         .target(
             name: "JSON",
             dependencies: [
-                .product(name: "RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
                 .product(name: "Parser", package: "parser"),
                 .product(name: "Array", package: "array"),
                 .product(name: "Buffer", package: "buffer"),

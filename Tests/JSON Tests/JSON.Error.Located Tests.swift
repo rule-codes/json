@@ -10,19 +10,19 @@ struct `JSON.Error.Located Tests` {
         let offset: Int
     }
 
-    private func failure(_ text: String, maxDepth: Cardinal = 512) -> Failure? {
+    private func failure(_ text: String, depth: Cardinal = 512) -> Failure? {
         do throws(JSON.Error.Located) {
-            _ = try JSON.parse.located(maxDepth: maxDepth).parse(text)
+            _ = try JSON.parse.located(depth: depth).parse(text)
             return nil
         } catch {
             return Failure(error: error.error, offset: Int(bitPattern: error.offset))
         }
     }
 
-    private func failure(bytes text: String, maxDepth: Cardinal = 512) -> Failure? {
+    private func failure(bytes text: String, depth: Cardinal = 512) -> Failure? {
         let bytes = [Byte](utf8: text)
         do throws(JSON.Error.Located) {
-            _ = try JSON.parse.located(maxDepth: maxDepth).parse(bytes)
+            _ = try JSON.parse.located(depth: depth).parse(bytes)
             return nil
         } catch {
             return Failure(error: error.error, offset: Int(bitPattern: error.offset))
@@ -83,8 +83,8 @@ struct `JSON.Error.Located Tests` {
 
     @Test
     func `nesting past the limit reports the depth failure`() {
-        let found = failure("[[[[1]]]]", maxDepth: 2)
+        let found = failure("[[[[1]]]]", depth: 2)
         #expect(found?.error == .depthExceeded(limit: 2))
-        #expect(failure(bytes: "[[[[1]]]]", maxDepth: 2) == found)
+        #expect(failure(bytes: "[[[[1]]]]", depth: 2) == found)
     }
 }

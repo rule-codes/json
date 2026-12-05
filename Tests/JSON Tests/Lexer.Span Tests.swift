@@ -328,7 +328,7 @@ extension `JSON.Decode Tests` {
             let value = try JSON.Decode.parse(json)
             #expect(value.array != nil)
             #expect(throws: IETF.RFC.`8259`.Error.self) {
-                try JSON.Decode.parse(json, maxDepth: 5)
+                try JSON.Decode.parse(json, depth: 5)
             }
         }
 

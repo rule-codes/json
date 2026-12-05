@@ -7,7 +7,7 @@ public import Index
 public import Lexer
 public import Memory
 public import Memory_Small
-public import RFC_8259
+public import IETF_RFC_8259
 public import Storage
 
 @usableFromInline
@@ -25,17 +25,17 @@ extension JSON.Decode {
         internal var depth: Int
 
         @usableFromInline
-        internal let maxDepth: Int
+        internal let limit: Int
 
         @usableFromInline
         internal var stringScratch: [UInt8]
 
         @inlinable
         @_lifetime(borrow bytes)
-        package init(_ bytes: borrowing Swift.Span<Byte>, maxDepth: Int) {
+        package init(_ bytes: borrowing Swift.Span<Byte>, depth: Int) {
             self.scanner = Lexer::Lexer.Scanner(bytes)
             self.depth = 0
-            self.maxDepth = maxDepth
+            self.limit = depth
             var scratch: [UInt8] = []
             scratch.reserveCapacity(64)
             self.stringScratch = scratch
@@ -48,9 +48,9 @@ extension JSON.Decode.Implementation {
     @inlinable
     package static func parse(
         _ bytes: borrowing Swift.Span<Byte>,
-        maxDepth: Int
+        depth: Int
     ) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
-        var parser = JSON.Decode.Implementation(bytes, maxDepth: maxDepth)
+        var parser = JSON.Decode.Implementation(bytes, depth: depth)
         return try parser.parse()
     }
 
@@ -138,8 +138,8 @@ extension JSON.Decode.Implementation {
     @_lifetime(self: copy self)
     mutating func parseArray() throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
         depth += 1
-        if depth > maxDepth {
-            throw .depthExceeded(at: currentPosition(), limit: maxDepth)
+        if depth > limit {
+            throw .depthExceeded(at: currentPosition(), limit: limit)
         }
         defer { depth -= 1 }
 
@@ -187,8 +187,8 @@ extension JSON.Decode.Implementation {
     @_lifetime(self: copy self)
     mutating func parseObject() throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
         depth += 1
-        if depth > maxDepth {
-            throw .depthExceeded(at: currentPosition(), limit: maxDepth)
+        if depth > limit {
+            throw .depthExceeded(at: currentPosition(), limit: limit)
         }
         defer { depth -= 1 }
 
@@ -613,7 +613,7 @@ extension JSON.Decode.Implementation {
 
         case .quotationMark, .hyphen, .`0`...ASCII.Code.`9`, .n, .t, .f:
             var depth = self.depth
-            try IETF.RFC.`8259`.Pull.Tokens.skip(value: &scanner, depth: &depth, limit: maxDepth)
+            try IETF.RFC.`8259`.Pull.Tokens.skip(value: &scanner, depth: &depth, limit: limit)
 
         default:
             throw .unexpectedToken(at: currentPosition(), found: .unknown(code.byte), expected: .value)
@@ -661,8 +661,8 @@ extension JSON.Decode.Implementation {
         skipWhitespace()
         scanner.advance()
         depth += 1
-        if depth > maxDepth {
-            throw .depthExceeded(at: currentPosition(), limit: maxDepth)
+        if depth > limit {
+            throw .depthExceeded(at: currentPosition(), limit: limit)
         }
         skipWhitespace()
         guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)), code == closer else { return true }
@@ -729,8 +729,8 @@ extension JSON.Decode.Implementation {
 
     /// Checks that `bytes` hold one value and nothing after it, building nothing.
     @inlinable
-    package static func check(_ bytes: borrowing Swift.Span<Byte>, maxDepth: Int) throws(IETF.RFC.`8259`.Error) {
-        var parser = JSON.Decode.Implementation(bytes, maxDepth: maxDepth)
+    package static func check(_ bytes: borrowing Swift.Span<Byte>, depth: Int) throws(IETF.RFC.`8259`.Error) {
+        var parser = JSON.Decode.Implementation(bytes, depth: depth)
         try parser.skip()
         parser.skipWhitespace()
         if !parser.scanner.isAtEnd {
@@ -742,10 +742,10 @@ extension JSON.Decode.Implementation {
     @inlinable
     package static func members(
         _ bytes: borrowing Swift.Span<Byte>,
-        maxDepth: Int,
+        depth: Int,
         offsetBy base: Int
     ) throws(IETF.RFC.`8259`.Error) -> [(key: String, range: Range<Int>)] {
-        var parser = JSON.Decode.Implementation(bytes, maxDepth: maxDepth)
+        var parser = JSON.Decode.Implementation(bytes, depth: depth)
         return try parser.members(offsetBy: base)
     }
 
@@ -753,10 +753,10 @@ extension JSON.Decode.Implementation {
     @inlinable
     package static func elements(
         _ bytes: borrowing Swift.Span<Byte>,
-        maxDepth: Int,
+        depth: Int,
         offsetBy base: Int
     ) throws(IETF.RFC.`8259`.Error) -> [Range<Int>] {
-        var parser = JSON.Decode.Implementation(bytes, maxDepth: maxDepth)
+        var parser = JSON.Decode.Implementation(bytes, depth: depth)
         return try parser.elements(offsetBy: base)
     }
 }

@@ -1,13 +1,18 @@
-import RFC_8259
+import IETF_RFC_8259
 
 extension JSON {
     public struct Prepared: Sendable {
 
-        public let maxDepth: Cardinal
+        public let depth: Cardinal
 
         @usableFromInline
-        internal init(maxDepth: Cardinal) {
-            self.maxDepth = maxDepth
+        internal init(depth: Cardinal) {
+            self.depth = depth
         }
     }
+}
+
+extension JSON.Prepared {
+    @available(*, deprecated, renamed: "depth")
+    public var maxDepth: Cardinal { depth }
 }

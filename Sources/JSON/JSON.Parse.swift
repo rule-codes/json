@@ -1,4 +1,4 @@
-import RFC_8259
+import IETF_RFC_8259
 
 extension JSON {
 
@@ -7,7 +7,7 @@ extension JSON {
         internal init() {}
 
         @usableFromInline
-        internal let maxDepth: Cardinal = 512
+        internal let depth: Cardinal = 512
     }
 
     public static var parse: Parse { Parse() }
@@ -18,7 +18,7 @@ extension JSON.Parse {
     @inlinable
     public func callAsFunction(_ string: String) throws(JSON.Error) -> JSON {
         do throws(IETF.RFC.`8259`.Error) {
-            let value = try JSON.Decode.parse(string, maxDepth: maxDepth)
+            let value = try JSON.Decode.parse(string, depth: depth)
             return JSON(value)
         } catch {
             throw JSON.Error(error)
@@ -29,7 +29,7 @@ extension JSON.Parse {
     public func callAsFunction<Bytes>(_ bytes: Bytes) throws(JSON.Error) -> JSON
     where Bytes: Swift.Collection<Byte>, Bytes: Sendable, Bytes.Index: Sendable {
         do throws(IETF.RFC.`8259`.Error) {
-            let value = try JSON.Decode.parse(bytes, maxDepth: maxDepth)
+            let value = try JSON.Decode.parse(bytes, depth: depth)
             return JSON(value)
         } catch {
             throw JSON.Error(error)
@@ -40,30 +40,42 @@ extension JSON.Parse {
 extension JSON.Parse {
 
     @inlinable
-    public func prepared(maxDepth: Cardinal = 512) -> JSON.Prepared {
-        JSON.Prepared(maxDepth: maxDepth)
+    public func prepared(depth: Cardinal = 512) -> JSON.Prepared {
+        JSON.Prepared(depth: depth)
     }
 
-    @available(*, deprecated, message: "rewrite: prepared(maxDepth: Cardinal(UInt(clamping: $0)))")
+    @available(*, deprecated, renamed: "prepared(depth:)")
+    @inlinable
+    public func prepared(maxDepth: Cardinal) -> JSON.Prepared {
+        prepared(depth: maxDepth)
+    }
+
+    @available(*, deprecated, message: "rewrite: prepared(depth: Cardinal(UInt(clamping: $0)))")
     @_disfavoredOverload
     @inlinable
     public func prepared(maxDepth: some BinaryInteger) -> JSON.Prepared {
-        prepared(maxDepth: Cardinal(UInt(clamping: maxDepth)))
+        prepared(depth: Cardinal(UInt(clamping: maxDepth)))
     }
 }
 
 extension JSON.Parse {
 
     @inlinable
-    public func located(maxDepth: Cardinal = 512) -> JSON.Located {
-        JSON.Located(maxDepth: maxDepth)
+    public func located(depth: Cardinal = 512) -> JSON.Located {
+        JSON.Located(depth: depth)
     }
 
-    @available(*, deprecated, message: "rewrite: located(maxDepth: Cardinal(UInt(clamping: $0)))")
+    @available(*, deprecated, renamed: "located(depth:)")
+    @inlinable
+    public func located(maxDepth: Cardinal) -> JSON.Located {
+        located(depth: maxDepth)
+    }
+
+    @available(*, deprecated, message: "rewrite: located(depth: Cardinal(UInt(clamping: $0)))")
     @_disfavoredOverload
     @inlinable
     public func located(maxDepth: some BinaryInteger) -> JSON.Located {
-        located(maxDepth: Cardinal(UInt(clamping: maxDepth)))
+        located(depth: Cardinal(UInt(clamping: maxDepth)))
     }
 }
 
@@ -75,7 +87,7 @@ extension JSON.Prepared {
     @inlinable
     public func parse(_ string: String) throws(JSON.Error) -> JSON {
         do throws(IETF.RFC.`8259`.Error) {
-            let value = try JSON.Decode.parse(string, maxDepth: maxDepth)
+            let value = try JSON.Decode.parse(string, depth: depth)
             return JSON(value)
         } catch {
             throw JSON.Error(error)
@@ -86,7 +98,7 @@ extension JSON.Prepared {
     public func parse<Bytes>(_ bytes: Bytes) throws(JSON.Error) -> JSON
     where Bytes: Swift.Collection<Byte>, Bytes: Sendable, Bytes.Index: Sendable {
         do throws(IETF.RFC.`8259`.Error) {
-            let value = try JSON.Decode.parse(bytes, maxDepth: maxDepth)
+            let value = try JSON.Decode.parse(bytes, depth: depth)
             return JSON(value)
         } catch {
             throw JSON.Error(error)
@@ -102,7 +114,7 @@ extension JSON.Located {
     @inlinable
     public func parse(_ string: String) throws(JSON.Error.Located) -> JSON {
         do throws(IETF.RFC.`8259`.Error) {
-            let value = try JSON.Decode.parse(string, maxDepth: maxDepth)
+            let value = try JSON.Decode.parse(string, depth: depth)
             return JSON(value)
         } catch let error {
             throw JSON.Error.Located(JSON.Error(error), at: _offset(of: error))
@@ -113,7 +125,7 @@ extension JSON.Located {
     public func parse<Bytes>(_ bytes: Bytes) throws(JSON.Error.Located) -> JSON
     where Bytes: Swift.Collection<Byte>, Bytes: Sendable, Bytes.Index: Sendable {
         do throws(IETF.RFC.`8259`.Error) {
-            let value = try JSON.Decode.parse(bytes, maxDepth: maxDepth)
+            let value = try JSON.Decode.parse(bytes, depth: depth)
             return JSON(value)
         } catch let error {
             throw JSON.Error.Located(JSON.Error(error), at: _offset(of: error))

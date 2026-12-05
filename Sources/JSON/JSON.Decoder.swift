@@ -1,4 +1,4 @@
-import RFC_8259
+import IETF_RFC_8259
 
 extension JSON {
 
@@ -114,7 +114,7 @@ extension JSON {
     ) throws(Swift.DecodingError) -> T {
         let document: JSON.Decoder.Document
         do throws(IETF.RFC.`8259`.Error) {
-            document = try JSON.Decoder.Document(Swift.Array(bytes), maxDepth: 512, tally: tally)
+            document = try JSON.Decoder.Document(Swift.Array(bytes), depth: 512, tally: tally)
         } catch {
             throw .dataCorrupted(
                 DecodingError.Context(codingPath: [], debugDescription: "The given data was not valid JSON.", underlyingError: error)

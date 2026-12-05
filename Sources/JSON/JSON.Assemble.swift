@@ -1,4 +1,4 @@
-public import RFC_8259
+public import IETF_RFC_8259
 
 extension JSON {
 
@@ -18,7 +18,7 @@ extension JSON.Assemble: Lexer.Pull.Assemble.Strategy {
         bytes: Swift.Span<Byte>,
         limit: Int
     ) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
-        try JSON.Decode.Implementation.parse(bytes, maxDepth: limit)
+        try JSON.Decode.Implementation.parse(bytes, depth: limit)
     }
 
     @inlinable
