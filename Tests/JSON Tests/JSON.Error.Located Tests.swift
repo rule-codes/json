@@ -10,7 +10,7 @@ struct `JSON.Error.Located Tests` {
         let offset: Int
     }
 
-    private func failure(_ text: String, maxDepth: Int = 512) -> Failure? {
+    private func failure(_ text: String, maxDepth: Cardinal = 512) -> Failure? {
         do throws(JSON.Error.Located) {
             _ = try JSON.parse.located(maxDepth: maxDepth).parse(text)
             return nil
@@ -19,7 +19,7 @@ struct `JSON.Error.Located Tests` {
         }
     }
 
-    private func failure(bytes text: String, maxDepth: Int = 512) -> Failure? {
+    private func failure(bytes text: String, maxDepth: Cardinal = 512) -> Failure? {
         let bytes = [Byte](utf8: text)
         do throws(JSON.Error.Located) {
             _ = try JSON.parse.located(maxDepth: maxDepth).parse(bytes)

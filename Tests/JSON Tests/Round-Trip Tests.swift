@@ -4,7 +4,7 @@ import Testing
 
 extension `JSON.Coder Tests` {
     @Suite
-    struct RoundTrip {
+    struct `Round Trip` {
 
         @Test
         func `Round-trip simple values`() throws {

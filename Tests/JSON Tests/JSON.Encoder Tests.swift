@@ -153,7 +153,7 @@ extension `JSON.Encoder Tests` {
 
 extension `JSON.Encoder Tests`.Test {
     @Suite
-    struct RoundTrip {
+    struct `Round Trip` {
 
         @Test
         func `round-trips primitives`() throws {

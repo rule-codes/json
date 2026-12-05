@@ -16,7 +16,7 @@ extension `Number Original Tests`.`Number Original` {
     @Suite struct `Decode` {}
 }
 
-private func pullNumber(_ text: String) throws -> IETF.RFC.`8259`.Number {
+private func pullNumber(_ text: String) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Number {
     let bytes: [Byte] = text.utf8.map(Byte.init(bitPattern:))
     return try bytes.withUnsafeBufferPointer {
         (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Number in
@@ -27,7 +27,7 @@ private func pullNumber(_ text: String) throws -> IETF.RFC.`8259`.Number {
     }
 }
 
-private func decodeNumber(_ text: String) throws -> IETF.RFC.`8259`.Number {
+private func decodeNumber(_ text: String) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Number {
     let bytes: [Byte] = text.utf8.map(Byte.init(bitPattern:))
     let value = try JSON.Decode.parse(bytes)
     guard case .number(let number) = value else {

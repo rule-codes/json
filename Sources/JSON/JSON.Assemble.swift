@@ -32,7 +32,7 @@ extension JSON.Assemble: Lexer.Pull.Assemble.Strategy {
 extension JSON.Assemble {
 
     @inlinable
-    package static func from(_ events: inout JSON.Span.EventStream) throws(JSON.Error) -> JSON {
+    package static func from(_ events: inout JSON.Span.Stream) throws(JSON.Error) -> JSON {
         do throws(IETF.RFC.`8259`.Error) {
             let value = try Lexer.Pull.Assemble.from(&events.inner, strategy: JSON.Assemble.self)
             return JSON(value)

@@ -20,6 +20,11 @@
     extension JSON.ND {
 
         @usableFromInline
+        // swift-linter:disable:next unchecked sendable without reason
+        // REASON: each State belongs to the one iterator `JSON.ND.stream(_:)` makes for it, and an async iterator is
+        // advanced by one task at a time, so `iterator`, `buffer` and `done` are never touched concurrently.
+        // swift-linter:disable:next unconditional unchecked sendable
+        // REASON: `I` never crosses: only `next()` touches it, on the task that advances the stream.
         internal final class State<I: AsyncIteratorProtocol>: @unchecked Sendable
         where I.Element == UInt8 {
             @usableFromInline
@@ -45,8 +50,8 @@
             guard !done else { return nil }
 
             while true {
-                do {
-                    guard let byte = try await iterator.next() else {
+                do throws(I.Failure) {
+                    guard let byte = try await iterator.next(isolation: nil) else {
 
                         done = true
                         if buffer.isEmpty { return nil }

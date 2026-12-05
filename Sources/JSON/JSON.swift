@@ -24,13 +24,19 @@ extension JSON {
     public static let null = JSON(.null)
 
     @inlinable
+    // swift-linter:disable:next bool public parameter
+    // REASON: the value is the JSON boolean itself (RFC 8259 `true` or `false`), not a flag that selects behaviour.
     public static func bool(_ value: Bool) -> JSON {
         JSON(.bool(value))
     }
 
+    /// A JSON number with the integer's value. A value outside `Int` becomes the nearest `Double`.
     @inlinable
-    public static func number(_ value: Int) -> JSON {
-        JSON(.number(IETF.RFC.`8259`.Number(value)))
+    public static func number(_ value: some BinaryInteger) -> JSON {
+        guard let integer = Int(exactly: value) else {
+            return JSON(.number(IETF.RFC.`8259`.Number(Double(value))))
+        }
+        return JSON(.number(IETF.RFC.`8259`.Number(integer)))
     }
 
     @inlinable
@@ -127,11 +133,20 @@ extension JSON {
         return JSON(value)
     }
 
+    /// The element at `index` of an array, or `null` when this is no array or the array is shorter.
     @inlinable
-    public subscript(index: Int) -> JSON {
+    public subscript(index: Ordinal) -> JSON {
         guard case .array(let a) = raw else { return .null }
-        guard index >= 0 && index < a.count else { return .null }
-        return JSON(a[index])
+        guard let position = Int(exactly: index), position < a.count else { return .null }
+        return JSON(a[position])
+    }
+
+    @available(*, deprecated, message: "the index is an Ordinal: write `json[Ordinal(UInt(i))]`")
+    @_disfavoredOverload
+    @inlinable
+    public subscript(index: some BinaryInteger) -> JSON {
+        guard let position = UInt(exactly: index) else { return .null }
+        return self[Ordinal(position)]
     }
 }
 
@@ -169,9 +184,10 @@ extension JSON {
 
 extension JSON {
 
+    /// The value as JSON text: compact or indented, with the members of each object in their order or sorted by key.
     @inlinable
-    public func serialize(pretty: Bool = false, sortKeys: Bool = false) -> String {
-        let options = IETF.RFC.`8259`.Encode.Options(prettyPrint: pretty, sortKeys: sortKeys)
+    public func serialize(layout: JSON.Layout = .compacted, keys: JSON.Order = .preserved) -> String {
+        let options = IETF.RFC.`8259`.Encode.Options(prettyPrint: layout == .indented, sortKeys: keys == .sorted)
         var bytes: [UInt8] = []
         var encoder = IETF.RFC.`8259`.Encode.Encoder(options: options)
         do throws(IETF.RFC.`8259`.Encode.Error) {
@@ -184,9 +200,10 @@ extension JSON {
         return String(decoding: bytes, as: UTF8.self)
     }
 
+    /// The value as the UTF-8 bytes of its JSON text.
     @inlinable
-    public func serialize(pretty: Bool = false, sortKeys: Bool = false, as: [UInt8].Type) -> [UInt8] {
-        let options = IETF.RFC.`8259`.Encode.Options(prettyPrint: pretty, sortKeys: sortKeys)
+    public func serialize(layout: JSON.Layout = .compacted, keys: JSON.Order = .preserved, as: [UInt8].Type) -> [UInt8] {
+        let options = IETF.RFC.`8259`.Encode.Options(prettyPrint: layout == .indented, sortKeys: keys == .sorted)
         var bytes: [UInt8] = []
         var encoder = IETF.RFC.`8259`.Encode.Encoder(options: options)
         do throws(IETF.RFC.`8259`.Encode.Error) {
@@ -197,6 +214,50 @@ extension JSON {
             )
         }
         return bytes
+    }
+
+    @available(*, deprecated, message: "rewrite: serialize(layout: $0 ? .indented : .compacted)")
+    @inlinable
+    public func serialize(pretty: Bool) -> String {
+        serialize(layout: pretty ? .indented : .compacted)
+    }
+
+    @available(*, deprecated, message: "rewrite: serialize(keys: $0 ? .sorted : .preserved)")
+    @inlinable
+    public func serialize(sortKeys: Bool) -> String {
+        serialize(keys: sortKeys ? .sorted : .preserved)
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: serialize(layout: $0 ? .indented : .compacted, keys: $1 ? .sorted : .preserved)"
+    )
+    @inlinable
+    public func serialize(pretty: Bool, sortKeys: Bool) -> String {
+        serialize(layout: pretty ? .indented : .compacted, keys: sortKeys ? .sorted : .preserved)
+    }
+
+    @available(*, deprecated, message: "rewrite: serialize(layout: $0 ? .indented : .compacted, as: $1)")
+    @inlinable
+    public func serialize(pretty: Bool, as: [UInt8].Type) -> [UInt8] {
+        serialize(layout: pretty ? .indented : .compacted, as: [UInt8].self)
+    }
+
+    @available(*, deprecated, message: "rewrite: serialize(keys: $0 ? .sorted : .preserved, as: $1)")
+    @inlinable
+    public func serialize(sortKeys: Bool, as: [UInt8].Type) -> [UInt8] {
+        serialize(keys: sortKeys ? .sorted : .preserved, as: [UInt8].self)
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: serialize(layout: $0 ? .indented : .compacted, keys: $1 ? .sorted : .preserved, as: $2)"
+    )
+    @inlinable
+    public func serialize(pretty: Bool, sortKeys: Bool, as: [UInt8].Type) -> [UInt8] {
+        serialize(layout: pretty ? .indented : .compacted, keys: sortKeys ? .sorted : .preserved, as: [UInt8].self)
     }
 }
 

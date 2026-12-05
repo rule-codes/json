@@ -6,14 +6,14 @@ extension JSON {
 
         static func deserialize(_ json: JSON) throws(JSON.Error) -> Self
 
-        static func deserialize(events: inout JSON.Span.EventStream) throws(JSON.Error) -> Self
+        static func deserialize(events: inout JSON.Span.Stream) throws(JSON.Error) -> Self
     }
 }
 
 extension JSON.Serializable {
 
     @inlinable
-    public static func deserialize(events: inout JSON.Span.EventStream) throws(JSON.Error) -> Self {
+    public static func deserialize(events: inout JSON.Span.Stream) throws(JSON.Error) -> Self {
         let json = try JSON.Assemble.from(&events)
         return try Self.deserialize(json)
     }
@@ -53,7 +53,7 @@ extension JSON.Serializable {
             bytes.withContiguousStorageIfAvailable {
                 (buffer: UnsafeBufferPointer<Byte>) -> Self? in
                 let span = unsafe buffer.span
-                var stream = JSON.Span.EventStream(span)
+                var stream = JSON.Span.Stream(span)
                 do {
                     let value = try Self.deserialize(events: &stream)
                     try stream.finish()
@@ -74,7 +74,7 @@ extension JSON.Serializable {
         var slowError: JSON.Error? = nil
         let result: Self? = array.withUnsafeBufferPointer { buffer -> Self? in
             let span = unsafe buffer.span
-            var stream = JSON.Span.EventStream(span)
+            var stream = JSON.Span.Stream(span)
             do {
                 let value = try Self.deserialize(events: &stream)
                 try stream.finish()
@@ -92,14 +92,64 @@ extension JSON.Serializable {
         throw .unknown
     }
 
+}
+
+extension JSON.Serializable {
+
+    @available(*, deprecated, message: "rewrite: json.serialize()")
     @inlinable
-    public func jsonString(pretty: Bool = false, sortKeys: Bool = false) -> String {
-        json.serialize(pretty: pretty, sortKeys: sortKeys)
+    public func jsonString() -> String {
+        json.serialize()
     }
 
+    @available(*, deprecated, message: "rewrite: json.serialize(layout: $0 ? .indented : .compacted)")
     @inlinable
-    public func jsonBytes(pretty: Bool = false, sortKeys: Bool = false) -> [UInt8] {
-        json.serialize(pretty: pretty, sortKeys: sortKeys, as: [UInt8].self)
+    public func jsonString(pretty: Bool) -> String {
+        json.serialize(layout: pretty ? .indented : .compacted)
+    }
+
+    @available(*, deprecated, message: "rewrite: json.serialize(keys: $0 ? .sorted : .preserved)")
+    @inlinable
+    public func jsonString(sortKeys: Bool) -> String {
+        json.serialize(keys: sortKeys ? .sorted : .preserved)
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: json.serialize(layout: $0 ? .indented : .compacted, keys: $1 ? .sorted : .preserved)"
+    )
+    @inlinable
+    public func jsonString(pretty: Bool, sortKeys: Bool) -> String {
+        json.serialize(layout: pretty ? .indented : .compacted, keys: sortKeys ? .sorted : .preserved)
+    }
+
+    @available(*, deprecated, message: "rewrite: json.serialize(as: [UInt8].self)")
+    @inlinable
+    public func jsonBytes() -> [UInt8] {
+        json.serialize(as: [UInt8].self)
+    }
+
+    @available(*, deprecated, message: "rewrite: json.serialize(layout: $0 ? .indented : .compacted, as: [UInt8].self)")
+    @inlinable
+    public func jsonBytes(pretty: Bool) -> [UInt8] {
+        json.serialize(layout: pretty ? .indented : .compacted, as: [UInt8].self)
+    }
+
+    @available(*, deprecated, message: "rewrite: json.serialize(keys: $0 ? .sorted : .preserved, as: [UInt8].self)")
+    @inlinable
+    public func jsonBytes(sortKeys: Bool) -> [UInt8] {
+        json.serialize(keys: sortKeys ? .sorted : .preserved, as: [UInt8].self)
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: json.serialize(layout: $0 ? .indented : .compacted, keys: $1 ? .sorted : .preserved, as: [UInt8].self)"
+    )
+    @inlinable
+    public func jsonBytes(pretty: Bool, sortKeys: Bool) -> [UInt8] {
+        json.serialize(layout: pretty ? .indented : .compacted, keys: sortKeys ? .sorted : .preserved, as: [UInt8].self)
     }
 }
 
@@ -115,7 +165,7 @@ extension JSON: JSON.Serializable {
     }
 
     @inlinable
-    public static func deserialize(events: inout JSON.Span.EventStream) throws(JSON.Error) -> JSON {
+    public static func deserialize(events: inout JSON.Span.Stream) throws(JSON.Error) -> JSON {
         try JSON.Assemble.from(&events)
     }
 }
@@ -135,19 +185,21 @@ extension String: JSON.Serializable {
     }
 
     @inlinable
-    public static func deserialize(events: inout JSON.Span.EventStream) throws(JSON.Error) -> String {
+    public static func deserialize(events: inout JSON.Span.Stream) throws(JSON.Error) -> String {
         guard let token = try events.next() else {
             throw .typeMismatch(expected: "string", got: "end of input")
         }
         guard token == .string else {
             throw .typeMismatch(expected: "string", got: token.description)
         }
-        return try events.currentString()
+        return try events.string()
     }
 }
 
 extension Bool: JSON.Serializable {
     @inlinable
+    // swift-linter:disable:next bool public parameter
+    // REASON: the witness of `JSON.Serializable.serialize(_:)` for `Bool`, whose parameter is `Self`.
     public static func serialize(_ value: Bool) -> JSON {
         .bool(value)
     }
@@ -161,7 +213,7 @@ extension Bool: JSON.Serializable {
     }
 
     @inlinable
-    public static func deserialize(events: inout JSON.Span.EventStream) throws(JSON.Error) -> Bool {
+    public static func deserialize(events: inout JSON.Span.Stream) throws(JSON.Error) -> Bool {
         guard let token = try events.next() else {
             throw .typeMismatch(expected: "bool", got: "end of input")
         }
@@ -190,14 +242,14 @@ extension Int: JSON.Serializable {
     }
 
     @inlinable
-    public static func deserialize(events: inout JSON.Span.EventStream) throws(JSON.Error) -> Int {
+    public static func deserialize(events: inout JSON.Span.Stream) throws(JSON.Error) -> Int {
         guard let token = try events.next() else {
             throw .typeMismatch(expected: "int", got: "end of input")
         }
         guard token == .number else {
             throw .typeMismatch(expected: "int", got: token.description)
         }
-        let number = try events.currentNumber()
+        let number = try events.number()
         guard let int64 = number.int64, let value = Int(exactly: int64) else {
             throw .typeMismatch(expected: "int", got: "number out of range")
         }
@@ -222,14 +274,14 @@ extension Int64: JSON.Serializable {
     }
 
     @inlinable
-    public static func deserialize(events: inout JSON.Span.EventStream) throws(JSON.Error) -> Int64 {
+    public static func deserialize(events: inout JSON.Span.Stream) throws(JSON.Error) -> Int64 {
         guard let token = try events.next() else {
             throw .typeMismatch(expected: "int64", got: "end of input")
         }
         guard token == .number else {
             throw .typeMismatch(expected: "int64", got: token.description)
         }
-        let number = try events.currentNumber()
+        let number = try events.number()
         guard let value = number.int64 else {
             throw .typeMismatch(expected: "int64", got: "number out of range")
         }
@@ -252,14 +304,14 @@ extension Double: JSON.Serializable {
     }
 
     @inlinable
-    public static func deserialize(events: inout JSON.Span.EventStream) throws(JSON.Error) -> Double {
+    public static func deserialize(events: inout JSON.Span.Stream) throws(JSON.Error) -> Double {
         guard let token = try events.next() else {
             throw .typeMismatch(expected: "double", got: "end of input")
         }
         guard token == .number else {
             throw .typeMismatch(expected: "double", got: token.description)
         }
-        let number = try events.currentNumber()
+        let number = try events.number()
         return number.double
     }
 }
@@ -285,12 +337,12 @@ extension Swift.Array: JSON.Serializable where Element: JSON.Serializable {
 
     @inlinable
     public static func deserialize(
-        events: inout JSON.Span.EventStream
+        events: inout JSON.Span.Stream
     ) throws(JSON.Error) -> [Element] {
-        try events.expectArrayStart()
+        try events.expect(.arrayStart)
         var result: [Element] = []
 
-        if events.peekStructural() == UInt8(ascii: "]") {
+        if events.peek() == UInt8(ascii: "]") {
             _ = try events.next()
             return result
         }
@@ -341,11 +393,11 @@ extension Dictionary: JSON.Serializable where Key == String, Value: JSON.Seriali
 
     @inlinable
     public static func deserialize(
-        events: inout JSON.Span.EventStream
+        events: inout JSON.Span.Stream
     ) throws(JSON.Error) -> [String: Value] {
-        try events.expectObjectStart()
+        try events.expect(.objectStart)
         var result: [String: Value] = [:]
-        if events.peekStructural() == UInt8(ascii: "}") {
+        if events.peek() == UInt8(ascii: "}") {
             _ = try events.next()
             return result
         }
@@ -362,8 +414,8 @@ extension Dictionary: JSON.Serializable where Key == String, Value: JSON.Seriali
                 location: events.position().location
             )
         }
-        let firstKey = try events.currentString()
-        try events.expectColon()
+        let firstKey = try events.string()
+        try events.expect(.colon)
         result[firstKey] = try Value.deserialize(events: &events)
 
         while true {
@@ -390,8 +442,8 @@ extension Dictionary: JSON.Serializable where Key == String, Value: JSON.Seriali
                         location: events.position().location
                     )
                 }
-                let key = try events.currentString()
-                try events.expectColon()
+                let key = try events.string()
+                try events.expect(.colon)
                 result[key] = try Value.deserialize(events: &events)
 
             default:
@@ -419,10 +471,10 @@ extension Optional: JSON.Serializable where Wrapped: JSON.Serializable {
 
     @inlinable
     public static func deserialize(
-        events: inout JSON.Span.EventStream
+        events: inout JSON.Span.Stream
     ) throws(JSON.Error) -> Wrapped? {
 
-        if events.peekStructural() == UInt8(ascii: "n") {
+        if events.peek() == UInt8(ascii: "n") {
             guard let token = try events.next() else {
                 throw .invalidSyntax(
                     message: "Unexpected end of input",

@@ -15,17 +15,17 @@
             func `a code round-trips through a JSON string`() throws {
                 let code = try ISO.`639`.Alpha2("en")
                 #expect(code.json == JSON.string("en"))
-                #expect(code.jsonString() == "\"en\"")
-                #expect(try ISO.`639`.Alpha2(jsonString: code.jsonString()) == code)
+                #expect(code.json.serialize() == "\"en\"")
+                #expect(try ISO.`639`.Alpha2(jsonString: code.json.serialize()) == code)
                 #expect(try ISO.`639`.Alpha2(code.json) == code)
             }
 
             @Test
             func `codes round-trip inside an array`() throws {
                 let codes = [try ISO.`639`.Alpha2("nl"), try ISO.`639`.Alpha2("fr")]
-                #expect(try [ISO.`639`.Alpha2](jsonString: codes.jsonString()) == codes)
+                #expect(try [ISO.`639`.Alpha2](jsonString: codes.json.serialize()) == codes)
                 #expect(
-                    try [ISO.`639`.Alpha2].from(eventDecodingJsonBytes: codes.jsonString().utf8.map(Byte.init(bitPattern:)))
+                    try [ISO.`639`.Alpha2].from(eventDecodingJsonBytes: codes.json.serialize().utf8.map(Byte.init(bitPattern:)))
                         == codes
                 )
             }
