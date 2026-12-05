@@ -1,12 +1,11 @@
 public import ASCII
 @_spi(Unsafe) public import Array
-public import Array_Small_Primitive
 import Buffer
 public import Buffer_Linear
 public import Byte
 public import Index
 public import Lexer
-public import Memory_Allocator
+public import Memory
 public import Memory_Small
 public import RFC_8259
 public import Storage
@@ -463,7 +462,7 @@ extension JSON.Decode.Implementation {
         guard codes.count == 4 else { return nil }
         var result: UInt32 = 0
         for code in codes {
-            guard let digit = code.hexValue else { return nil }
+            guard let digit = ASCII.Hexadecimal.value(code) else { return nil }
             result = result * 16 + UInt32(digit)
         }
         return result
