@@ -3,11 +3,11 @@ public import ASCII
 import Buffer
 public import Buffer_Linear
 public import Byte
+public import IETF_RFC_8259
 public import Index
 public import Lexer
 public import Memory
 public import Memory_Small
-public import IETF_RFC_8259
 public import Storage
 
 @usableFromInline
