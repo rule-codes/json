@@ -261,7 +261,7 @@ extension Int64: JSON.Serializable {
     @inlinable
     public static func serialize(_ value: Int64) -> JSON {
         let str = String(value)
-        let number = IETF.RFC.`8259`.Number(value, original: .init(str.utf8.map(Byte.init(bitPattern:))))
+        let number = IETF.RFC.`8259`.Number(value, original: .init(utf8: str))
         return JSON(.number(number))
     }
 
@@ -319,7 +319,7 @@ extension Double: JSON.Serializable {
 extension Swift.Array: JSON.Serializable where Element: JSON.Serializable {
     @inlinable
     public static func serialize(_ value: [Element]) -> JSON {
-        .array(value.map { $0.json })
+        JSON(.array(IETF.RFC.`8259`.Array(value.map { $0.json.raw })))
     }
 
     @inlinable
@@ -376,7 +376,7 @@ extension Swift.Array: JSON.Serializable where Element: JSON.Serializable {
 extension Dictionary: JSON.Serializable where Key == String, Value: JSON.Serializable {
     @inlinable
     public static func serialize(_ value: [String: Value]) -> JSON {
-        .object(value.map { ($0.key, $0.value.json) })
+        JSON(.object(IETF.RFC.`8259`.Object(value.map { (key: $0.key, value: $0.value.json.raw) })))
     }
 
     @inlinable

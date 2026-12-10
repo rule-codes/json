@@ -40,10 +40,10 @@ extension JSON.Encoder {
 
     internal func integer<T: FixedWidthInteger>(_ value: T) -> IETF.RFC.`8259`.Value {
         if let signed = Int64(exactly: value) {
-            return .number(IETF.RFC.`8259`.Number(signed, original: .init(Swift::String(signed).utf8.map(Byte.init(bitPattern:)))))
+            return .number(IETF.RFC.`8259`.Number(signed, original: .init(utf8: Swift::String(signed))))
         }
         let unsigned = UInt64(value)
-        return .number(IETF.RFC.`8259`.Number(unsigned, original: .init(Swift::String(unsigned).utf8.map(Byte.init(bitPattern:)))))
+        return .number(IETF.RFC.`8259`.Number(unsigned, original: .init(utf8: Swift::String(unsigned))))
     }
 
     internal func floating<T: BinaryFloatingPoint & LosslessStringConvertible>(
@@ -59,7 +59,7 @@ extension JSON.Encoder {
             )
         }
         let text = Swift::String(value)
-        return .number(IETF.RFC.`8259`.Number(Double(text) ?? Double(value), original: .init(text.utf8.map(Byte.init(bitPattern:)))))
+        return .number(IETF.RFC.`8259`.Number(Double(text) ?? Double(value), original: .init(utf8: text)))
     }
 }
 

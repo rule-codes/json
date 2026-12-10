@@ -14,24 +14,15 @@ extension JSON.Decode {
     ) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value
     where C.Element == Byte, C.Index: Sendable {
         let depth = Int(clamping: depth)
-        var parserError: IETF.RFC.`8259`.Error? = nil
-        let fastResult: IETF.RFC.`8259`.Value? =
-            bytes.withContiguousStorageIfAvailable {
-                (buffer: UnsafeBufferPointer<Byte>) -> IETF.RFC.`8259`.Value? in
-                let span = unsafe buffer.span
-                do {
-                    return try Implementation.parse(span, depth: depth)
-                } catch let error as IETF.RFC.`8259`.Error {
-                    parserError = error
-                    return nil
+        let fast: Result<IETF.RFC.`8259`.Value, IETF.RFC.`8259`.Error>? =
+            bytes.withContiguousStorageIfAvailable { (buffer: UnsafeBufferPointer<Byte>) in
+                do throws(IETF.RFC.`8259`.Error) {
+                    return .success(try Implementation.parse(unsafe buffer.span, depth: depth))
                 } catch {
-                    parserError = nil
-                    return nil
+                    return .failure(error)
                 }
             }
-            .flatMap { $0 }
-        if let value = fastResult { return value }
-        if let err = parserError { throw err }
+        if let fast { return try fast.get() }
         let array = Swift.Array(bytes)
         return try array.withUnsafeBufferPointer {
             (buffer: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value in
@@ -47,8 +38,10 @@ extension JSON.Decode {
         _ string: Swift::String,
         depth: Cardinal = 512
     ) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
-        let byteArray = [Byte](utf8: string)
-        return try parse(byteArray, depth: depth)
+        let depth = Int(clamping: depth)
+        return try string.utf8.span.bytes { (bytes: borrowing Swift::Span<Byte>) throws(IETF.RFC.`8259`.Error) in
+            try Implementation.parse(bytes, depth: depth)
+        }
     }
 }
 
@@ -59,8 +52,10 @@ extension JSON.Decode {
         _ string: Substring,
         depth: Cardinal = 512
     ) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
-        let byteArray: [Byte] = string.utf8.map(Byte.init(bitPattern:))
-        return try parse(byteArray, depth: depth)
+        let depth = Int(clamping: depth)
+        return try string.utf8.span.bytes { (bytes: borrowing Swift::Span<Byte>) throws(IETF.RFC.`8259`.Error) in
+            try Implementation.parse(bytes, depth: depth)
+        }
     }
 }
 
