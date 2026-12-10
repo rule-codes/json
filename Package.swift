@@ -20,10 +20,12 @@ let package = Package(
             targets: ["JSON Foundation Integration"]
         ),
         .library(name: "JSON ISO 639", targets: ["JSON ISO 639"]),
+        .library(name: "JSON Tagged", targets: ["JSON Tagged"]),
     ],
     traits: [
         .trait(name: "ISO_639"),
         .trait(name: "Stream"),
+        .trait(name: "Tagged"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
@@ -62,6 +64,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
+        .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
     ],
     targets: [
@@ -90,6 +93,7 @@ let package = Package(
             name: "JSON Macros Implementation",
             dependencies: [
                 .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
+                .product(name: "SwiftDiagnostics", package: "swift-syntax"),
                 .product(name: "SwiftSyntax", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
@@ -115,6 +119,13 @@ let package = Package(
                 .target(name: "JSON"),
                 .product(name: "Either", package: "either"),
                 .product(name: "ISO 639", package: "iso-639"),
+            ]
+        ),
+        .target(
+            name: "JSON Tagged",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "Tagged", package: "tagged"),
             ]
         ),
         .testTarget(
@@ -150,6 +161,15 @@ let package = Package(
                 .target(name: "JSON ISO 639"),
                 .product(name: "Either", package: "either"),
                 .product(name: "ISO 639", package: "iso-639"),
+            ]
+        ),
+        .testTarget(
+            name: "JSON Tagged Tests",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON Macros"),
+                .target(name: "JSON Tagged"),
+                .product(name: "Tagged", package: "tagged"),
             ]
         ),
     ],

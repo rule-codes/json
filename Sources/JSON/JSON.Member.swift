@@ -47,6 +47,7 @@ extension JSON.Member {
         into buffer: inout [UInt8],
         separator: inout UInt8
     ) throws(JSON.Error) {
+        guard !value.omits(output) else { return }
         buffer.append(separator)
         separator = UInt8(ascii: ",")
         JSON.Encode.encode(.string(key), into: &buffer)

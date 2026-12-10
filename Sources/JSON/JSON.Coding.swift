@@ -8,7 +8,17 @@ extension JSON {
         Buffer == [UInt8],
         Failure == JSON.Error,
         Output: Copyable & Escapable
-    {}
+    {
+        func omits(_ output: borrowing Output) -> Swift::Bool
+    }
+}
+
+extension JSON.Coding {
+
+    @inlinable
+    public func omits(_ output: borrowing Output) -> Swift::Bool {
+        false
+    }
 }
 
 extension JSON.Coding {

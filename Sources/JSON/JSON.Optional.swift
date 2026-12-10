@@ -4,10 +4,12 @@ extension JSON {
 
     public struct Optional<Wrapped: JSON.Coding> {
         public let wrapped: Wrapped
+        public let nulls: JSON.Nulls
 
         @inlinable
-        public init(_ wrapped: Wrapped) {
+        public init(_ wrapped: Wrapped, nulls: JSON.Nulls = .written) {
             self.wrapped = wrapped
+            self.nulls = nulls
         }
     }
 }
@@ -34,5 +36,12 @@ extension JSON.Optional: JSON.Coding {
             return
         }
         try wrapped.serialize(value, into: &buffer)
+    }
+
+    @inlinable
+    public func omits(_ output: borrowing Wrapped.Output?) -> Swift::Bool {
+        guard nulls == .omitted else { return false }
+        let value = copy output
+        return value == nil
     }
 }

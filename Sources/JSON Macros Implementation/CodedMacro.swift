@@ -1,3 +1,4 @@
+import SwiftDiagnostics
 import SwiftSyntax
 import SwiftSyntaxBuilder
 import SwiftSyntaxMacros
@@ -14,7 +15,7 @@ extension CodedMacro: MemberMacro {
         guard let record = declaration.as(StructDeclSyntax.self) else { return [] }
         let name = (Self.owners(in: context) + [record.name.trimmedDescription]).joined(separator: ".")
         let access = record.modifiers.map(\.name.text).first { $0 == "public" || $0 == "package" }.map { "\($0) " } ?? ""
-        let members = Member.all(of: record)
+        let members = Member.all(of: record, keys: Self.keys(in: node, context: context), nulls: Self.nulls(in: node, context: context))
         let list = members.map(\.expression).joined(separator: ",\n")
         let labels = Member.labels(of: record, for: members)
         let arguments = members.indices.map { "\(labels[$0].map { "\($0): " } ?? "")output\(members.count == 1 ? "" : ".\($0)")" }
@@ -41,6 +42,40 @@ extension CodedMacro: MemberMacro {
             """,
             "\(raw: access)static var coder: Self.Coder { Self.Coder() }",
         ]
+    }
+}
+
+extension CodedMacro {
+    static func option(_ label: String, in node: AttributeSyntax) -> String? {
+        guard case .argumentList(let arguments) = node.arguments,
+            let argument = arguments.first(where: { $0.label?.text == label })
+        else { return nil }
+        if let member = argument.expression.as(MemberAccessExprSyntax.self) {
+            return member.declName.baseName.text
+        }
+        return argument.expression.trimmedDescription
+    }
+
+    static func keys(in node: AttributeSyntax, context: some MacroExpansionContext) -> Member.Keys {
+        switch option("keys", in: node) {
+        case nil, "declared": return .declared
+        case "snake": return .snake
+
+        case let other?:
+            context.diagnose(Diagnostic(node: node, message: Message(text: "@Coded reads `keys:` only as `.declared` or `.snake`, not `\(other)`")))
+            return .declared
+        }
+    }
+
+    static func nulls(in node: AttributeSyntax, context: some MacroExpansionContext) -> Member.Nulls {
+        switch option("nulls", in: node) {
+        case nil, "written": return .written
+        case "omitted": return .omitted
+
+        case let other?:
+            context.diagnose(Diagnostic(node: node, message: Message(text: "@Coded reads `nulls:` only as `.written` or `.omitted`, not `\(other)`")))
+            return .written
+        }
     }
 }
 

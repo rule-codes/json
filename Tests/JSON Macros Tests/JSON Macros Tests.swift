@@ -19,6 +19,7 @@ private func assertCodedMacro(
         macroSpecs: [
             "Coded": MacroSpec(type: CodedMacro.self, conformances: ["JSON.Coded"]),
             "Absent": MacroSpec(type: AbsentMacro.self),
+            "Named": MacroSpec(type: NamedMacro.self),
         ],
         indentationWidth: .spaces(2),
         failureHandler: { failure in
@@ -156,6 +157,62 @@ extension `JSON Macros Tests` {
                 }
 
                 extension Library.Find.Input: JSON.Coded {
+                }
+                """#
+            }
+        }
+        @Test func `snake case keys, a named key, a dictionary and omitted nulls`() {
+            assertCodedMacro {
+                """
+                @Coded(keys: .snake, nulls: .omitted)
+                struct Session {
+                  var successURL: String
+                  var lineItems: [Item]
+                  var line1: String
+                  var metadata: [String: String]
+                  var customerEmail: String?
+                  @Named("url") var link: String?
+                }
+                """
+            } expansion: {
+                #"""
+                struct Session {
+                  var successURL: String
+                  var lineItems: [Item]
+                  var line1: String
+                  var metadata: [String: String]
+                  var customerEmail: String?
+                  var link: String?
+
+                  struct Coder: JSON.Coding {
+                      let object = JSON.Object(
+                          JSON.Member("success_url", JSON.String()),
+                          JSON.Member("line_items", JSON.Array(Item.coder)),
+                          JSON.Member("line1", JSON.String()),
+                          JSON.Member("metadata", JSON.Dictionary(JSON.String())),
+                          JSON.Member("customer_email", JSON.Optional(JSON.String(), nulls: .omitted), absent: .some(nil)),
+                          JSON.Member("url", JSON.Optional(JSON.String(), nulls: .omitted), absent: .some(nil))
+                      )
+
+                      init() {
+                      }
+
+                      func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Session {
+                          let output = try object.parse(&input)
+                          return Session(successURL: output.0, lineItems: output.1, line1: output.2, metadata: output.3, customerEmail: output.4, link: output.5)
+                      }
+
+                      func serialize(_ output: borrowing Session, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
+                          try object.serialize((output.successURL, output.lineItems, output.line1, output.metadata, output.customerEmail, output.link), into: &buffer)
+                      }
+                  }
+
+                  static var coder: Self.Coder {
+                    Self.Coder()
+                  }
+                }
+
+                extension Session: JSON.Coded {
                 }
                 """#
             }
