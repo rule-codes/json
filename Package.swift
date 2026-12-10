@@ -1,5 +1,6 @@
 // swift-tools-version: 6.4
 
+import CompilerPluginSupport
 import PackageDescription
 
 let package = Package(
@@ -13,6 +14,7 @@ let package = Package(
     ],
     products: [
         .library(name: "JSON", targets: ["JSON"]),
+        .library(name: "JSON Macros", targets: ["JSON Macros"]),
         .library(
             name: "JSON Foundation Integration",
             targets: ["JSON Foundation Integration"]
@@ -59,6 +61,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
+        .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
     ],
     targets: [
         .target(
@@ -82,6 +85,22 @@ let package = Package(
                 .product(name: "Ordinal", package: "ordinal"),
             ]
         ),
+        .macro(
+            name: "JSON Macros Implementation",
+            dependencies: [
+                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
+            ]
+        ),
+        .target(
+            name: "JSON Macros",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON Macros Implementation"),
+            ]
+        ),
         .target(
             name: "JSON Foundation Integration",
             dependencies: [
@@ -101,6 +120,7 @@ let package = Package(
             name: "JSON Tests",
             dependencies: [
                 .target(name: "JSON"),
+                .target(name: "JSON Macros"),
                 .product(name: "Async Stream", package: "async"),
             ]
         ),

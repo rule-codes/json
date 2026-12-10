@@ -1,0 +1,60 @@
+public import Coder
+
+extension JSON {
+
+    public struct Object<each Value: JSON.Coding> {
+
+        public let members: (repeat JSON.Member<each Value>)
+
+        @inlinable
+        public init(_ members: repeat JSON.Member<each Value>) {
+            self.members = (repeat each members)
+        }
+    }
+}
+
+extension JSON.Object: Sendable where repeat JSON.Member<each Value>: Sendable {}
+
+extension JSON.Object: JSON.Coding {
+    public typealias Input = JSON.Span.Stream
+    public typealias Buffer = [UInt8]
+    public typealias Failure = JSON.Error
+
+    @inlinable
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Output {
+        try input.expect(.objectStart)
+        var slots: (repeat (each Value).Output?) = (repeat (each members).unread)
+        if input.peek() == UInt8(ascii: "}") {
+            try input.expect(.objectEnd)
+            return (repeat try (each members).resolve(each slots))
+        }
+        while true {
+            try input.expect(.string)
+            let key = try input.string()
+            try input.expect(.colon)
+            var found = false
+            slots = (repeat try (each members).read(key, from: &input, into: each slots, found: &found))
+            if !found { try input.skip() }
+            switch try input.next() {
+            case .comma: continue
+            case .objectEnd: return (repeat try (each members).resolve(each slots))
+            default: throw .invalidSyntax(message: "expected ',' or '}' in an object", location: input.position().location)
+            }
+        }
+    }
+
+    @inlinable
+    public func serialize(
+        _ output: borrowing Output,
+        into buffer: inout [UInt8]
+    ) throws(JSON.Error) {
+        var separator = UInt8(ascii: "{")
+        repeat try (each members).write(each output, into: &buffer, separator: &separator)
+        if separator == UInt8(ascii: "{") { buffer.append(separator) }
+        buffer.append(UInt8(ascii: "}"))
+    }
+}
+
+extension JSON.Object {
+    public typealias Output = (repeat (each Value).Output)
+}

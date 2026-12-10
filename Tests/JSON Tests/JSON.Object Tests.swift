@@ -1,0 +1,128 @@
+import JSON
+import JSON_Macros
+import Testing
+
+enum `JSON.Object Tests` {}
+
+extension `JSON.Object Tests` {
+    @Coded
+    struct Entry: Equatable, Sendable {
+        var id: String
+        var count: Int
+        @Absent(false) var active: Bool
+        var note: String?
+        var tags: [String]
+    }
+
+    @Coded
+    struct Single: Equatable, Sendable {
+        var value: String
+    }
+
+    @Coded
+    struct Empty: Equatable, Sendable {}
+
+    @Coded
+    struct Nested: Equatable, Sendable {
+        var inner: Single
+        var items: [Single]
+        var last: Single?
+    }
+
+    struct Pair: Equatable, Sendable {
+        var a: String
+        var b: Int
+    }
+
+    @Suite
+    struct Test {
+        @Test
+        func `Keys are read in any order, unknown keys are skipped, absent keys take their stated value`() throws {
+            let entry = try Entry.coder.parse(#"{"extra":[1,2,{"a":true}],"tags":["a","b"],"id":"u-1","count":42}"#)
+            #expect(entry == Entry(id: "u-1", count: 42, active: false, note: nil, tags: ["a", "b"]))
+        }
+
+        @Test
+        func `Members are written in declared order`() throws {
+            let entry = Entry(id: "u-2", count: 7, active: true, note: "a \"b\"\nc", tags: ["x", "y"])
+            let text = String(decoding: try Entry.coder.serialize(entry), as: UTF8.self)
+            #expect(text == #"{"id":"u-2","count":7,"active":true,"note":"a \"b\"\nc","tags":["x","y"]}"#)
+            #expect(try Entry.coder.parse(text) == entry)
+        }
+
+        @Test
+        func `A key without a stated absent value is required`() {
+            #expect(throws: JSON.Error.missingKey("count")) {
+                _ = try Entry.coder.parse(#"{"id":"u-1"}"#)
+            }
+        }
+
+        @Test
+        func `Text after the value is refused`() {
+            #expect(throws: JSON.Error.self) {
+                _ = try Single.coder.parse(#"{"value":"a"} x"#)
+            }
+        }
+
+        @Test
+        func `An object or array that is not closed is refused`() {
+            #expect(throws: JSON.Error.self) {
+                _ = try Single.coder.parse(#"{"value":"a""#)
+            }
+            #expect(throws: JSON.Error.self) {
+                _ = try Entry.coder.parse(#"{"id":"u","count":1,"tags":["a""#)
+            }
+            #expect(throws: JSON.Error.self) {
+                _ = try Entry.coder.parse(#"{"id":"u","count":1,"tags":["a"}"#)
+            }
+        }
+
+        @Test
+        func `A record without members is the empty object`() throws {
+            #expect(String(decoding: try Empty.coder.serialize(Empty()), as: UTF8.self) == "{}")
+            #expect(try Empty.coder.parse(#"{"a":1}"#) == Empty())
+        }
+
+        @Test
+        func `A nested record is written by its own coder`() throws {
+            let nested = Nested(inner: Single(value: "one"), items: [Single(value: "two")], last: nil)
+            let text = String(decoding: try Nested.coder.serialize(nested), as: UTF8.self)
+            #expect(text == #"{"inner":{"value":"one"},"items":[{"value":"two"}],"last":null}"#)
+            #expect(try Nested.coder.parse(text) == nested)
+            #expect(try Nested.coder.parse(#"{"items":[],"inner":{"value":"one"}}"#).last == nil)
+        }
+
+        @Test
+        func `A coded record is serializable as a tree and from events`() throws {
+            let nested = Nested(inner: Single(value: "one"), items: [], last: Single(value: "z"))
+            #expect(nested.json["inner"]["value"] == "one")
+            #expect(try Nested(json: nested.json) == nested)
+        }
+
+        @Test
+        func `A record coder is written by hand over an object coder`() throws {
+            let coder = Pair.Coder()
+            let pair = try coder.parse(#"{"a":"hi"}"#)
+            #expect(pair == Pair(a: "hi", b: 99))
+            #expect(String(decoding: try coder.serialize(pair), as: UTF8.self) == #"{"a":"hi","b":99}"#)
+        }
+    }
+}
+
+extension `JSON.Object Tests`.Pair {
+    struct Coder: JSON.Coding {
+        let object = JSON.Object(
+            JSON.Member("a", JSON.Text()),
+            JSON.Member("b", JSON.Number<Int>(), absent: 99)
+        )
+
+        func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> `JSON.Object Tests`.Pair {
+            let output = try object.parse(&input)
+            return .init(a: output.0, b: output.1)
+        }
+
+        func serialize(_ output: borrowing `JSON.Object Tests`.Pair, into buffer: inout [UInt8]) throws(JSON.Error) {
+            try object.serialize((output.a, output.b), into: &buffer)
+        }
+    }
+}

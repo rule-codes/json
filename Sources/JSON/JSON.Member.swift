@@ -1,0 +1,56 @@
+public import Coder
+
+extension JSON {
+
+    public struct Member<Value: JSON.Coding> {
+        public let key: String
+        public let value: Value
+        public let absent: Value.Output?
+
+        @inlinable
+        public init(_ key: String, _ value: Value, absent: Value.Output? = nil) {
+            self.key = key
+            self.value = value
+            self.absent = absent
+        }
+    }
+}
+
+extension JSON.Member: Sendable where Value: Sendable, Value.Output: Sendable {}
+
+extension JSON.Member {
+
+    @inlinable
+    internal var unread: Value.Output? { nil }
+
+    @inlinable
+    internal func read(
+        _ key: String,
+        from input: inout JSON.Span.Stream,
+        into slot: consuming Value.Output?,
+        found: inout Bool
+    ) throws(JSON.Error) -> Value.Output? {
+        guard !found, key == self.key else { return slot }
+        found = true
+        return try value.parse(&input)
+    }
+
+    @inlinable
+    internal func resolve(_ slot: consuming Value.Output?) throws(JSON.Error) -> Value.Output {
+        guard let output = slot ?? absent else { throw .missingKey(key) }
+        return output
+    }
+
+    @inlinable
+    internal func write(
+        _ output: borrowing Value.Output,
+        into buffer: inout [UInt8],
+        separator: inout UInt8
+    ) throws(JSON.Error) {
+        buffer.append(separator)
+        separator = UInt8(ascii: ",")
+        JSON.Encode.encode(.string(key), into: &buffer)
+        buffer.append(UInt8(ascii: ":"))
+        try value.serialize(output, into: &buffer)
+    }
+}

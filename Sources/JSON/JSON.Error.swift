@@ -8,7 +8,7 @@ extension JSON {
 
         case missingKey(String)
 
-        case invalidSyntax(message: String, location: Text.Location)
+        case invalidSyntax(message: String, location: Text::Text.Location)
 
         case emptyInput
 

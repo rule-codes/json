@@ -1,0 +1,52 @@
+public import Coder
+
+extension JSON {
+
+    public struct Elements<Element: JSON.Coding> {
+        public let element: Element
+
+        @inlinable
+        public init(_ element: Element) {
+            self.element = element
+        }
+    }
+}
+
+extension JSON.Elements: Sendable where Element: Sendable {}
+
+extension JSON.Elements: JSON.Coding {
+    public typealias Input = JSON.Span.Stream
+    public typealias Output = [Element.Output]
+    public typealias Buffer = [UInt8]
+    public typealias Failure = JSON.Error
+
+    @inlinable
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> [Element.Output] {
+        try input.expect(.arrayStart)
+        var elements: [Element.Output] = []
+        if input.peek() == UInt8(ascii: "]") {
+            try input.expect(.arrayEnd)
+            return elements
+        }
+        while true {
+            elements.append(try element.parse(&input))
+            switch try input.next() {
+            case .comma: continue
+            case .arrayEnd: return elements
+            default: throw .invalidSyntax(message: "expected ',' or ']' in an array", location: input.position().location)
+            }
+        }
+    }
+
+    @inlinable
+    public func serialize(_ output: borrowing [Element.Output], into buffer: inout [UInt8]) throws(JSON.Error) {
+        buffer.append(UInt8(ascii: "["))
+        var separator: UInt8? = nil
+        for value in copy output {
+            if let separator { buffer.append(separator) }
+            separator = UInt8(ascii: ",")
+            try element.serialize(value, into: &buffer)
+        }
+        buffer.append(UInt8(ascii: "]"))
+    }
+}
