@@ -21,6 +21,10 @@ extension JSON.Number: JSON.Coding {
 
     @inlinable
     public func serialize(_ output: borrowing Value, into buffer: inout [UInt8]) throws(JSON.Error) {
-        JSON.Encode.encode(Value.serialize(copy output).value, into: &buffer)
+        let value = copy output
+        if let float = value as? any BinaryFloatingPoint, !float.isFinite {
+            throw .typeMismatch(expected: "a finite number", got: "\(value)")
+        }
+        JSON.Encode.encode(Value.serialize(value).value, into: &buffer)
     }
 }

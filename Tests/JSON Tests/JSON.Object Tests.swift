@@ -23,6 +23,12 @@ extension `JSON.Object Tests` {
     struct Empty: Equatable, Sendable {}
 
     @Coded
+    public struct Measure: Equatable, Sendable {
+        public var count: Int64
+        public var ratio: Double
+    }
+
+    @Coded
     struct Nested: Equatable, Sendable {
         var inner: Single
         var items: [Single]
@@ -81,6 +87,24 @@ extension `JSON.Object Tests` {
         func `A record without members is the empty object`() throws {
             #expect(String(decoding: try Empty.coder.serialize(Empty()), as: UTF8.self) == "{}")
             #expect(try Empty.coder.parse(#"{"a":1}"#) == Empty())
+        }
+
+        @Test
+        func `A public record codes its numbers`() throws {
+            let measure = Measure(count: 9_007_199_254_740_993, ratio: 0.5)
+            let text = String(decoding: try Measure.coder.serialize(measure), as: UTF8.self)
+            #expect(try Measure.coder.parse(text) == measure)
+            #expect((text == #"{"count":9007199254740993,"ratio":0.5}"#))
+        }
+
+        @Test
+        func `A number that is not finite is refused on writing`() {
+            #expect(throws: JSON.Error.self) {
+                _ = try Measure.coder.serialize(Measure(count: 0, ratio: .nan))
+            }
+            #expect(throws: JSON.Error.self) {
+                _ = try Measure.coder.serialize(Measure(count: 0, ratio: -.infinity))
+            }
         }
 
         @Test

@@ -47,7 +47,7 @@ extension CodedMacro.Member {
         case "String", "Swift.String": return "JSON.Text()"
         case "Bool", "Swift.Bool": return "JSON.Boolean()"
 
-        case "Int", "Int64", "Double", "Float", "Swift.Int", "Swift.Int64", "Swift.Double", "Swift.Float":
+        case "Int", "Int64", "Double", "Swift.Int", "Swift.Int64", "Swift.Double":
             return "JSON.Number<\(name)>()"
 
         default: return "\(name).coder"
