@@ -5,8 +5,6 @@
 
     extension ISO.`639`.Alpha2 {
 
-        /// The language code a JSON string spells. A value that is not a string fails with the JSON
-        /// error, and a string that is not an ISO 639-1 code fails with the code's own error.
         @inlinable
         public init(
             _ json: JSON

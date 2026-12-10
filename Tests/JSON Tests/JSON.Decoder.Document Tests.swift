@@ -20,7 +20,6 @@ extension Nested {
     }
 }
 
-/// Decodes nothing, so only the check of the text can fail.
 private struct Anything {}
 
 extension Anything: Decodable {
@@ -35,7 +34,6 @@ extension Anything: Decodable {
         let tally = JSON.Decoder.Document.Tally()
         let line = try JSON.decode(Line.self, from: [Byte](utf8: text), tally: tally)
         #expect(line == Line(type: "user", sessionId: "s"))
-        // The three top-level keys are read, and the two values asked for are built; the message is not.
         #expect(tally.built == 5)
     }
 
@@ -44,7 +42,6 @@ extension Anything: Decodable {
         let tally = JSON.Decoder.Document.Tally()
         let nested = try JSON.decode(Nested.self, from: [Byte](utf8: text), tally: tally)
         #expect(nested == Nested(payload: .init(kind: "turn", turns: [1, 2]), tags: ["a"], missing: nil))
-        // Keys: 3 at the top, 3 in payload. Values: kind, 1, 2, "a".
         #expect(tally.built == 10)
     }
 
