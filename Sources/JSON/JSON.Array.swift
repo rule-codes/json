@@ -33,11 +33,7 @@ extension JSON.Array: JSON.Coding {
         }
         elements.reserveCapacity(4)
         while true {
-            do throws(JSON.Error) {
-                elements.append(try element.parse(&input))
-            } catch {
-                throw JSON.Error(error, under: .index(elements.count), at: input.position())
-            }
+            elements.append(try element.parse(&input))
             switch try input.next() {
             case .comma: continue
             case .arrayEnd: return elements
