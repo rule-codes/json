@@ -4,10 +4,10 @@ extension JSON {
 
     public struct Optional<Wrapped: JSON.Coding> {
         public let wrapped: Wrapped
-        public let nulls: JSON.Nulls
+        public let nulls: Coder::Coder.Nulls
 
         @inlinable
-        public init(_ wrapped: Wrapped, nulls: JSON.Nulls = .written) {
+        public init(_ wrapped: Wrapped, nulls: Coder::Coder.Nulls = .written) {
             self.wrapped = wrapped
             self.nulls = nulls
         }

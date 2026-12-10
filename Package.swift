@@ -92,6 +92,7 @@ let package = Package(
         .macro(
             name: "JSON Macros Implementation",
             dependencies: [
+                .product(name: "Coder Macro Support", package: "coder"),
                 .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
                 .product(name: "SwiftDiagnostics", package: "swift-syntax"),
                 .product(name: "SwiftSyntax", package: "swift-syntax"),
@@ -103,6 +104,7 @@ let package = Package(
             name: "JSON Macros",
             dependencies: [
                 .target(name: "JSON"),
+                .product(name: "Coder", package: "coder"),
                 .target(name: "JSON Macros Implementation"),
             ]
         ),
@@ -131,6 +133,7 @@ let package = Package(
         .testTarget(
             name: "JSON Tests",
             dependencies: [
+                .product(name: "Coder Macros", package: "coder"),
                 .target(name: "JSON"),
                 .target(name: "JSON Macros"),
                 .product(name: "Async Stream", package: "async"),
@@ -144,6 +147,7 @@ let package = Package(
                 .product(name: "SwiftSyntax", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
             ]
         ),
@@ -166,6 +170,7 @@ let package = Package(
         .testTarget(
             name: "JSON Tagged Tests",
             dependencies: [
+                .product(name: "Coder Macros", package: "coder"),
                 .target(name: "JSON"),
                 .target(name: "JSON Macros"),
                 .target(name: "JSON Tagged"),

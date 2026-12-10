@@ -2,6 +2,7 @@ import JSON_Macros_Implementation
 import SwiftSyntax
 import SwiftSyntaxBuilder
 import SwiftSyntaxMacroExpansion
+import SwiftSyntaxMacros
 import SwiftSyntaxMacrosGenericTestSupport
 import Testing
 
@@ -18,8 +19,8 @@ private func assertCodedMacro(
         expandedSource: expansion(),
         macroSpecs: [
             "Coded": MacroSpec(type: CodedMacro.self, conformances: ["JSON.Coded"]),
-            "Absent": MacroSpec(type: AbsentMacro.self),
-            "Named": MacroSpec(type: NamedMacro.self),
+            "Absent": MacroSpec(type: Mark.self),
+            "Named": MacroSpec(type: Mark.self),
         ],
         indentationWidth: .spaces(2),
         failureHandler: { failure in
@@ -41,6 +42,16 @@ private func assertCodedMacro(
 }
 
 enum `JSON Macros Tests` {}
+
+private enum Mark: PeerMacro {
+    static func expansion(
+        of node: AttributeSyntax,
+        providingPeersOf declaration: some DeclSyntaxProtocol,
+        in context: some MacroExpansionContext
+    ) -> [DeclSyntax] {
+        []
+    }
+}
 
 extension `JSON Macros Tests` {
     @Suite
