@@ -4,7 +4,7 @@ import SwiftSyntax
 import SwiftSyntaxBuilder
 import SwiftSyntaxMacros
 
-public enum CodedMacro {}
+@frozen public enum CodedMacro {}
 
 extension CodedMacro: MemberMacro {
     public static func expansion(
@@ -30,6 +30,8 @@ extension CodedMacro: MemberMacro {
                 )
 
                 \(raw: access)init() {}
+
+                \(raw: access)var shape: JSON.Shape { object.shape }
 
                 \(raw: access)func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> \(raw: name) {
                     \(raw: members.isEmpty ? "_" : "let output") = try object.parse(&input)

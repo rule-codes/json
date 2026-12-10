@@ -7,7 +7,15 @@ extension JSON {
         static func deserialize(_ json: JSON) throws(JSON.Error) -> Self
 
         static func deserialize(events: inout JSON.Span.Stream) throws(JSON.Error) -> Self
+
+        static var shape: JSON.Shape { get }
     }
+}
+
+extension JSON.Serializable {
+
+    @inlinable
+    public static var shape: JSON.Shape { .any }
 }
 
 extension JSON.Serializable {
@@ -171,6 +179,9 @@ extension JSON: JSON.Serializable {
 }
 
 extension String: JSON.Serializable {
+
+    @inlinable
+    public static var shape: JSON.Shape { .string }
     @inlinable
     public static func serialize(_ value: String) -> JSON {
         .string(value)
@@ -197,6 +208,9 @@ extension String: JSON.Serializable {
 }
 
 extension Bool: JSON.Serializable {
+
+    @inlinable
+    public static var shape: JSON.Shape { .boolean }
     @inlinable
     // swift-linter:disable:next bool public parameter
     // REASON: the witness of `JSON.Serializable.serialize(_:)` for `Bool`, whose parameter is `Self`.
@@ -228,6 +242,9 @@ extension Bool: JSON.Serializable {
 }
 
 extension Int: JSON.Serializable {
+
+    @inlinable
+    public static var shape: JSON.Shape { .integer }
     @inlinable
     public static func serialize(_ value: Int) -> JSON {
         .number(value)
@@ -258,6 +275,9 @@ extension Int: JSON.Serializable {
 }
 
 extension Int64: JSON.Serializable {
+
+    @inlinable
+    public static var shape: JSON.Shape { .integer }
     @inlinable
     public static func serialize(_ value: Int64) -> JSON {
         let str = String(value)
@@ -290,6 +310,9 @@ extension Int64: JSON.Serializable {
 }
 
 extension Double: JSON.Serializable {
+
+    @inlinable
+    public static var shape: JSON.Shape { .number }
     @inlinable
     public static func serialize(_ value: Double) -> JSON {
         .number(value)
@@ -317,6 +340,9 @@ extension Double: JSON.Serializable {
 }
 
 extension Swift.Array: JSON.Serializable where Element: JSON.Serializable {
+
+    @inlinable
+    public static var shape: JSON.Shape { .array(Element.shape) }
     @inlinable
     public static func serialize(_ value: [Element]) -> JSON {
         JSON(.array(IETF.RFC.`8259`.Array(value.map { $0.json.raw })))
@@ -374,6 +400,9 @@ extension Swift.Array: JSON.Serializable where Element: JSON.Serializable {
 }
 
 extension Dictionary: JSON.Serializable where Key == String, Value: JSON.Serializable {
+
+    @inlinable
+    public static var shape: JSON.Shape { .dictionary(Value.shape) }
     @inlinable
     public static func serialize(_ value: [String: Value]) -> JSON {
         JSON(.object(IETF.RFC.`8259`.Object(value.map { (key: $0.key, value: $0.value.json.raw) })))
@@ -457,6 +486,9 @@ extension Dictionary: JSON.Serializable where Key == String, Value: JSON.Seriali
 }
 
 extension Optional: JSON.Serializable where Wrapped: JSON.Serializable {
+
+    @inlinable
+    public static var shape: JSON.Shape { .optional(Wrapped.shape) }
     @inlinable
     public static func serialize(_ value: Wrapped?) -> JSON {
         guard let value else { return .null }

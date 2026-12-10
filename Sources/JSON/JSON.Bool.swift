@@ -2,7 +2,7 @@ import Coder
 
 extension JSON {
 
-    public struct Bool: Sendable {
+    @frozen public struct Bool: Sendable {
         @inlinable
         public init() {}
     }
@@ -13,6 +13,9 @@ extension JSON.Bool: JSON.Coding {
     public typealias Output = Swift::Bool
     public typealias Buffer = [UInt8]
     public typealias Failure = JSON.Error
+
+    @inlinable
+    public var shape: JSON.Shape { .boolean }
 
     @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Swift::Bool {

@@ -2,7 +2,7 @@ public import Coder
 
 extension JSON {
 
-    public struct Dictionary<Value: JSON.Coding> {
+    @frozen public struct Dictionary<Value: JSON.Coding> {
         public let value: Value
 
         @inlinable
@@ -19,6 +19,9 @@ extension JSON.Dictionary: JSON.Coding {
     public typealias Output = [Swift::String: Value.Output]
     public typealias Buffer = [UInt8]
     public typealias Failure = JSON.Error
+
+    @inlinable
+    public var shape: JSON.Shape { .dictionary(value.shape) }
 
     @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> [Swift::String: Value.Output] {

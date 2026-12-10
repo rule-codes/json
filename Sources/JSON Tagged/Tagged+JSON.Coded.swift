@@ -5,6 +5,9 @@
     extension Tagged: JSON.Serializable where Tag: ~Copyable & ~Escapable, Underlying: JSON.Serializable {
 
         @inlinable
+        public static var shape: JSON.Shape { Underlying.shape }
+
+        @inlinable
         public static func serialize(_ value: Tagged<Tag, Underlying>) -> JSON {
             Underlying.serialize(value.underlying)
         }

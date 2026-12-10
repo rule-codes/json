@@ -1,8 +1,8 @@
-import IETF_RFC_8259
+public import IETF_RFC_8259
 
 extension JSON {
 
-    public enum Error: Swift.Error, Sendable, Hashable {
+    @frozen public enum Error: Swift.Error, Sendable, Hashable {
 
         case typeMismatch(expected: Swift::String, got: Swift::String)
 
@@ -15,6 +15,8 @@ extension JSON {
         case depthExceeded(limit: Int)
 
         case unknown
+
+        indirect case at(JSON.Path, position: IETF.RFC.`8259`.Position, JSON.Error)
 
         @usableFromInline
         internal init(_ error: IETF.RFC.`8259`.Error) {
@@ -87,6 +89,29 @@ extension JSON.Error: CustomStringConvertible {
 
         case .unknown:
             return "Unknown JSON error"
+
+        case .at(let path, let position, let error):
+            let place = path.steps.isEmpty ? "" : "\(path), "
+            return "at \(place)byte \(position.offset): \(error)"
+        }
+    }
+}
+
+extension JSON.Error {
+    public var cause: JSON.Error {
+        if case .at(_, _, let error) = self { return error.cause }
+        return self
+    }
+
+    @inlinable
+    public init(_ error: JSON.Error, under step: JSON.Path.Step?, at position: @autoclosure () -> IETF.RFC.`8259`.Position) {
+        switch error {
+        case .at(var path, let found, let inner):
+            if let step { path.steps.insert(step, at: 0) }
+            self = .at(path, position: found, inner)
+
+        default:
+            self = .at(JSON.Path(step.map { [$0] } ?? []), position: position(), error)
         }
     }
 }

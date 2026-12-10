@@ -2,7 +2,7 @@ public import Coder
 
 extension JSON {
 
-    public struct Object<each Value: JSON.Coding> {
+    @frozen public struct Object<each Value: JSON.Coding> {
 
         public let members: (repeat JSON.Member<each Value>)
 
@@ -21,12 +21,25 @@ extension JSON.Object: JSON.Coding {
     public typealias Failure = JSON.Error
 
     @inlinable
+    public var shape: JSON.Shape {
+        var members: [JSON.Shape.Member] = []
+        for member in repeat each self.members {
+            members.append(JSON.Shape.Member(key: member.key, shape: member.value.shape, isRequired: member.absent == nil))
+        }
+        return .object(members)
+    }
+
+    @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Output {
         try input.expect(.objectStart)
         var slots: (repeat (each Value).Output?) = (repeat (each members).unread)
         if input.peek() == UInt8(ascii: "}") {
             try input.expect(.objectEnd)
-            return (repeat try (each members).resolve(each slots))
+            do throws(JSON.Error) {
+                return (repeat try (each members).resolve(each slots))
+            } catch {
+                throw JSON.Error(error, under: nil, at: input.position())
+            }
         }
         while true {
             try input.expect(.string)
@@ -37,7 +50,14 @@ extension JSON.Object: JSON.Coding {
             if !found { try input.skip() }
             switch try input.next() {
             case .comma: continue
-            case .objectEnd: return (repeat try (each members).resolve(each slots))
+
+            case .objectEnd:
+                do throws(JSON.Error) {
+                    return (repeat try (each members).resolve(each slots))
+                } catch {
+                    throw JSON.Error(error, under: nil, at: input.position())
+                }
+
             default: throw .invalidSyntax(message: "expected ',' or '}' in an object", location: input.position().location)
             }
         }

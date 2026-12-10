@@ -10,6 +10,8 @@ extension JSON {
         Output: Copyable & Escapable
     {
         func omits(_ output: borrowing Output) -> Swift::Bool
+
+        var shape: JSON.Shape { get }
     }
 }
 
@@ -19,6 +21,9 @@ extension JSON.Coding {
     public func omits(_ output: borrowing Output) -> Swift::Bool {
         false
     }
+
+    @inlinable
+    public var shape: JSON.Shape { .any }
 }
 
 extension JSON.Coding {

@@ -2,7 +2,7 @@ public import Coder
 
 extension JSON {
 
-    public struct Member<Value: JSON.Coding> {
+    @frozen public struct Member<Value: JSON.Coding> {
         public let key: Swift::String
         public let value: Value
         public let absent: Value.Output?
@@ -32,7 +32,11 @@ extension JSON.Member {
     ) throws(JSON.Error) -> Value.Output? {
         guard !found, key == self.key else { return slot }
         found = true
-        return try value.parse(&input)
+        do throws(JSON.Error) {
+            return try value.parse(&input)
+        } catch {
+            throw JSON.Error(error, under: .member(key), at: input.position())
+        }
     }
 
     @inlinable

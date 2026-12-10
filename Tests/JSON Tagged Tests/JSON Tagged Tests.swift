@@ -40,6 +40,20 @@ extension `JSON Tagged Tests` {
 
     @Suite
     struct Test {
+        @Test
+        func `A tagged value, an enum by its raw value and a dictionary give the shape of what they are written as`() {
+            guard case .object(let members) = Session.coder.shape else {
+                Issue.record("a record's shape is an object")
+                return
+            }
+            let shapes = Dictionary(uniqueKeysWithValues: members.map { ($0.key, $0) })
+            #expect(shapes["id"] == .init(key: "id", shape: .string, isRequired: true))
+            #expect(shapes["mode"] == .init(key: "mode", shape: .string, isRequired: true))
+            #expect(shapes["status"] == .init(key: "status", shape: .optional(.string), isRequired: false))
+            #expect(shapes["metadata"] == .init(key: "metadata", shape: .dictionary(.string), isRequired: true))
+            #expect(shapes["url"] == .init(key: "url", shape: .optional(.string), isRequired: false))
+        }
+
         static let stripe = #"""
             {
               "id": "cs_test_a1b2c3",

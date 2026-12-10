@@ -96,6 +96,10 @@ extension `JSON Macros Tests` {
                       public init() {
                       }
 
+                      public var shape: JSON.Shape {
+                        object.shape
+                      }
+
                       public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Entry {
                           let output = try object.parse(&input)
                           return Entry(title: output.0, count: output.1, tags: output.2, note: output.3, done: output.4, owner: output.5)
@@ -148,6 +152,10 @@ extension `JSON Macros Tests` {
                           )
 
                           init() {
+                          }
+
+                          var shape: JSON.Shape {
+                            object.shape
                           }
 
                           func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Library.Find.Input {
@@ -206,6 +214,10 @@ extension `JSON Macros Tests` {
                       )
 
                       init() {
+                      }
+
+                      var shape: JSON.Shape {
+                        object.shape
                       }
 
                       func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Session {

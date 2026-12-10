@@ -2,7 +2,7 @@ public import Coder
 
 extension JSON {
 
-    public struct Raw<Value: JSON.Coded & RawRepresentable, Underlying: JSON.Coding>
+    @frozen public struct Raw<Value: JSON.Coded & RawRepresentable, Underlying: JSON.Coding>
     where Underlying.Output == Value.RawValue, Value: Copyable & Escapable {
         public let underlying: Underlying
 
@@ -20,6 +20,9 @@ extension JSON.Raw: JSON.Coding {
     public typealias Output = Value
     public typealias Buffer = [UInt8]
     public typealias Failure = JSON.Error
+
+    @inlinable
+    public var shape: JSON.Shape { underlying.shape }
 
     @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Value {

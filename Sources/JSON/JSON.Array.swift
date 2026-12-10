@@ -2,7 +2,7 @@ public import Coder
 
 extension JSON {
 
-    public struct Array<Element: JSON.Coding> {
+    @frozen public struct Array<Element: JSON.Coding> {
         public let element: Element
 
         @inlinable
@@ -21,6 +21,9 @@ extension JSON.Array: JSON.Coding {
     public typealias Failure = JSON.Error
 
     @inlinable
+    public var shape: JSON.Shape { .array(element.shape) }
+
+    @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> [Element.Output] {
         try input.expect(.arrayStart)
         var elements: [Element.Output] = []
@@ -30,7 +33,11 @@ extension JSON.Array: JSON.Coding {
         }
         elements.reserveCapacity(4)
         while true {
-            elements.append(try element.parse(&input))
+            do throws(JSON.Error) {
+                elements.append(try element.parse(&input))
+            } catch {
+                throw JSON.Error(error, under: .index(elements.count), at: input.position())
+            }
             switch try input.next() {
             case .comma: continue
             case .arrayEnd: return elements

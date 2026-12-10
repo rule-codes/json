@@ -2,7 +2,7 @@ public import Coder
 
 extension JSON {
 
-    public struct Optional<Wrapped: JSON.Coding> {
+    @frozen public struct Optional<Wrapped: JSON.Coding> {
         public let wrapped: Wrapped
         public let nulls: Coder::Coder.Nulls
 
@@ -21,6 +21,9 @@ extension JSON.Optional: JSON.Coding {
     public typealias Output = Wrapped.Output?
     public typealias Buffer = [UInt8]
     public typealias Failure = JSON.Error
+
+    @inlinable
+    public var shape: JSON.Shape { .optional(wrapped.shape) }
 
     @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Wrapped.Output? {

@@ -2,7 +2,7 @@ import Coder
 
 extension JSON {
 
-    public struct Serialized<Value: JSON.Serializable>: Sendable {
+    @frozen public struct Serialized<Value: JSON.Serializable>: Sendable {
         @inlinable
         public init() {}
     }
@@ -13,6 +13,9 @@ extension JSON.Serialized: JSON.Coding {
     public typealias Output = Value
     public typealias Buffer = [UInt8]
     public typealias Failure = JSON.Error
+
+    @inlinable
+    public var shape: JSON.Shape { Value.shape }
 
     @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Value {

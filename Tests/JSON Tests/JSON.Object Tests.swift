@@ -44,6 +44,30 @@ extension `JSON.Object Tests` {
     @Suite
     struct Test {
         @Test
+        func `A record's coder gives its keys, their shapes and which are required`() {
+            #expect(
+                Entry.coder.shape
+                    == .object([
+                        JSON.Shape.Member(key: "id", shape: .string, isRequired: true),
+                        JSON.Shape.Member(key: "count", shape: .integer, isRequired: true),
+                        JSON.Shape.Member(key: "active", shape: .boolean, isRequired: false),
+                        JSON.Shape.Member(key: "note", shape: .optional(.string), isRequired: false),
+                        JSON.Shape.Member(key: "tags", shape: .array(.string), isRequired: true),
+                    ])
+            )
+            #expect(Measure.coder.shape == .object([.init(key: "count", shape: .integer, isRequired: true), .init(key: "ratio", shape: .number, isRequired: true)]))
+            #expect(
+                Nested.coder.shape
+                    == .object([
+                        .init(key: "inner", shape: Single.coder.shape, isRequired: true),
+                        .init(key: "items", shape: .array(Single.coder.shape), isRequired: true),
+                        .init(key: "last", shape: .optional(Single.coder.shape), isRequired: false),
+                    ])
+            )
+            #expect(Empty.coder.shape == .object([]))
+        }
+
+        @Test
         func `Keys are read in any order, unknown keys are skipped, absent keys take their stated value`() throws {
             let entry = try Entry.coder.parse(#"{"extra":[1,2,{"a":true}],"tags":["a","b"],"id":"u-1","count":42}"#)
             #expect(entry == Entry(id: "u-1", count: 42, active: false, note: nil, tags: ["a", "b"]))
@@ -59,8 +83,40 @@ extension `JSON.Object Tests` {
 
         @Test
         func `A key without a stated absent value is required`() {
-            #expect(throws: JSON.Error.missingKey("count")) {
+            do throws(JSON.Error) {
                 _ = try Entry.coder.parse(#"{"id":"u-1"}"#)
+                Issue.record("a record without its required key was read")
+            } catch {
+                #expect(error.cause == .missingKey("count"))
+            }
+        }
+
+        @Test
+        func `A failure says the path from the root and the byte where the reader stopped`() {
+            do throws(JSON.Error) {
+                _ = try Entry.coder.parse(#"{"id":"u","count":1,"tags":["a",7]}"#)
+                Issue.record("a number was read as a string")
+            } catch {
+                guard case .at(let path, let position, _) = error else {
+                    Issue.record("the failure has no place: \(error)")
+                    return
+                }
+                #expect(path == JSON.Path([.member("tags"), .index(1)]))
+                #expect("\(path)" == "tags[1]")
+                #expect("\(position.offset)" == "32")
+                #expect("\(error)".hasPrefix("at tags[1], byte 32: "))
+                #expect(error.cause != error)
+            }
+            do throws(JSON.Error) {
+                _ = try Entry.coder.parse(#"{"id":"u"}"#)
+                Issue.record("a record without its required key was read")
+            } catch {
+                guard case .at(let path, _, let cause) = error else {
+                    Issue.record("the failure has no place: \(error)")
+                    return
+                }
+                #expect(path == JSON.Path())
+                #expect(cause == .missingKey("count"))
             }
         }
 
