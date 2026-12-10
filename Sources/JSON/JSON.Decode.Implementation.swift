@@ -36,9 +36,7 @@ extension JSON.Decode {
             self.scanner = Lexer::Lexer.Scanner(bytes)
             self.depth = 0
             self.limit = depth
-            var scratch: [UInt8] = []
-            scratch.reserveCapacity(64)
-            self.stringScratch = scratch
+            self.stringScratch = []
         }
     }
 }
