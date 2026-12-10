@@ -14,7 +14,6 @@ public struct JSON: Sendable, Hashable {
 
 extension JSON {
 
-    /// The value as RFC 8259 holds it, for an API that takes the standard's own type.
     @inlinable
     public var value: IETF.RFC.`8259`.Value { raw }
 }
@@ -26,11 +25,10 @@ extension JSON {
     @inlinable
     // swift-linter:disable:next bool public parameter
     // REASON: the value is the JSON boolean itself (RFC 8259 `true` or `false`), not a flag that selects behaviour.
-    public static func bool(_ value: Bool) -> JSON {
+    public static func bool(_ value: Swift::Bool) -> JSON {
         JSON(.bool(value))
     }
 
-    /// A JSON number with the integer's value. A value outside `Int` becomes the nearest `Double`.
     @inlinable
     public static func number(_ value: some BinaryInteger) -> JSON {
         guard let integer = Int(exactly: value) else {
@@ -45,7 +43,7 @@ extension JSON {
     }
 
     @inlinable
-    public static func string(_ value: String) -> JSON {
+    public static func string(_ value: Swift::String) -> JSON {
         JSON(.string(value))
     }
 
@@ -55,7 +53,7 @@ extension JSON {
     }
 
     @inlinable
-    public static func object(_ members: [(String, JSON)]) -> JSON {
+    public static func object(_ members: [(Swift::String, JSON)]) -> JSON {
         JSON(.object(IETF.RFC.`8259`.Object(members.map { ($0.0, $0.1.raw) })))
     }
 }
@@ -63,37 +61,37 @@ extension JSON {
 extension JSON {
 
     @inlinable
-    public var isNull: Bool {
+    public var isNull: Swift::Bool {
         if case .null = raw { return true }
         return false
     }
 
     @inlinable
-    public var isBool: Bool {
+    public var isBool: Swift::Bool {
         if case .bool = raw { return true }
         return false
     }
 
     @inlinable
-    public var isNumber: Bool {
+    public var isNumber: Swift::Bool {
         if case .number = raw { return true }
         return false
     }
 
     @inlinable
-    public var isString: Bool {
+    public var isString: Swift::Bool {
         if case .string = raw { return true }
         return false
     }
 
     @inlinable
-    public var isArray: Bool {
+    public var isArray: Swift::Bool {
         if case .array = raw { return true }
         return false
     }
 
     @inlinable
-    public var isObject: Bool {
+    public var isObject: Swift::Bool {
         if case .object = raw { return true }
         return false
     }
@@ -108,15 +106,15 @@ extension JSON {
     }
 
     @inlinable
-    public var object: [(key: String, value: JSON)]? {
+    public var object: [(key: Swift::String, value: JSON)]? {
         guard case .object(let o) = raw else { return nil }
         return o.map { (key: $0.key, value: JSON($0.value)) }
     }
 
     @inlinable
-    public var dictionary: [String: JSON]? {
+    public var dictionary: [Swift::String: JSON]? {
         guard case .object(let o) = raw else { return nil }
-        var dict: [String: JSON] = [:]
+        var dict: [Swift::String: JSON] = [:]
         for member in o {
             dict[member.key] = JSON(member.value)
         }
@@ -127,13 +125,12 @@ extension JSON {
 extension JSON {
 
     @inlinable
-    public subscript(key: String) -> JSON {
+    public subscript(key: Swift::String) -> JSON {
         guard case .object(let o) = raw else { return .null }
         guard let value = o[key] else { return .null }
         return JSON(value)
     }
 
-    /// The element at `index` of an array, or `null` when this is no array or the array is shorter.
     @inlinable
     public subscript(index: Ordinal) -> JSON {
         guard case .array(let a) = raw else { return .null }
@@ -153,7 +150,7 @@ extension JSON {
 extension JSON {
 
     @inlinable
-    public subscript(dynamicMember member: String) -> JSON {
+    public subscript(dynamicMember member: Swift::String) -> JSON {
         self[member]
     }
 }
@@ -161,7 +158,7 @@ extension JSON {
 extension JSON {
 
     @inlinable
-    public static func parse(_ string: String) throws(JSON.Error) -> JSON {
+    public static func parse(_ string: Swift::String) throws(JSON.Error) -> JSON {
         do throws(IETF.RFC.`8259`.Error) {
             let value = try JSON.Decode.parse(string)
             return JSON(value)
@@ -184,9 +181,8 @@ extension JSON {
 
 extension JSON {
 
-    /// The value as JSON text: compact or indented, with the members of each object in their order or sorted by key.
     @inlinable
-    public func serialize(layout: JSON.Layout = .compacted, keys: JSON.Order = .preserved) -> String {
+    public func serialize(layout: JSON.Layout = .compacted, keys: JSON.Order = .preserved) -> Swift::String {
         let options = IETF.RFC.`8259`.Encode.Options(prettyPrint: layout == .indented, sortKeys: keys == .sorted)
         var bytes: [UInt8] = []
         var encoder = IETF.RFC.`8259`.Encode.Encoder(options: options)
@@ -197,10 +193,9 @@ extension JSON {
                 "JSON encoding exceeded maximum depth despite non-throwing contract: \(error)"
             )
         }
-        return String(decoding: bytes, as: UTF8.self)
+        return Swift::String(decoding: bytes, as: UTF8.self)
     }
 
-    /// The value as the UTF-8 bytes of its JSON text.
     @inlinable
     public func serialize(layout: JSON.Layout = .compacted, keys: JSON.Order = .preserved, as: [UInt8].Type) -> [UInt8] {
         let options = IETF.RFC.`8259`.Encode.Options(prettyPrint: layout == .indented, sortKeys: keys == .sorted)
@@ -218,13 +213,13 @@ extension JSON {
 
     @available(*, deprecated, message: "rewrite: serialize(layout: $0 ? .indented : .compacted)")
     @inlinable
-    public func serialize(pretty: Bool) -> String {
+    public func serialize(pretty: Swift::Bool) -> Swift::String {
         serialize(layout: pretty ? .indented : .compacted)
     }
 
     @available(*, deprecated, message: "rewrite: serialize(keys: $0 ? .sorted : .preserved)")
     @inlinable
-    public func serialize(sortKeys: Bool) -> String {
+    public func serialize(sortKeys: Swift::Bool) -> Swift::String {
         serialize(keys: sortKeys ? .sorted : .preserved)
     }
 
@@ -234,19 +229,19 @@ extension JSON {
         message: "rewrite: serialize(layout: $0 ? .indented : .compacted, keys: $1 ? .sorted : .preserved)"
     )
     @inlinable
-    public func serialize(pretty: Bool, sortKeys: Bool) -> String {
+    public func serialize(pretty: Swift::Bool, sortKeys: Swift::Bool) -> Swift::String {
         serialize(layout: pretty ? .indented : .compacted, keys: sortKeys ? .sorted : .preserved)
     }
 
     @available(*, deprecated, message: "rewrite: serialize(layout: $0 ? .indented : .compacted, as: $1)")
     @inlinable
-    public func serialize(pretty: Bool, as: [UInt8].Type) -> [UInt8] {
+    public func serialize(pretty: Swift::Bool, as: [UInt8].Type) -> [UInt8] {
         serialize(layout: pretty ? .indented : .compacted, as: [UInt8].self)
     }
 
     @available(*, deprecated, message: "rewrite: serialize(keys: $0 ? .sorted : .preserved, as: $1)")
     @inlinable
-    public func serialize(sortKeys: Bool, as: [UInt8].Type) -> [UInt8] {
+    public func serialize(sortKeys: Swift::Bool, as: [UInt8].Type) -> [UInt8] {
         serialize(keys: sortKeys ? .sorted : .preserved, as: [UInt8].self)
     }
 
@@ -256,7 +251,7 @@ extension JSON {
         message: "rewrite: serialize(layout: $0 ? .indented : .compacted, keys: $1 ? .sorted : .preserved, as: $2)"
     )
     @inlinable
-    public func serialize(pretty: Bool, sortKeys: Bool, as: [UInt8].Type) -> [UInt8] {
+    public func serialize(pretty: Swift::Bool, sortKeys: Swift::Bool, as: [UInt8].Type) -> [UInt8] {
         serialize(layout: pretty ? .indented : .compacted, keys: sortKeys ? .sorted : .preserved, as: [UInt8].self)
     }
 }
@@ -273,7 +268,7 @@ extension JSON {
     }
 
     @inlinable
-    public var isEmpty: Bool? {
+    public var isEmpty: Swift::Bool? {
         switch raw {
         case .array(let a): return a.isEmpty
         case .object(let o): return o.isEmpty
@@ -284,7 +279,6 @@ extension JSON {
 
 extension JSON {
 
-    /// `value` encoded as JSON text, in one step.
     public static func encode<T: Swift.Encodable>(
         _ value: T,
         options: IETF.RFC.`8259`.Encode.Options = IETF.RFC.`8259`.Encode.Options()
@@ -322,7 +316,7 @@ extension JSON: ExpressibleByNilLiteral {
 
 extension JSON: ExpressibleByBooleanLiteral {
     @inlinable
-    public init(booleanLiteral value: Bool) {
+    public init(booleanLiteral value: Swift::Bool) {
         self.raw = .bool(value)
     }
 }
@@ -343,7 +337,7 @@ extension JSON: ExpressibleByFloatLiteral {
 
 extension JSON: ExpressibleByStringLiteral {
     @inlinable
-    public init(stringLiteral value: String) {
+    public init(stringLiteral value: Swift::String) {
         self.raw = .string(value)
     }
 }
@@ -357,7 +351,7 @@ extension JSON: ExpressibleByArrayLiteral {
 
 extension JSON: ExpressibleByDictionaryLiteral {
     @inlinable
-    public init(dictionaryLiteral elements: (String, JSON)...) {
+    public init(dictionaryLiteral elements: (Swift::String, JSON)...) {
         self.raw = .object(IETF.RFC.`8259`.Object(elements.map { ($0.0, $0.1.raw) }))
     }
 }

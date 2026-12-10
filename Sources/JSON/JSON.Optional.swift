@@ -2,7 +2,7 @@ public import Coder
 
 extension JSON {
 
-    public struct Nullable<Wrapped: JSON.Coding> {
+    public struct Optional<Wrapped: JSON.Coding> {
         public let wrapped: Wrapped
 
         @inlinable
@@ -12,9 +12,9 @@ extension JSON {
     }
 }
 
-extension JSON.Nullable: Sendable where Wrapped: Sendable {}
+extension JSON.Optional: Sendable where Wrapped: Sendable {}
 
-extension JSON.Nullable: JSON.Coding {
+extension JSON.Optional: JSON.Coding {
     public typealias Input = JSON.Span.Stream
     public typealias Output = Wrapped.Output?
     public typealias Buffer = [UInt8]

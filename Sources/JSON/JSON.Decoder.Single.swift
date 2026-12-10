@@ -10,13 +10,13 @@ extension JSON.Decoder.Single: SingleValueDecodingContainer {
 
     internal var codingPath: [any CodingKey] { decoder.codingPath }
 
-    internal func decodeNil() -> Bool { decoder.isNull }
+    internal func decodeNil() -> Swift::Bool { decoder.isNull }
 
-    internal func decode(_ type: Bool.Type) throws(DecodingError) -> Bool {
+    internal func decode(_ type: Swift::Bool.Type) throws(DecodingError) -> Swift::Bool {
         try decoder.bool()
     }
 
-    internal func decode(_ type: String.Type) throws(DecodingError) -> String {
+    internal func decode(_ type: Swift::String.Type) throws(DecodingError) -> Swift::String {
         try decoder.string()
     }
 

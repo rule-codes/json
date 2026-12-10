@@ -23,11 +23,11 @@ extension JSON.Encoder.Keyed: KeyedEncodingContainerProtocol {
         encoder(for: key).set(.null)
     }
 
-    internal mutating func encode(_ value: Bool, forKey key: Key) {
+    internal mutating func encode(_ value: Swift::Bool, forKey key: Key) {
         encoder(for: key).set(.bool(value))
     }
 
-    internal mutating func encode(_ value: String, forKey key: Key) {
+    internal mutating func encode(_ value: Swift::String, forKey key: Key) {
         encoder(for: key).set(.string(value))
     }
 

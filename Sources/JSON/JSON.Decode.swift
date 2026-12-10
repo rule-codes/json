@@ -44,7 +44,7 @@ extension JSON.Decode {
 
     @inlinable
     public static func parse(
-        _ string: String,
+        _ string: Swift::String,
         depth: Cardinal = 512
     ) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
         let byteArray = [Byte](utf8: string)
@@ -81,7 +81,7 @@ extension JSON.Decode {
     @_disfavoredOverload
     @inlinable
     public static func parse(
-        _ string: String,
+        _ string: Swift::String,
         maxDepth: some BinaryInteger
     ) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
         try parse(string, depth: Cardinal(UInt(clamping: maxDepth)))
@@ -113,7 +113,7 @@ extension JSON.Decode {
     @available(*, deprecated, renamed: "parse(_:depth:)")
     @inlinable
     public static func parse(
-        _ string: String,
+        _ string: Swift::String,
         maxDepth: Cardinal
     ) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
         try parse(string, depth: maxDepth)

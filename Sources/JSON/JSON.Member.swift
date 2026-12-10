@@ -3,12 +3,12 @@ public import Coder
 extension JSON {
 
     public struct Member<Value: JSON.Coding> {
-        public let key: String
+        public let key: Swift::String
         public let value: Value
         public let absent: Value.Output?
 
         @inlinable
-        public init(_ key: String, _ value: Value, absent: Value.Output? = nil) {
+        public init(_ key: Swift::String, _ value: Value, absent: Value.Output? = nil) {
             self.key = key
             self.value = value
             self.absent = absent
@@ -25,10 +25,10 @@ extension JSON.Member {
 
     @inlinable
     internal func read(
-        _ key: String,
+        _ key: Swift::String,
         from input: inout JSON.Span.Stream,
         into slot: consuming Value.Output?,
-        found: inout Bool
+        found: inout Swift::Bool
     ) throws(JSON.Error) -> Value.Output? {
         guard !found, key == self.key else { return slot }
         found = true

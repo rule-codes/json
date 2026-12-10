@@ -28,11 +28,11 @@ extension JSON.Encoder.Unkeyed: UnkeyedEncodingContainer {
         next().set(.null)
     }
 
-    internal mutating func encode(_ value: Bool) {
+    internal mutating func encode(_ value: Swift::Bool) {
         next().set(.bool(value))
     }
 
-    internal mutating func encode(_ value: String) {
+    internal mutating func encode(_ value: Swift::String) {
         next().set(.string(value))
     }
 

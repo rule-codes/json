@@ -4,16 +4,15 @@ extension JSON.Decoder {
 
     internal struct Keyed<Key: CodingKey> {
 
-        internal let index: [String: JSON.Decoder.Source]
+        internal let index: [Swift::String: JSON.Decoder.Source]
 
-        internal let names: [String]
+        internal let names: [Swift::String]
 
         internal let codingPath: [any CodingKey]
 
-        /// The first member of each key wins, as `RFC_8259.Object` keeps them.
-        internal init(members: [(key: String, source: JSON.Decoder.Source)], codingPath: [any CodingKey]) {
-            var index: [String: JSON.Decoder.Source] = [:]
-            var names: [String] = []
+        internal init(members: [(key: Swift::String, source: JSON.Decoder.Source)], codingPath: [any CodingKey]) {
+            var index: [Swift::String: JSON.Decoder.Source] = [:]
+            var names: [Swift::String] = []
             index.reserveCapacity(members.count)
             names.reserveCapacity(members.count)
             for member in members where index[member.key] == nil {
@@ -51,19 +50,19 @@ extension JSON.Decoder.Keyed: KeyedDecodingContainerProtocol {
         names.compactMap(Key.init(stringValue:))
     }
 
-    internal func contains(_ key: Key) -> Bool {
+    internal func contains(_ key: Key) -> Swift::Bool {
         index[key.stringValue] != nil
     }
 
-    internal func decodeNil(forKey key: Key) throws(DecodingError) -> Bool {
+    internal func decodeNil(forKey key: Key) throws(DecodingError) -> Swift::Bool {
         try decoder(for: key).isNull
     }
 
-    internal func decode(_ type: Bool.Type, forKey key: Key) throws(DecodingError) -> Bool {
+    internal func decode(_ type: Swift::Bool.Type, forKey key: Key) throws(DecodingError) -> Swift::Bool {
         try decoder(for: key).bool()
     }
 
-    internal func decode(_ type: String.Type, forKey key: Key) throws(DecodingError) -> String {
+    internal func decode(_ type: Swift::String.Type, forKey key: Key) throws(DecodingError) -> Swift::String {
         try decoder(for: key).string()
     }
 

@@ -37,8 +37,7 @@ extension JSON.Decoder: Swift.Decoder {
 
 extension JSON.Decoder {
 
-    /// Each member's key and where its value is, when this is an object: a text object is indexed, not built.
-    internal func members() throws(DecodingError) -> [(key: String, source: Source)]? {
+    internal func members() throws(DecodingError) -> [(key: Swift::String, source: Source)]? {
         switch source {
         case .value(.object(let object)):
             return object.map { (key: $0.key, source: .value($0.value)) }
@@ -52,7 +51,6 @@ extension JSON.Decoder {
         }
     }
 
-    /// Where each element is, when this is an array.
     internal func elements() throws(DecodingError) -> [Source]? {
         switch source {
         case .value(.array(let array)):
@@ -67,7 +65,6 @@ extension JSON.Decoder {
         }
     }
 
-    /// The value, built from the text when it is still text.
     internal func value() throws(DecodingError) -> IETF.RFC.`8259`.Value {
         switch source {
         case .value(let value):
@@ -78,14 +75,13 @@ extension JSON.Decoder {
         }
     }
 
-    internal var isNull: Bool {
+    internal var isNull: Swift::Bool {
         switch source {
         case .value(let value): value.isNull
         case .text(let document, let range): document.first(range) == 0x6E
         }
     }
 
-    /// The result of reading the document's text; the text was checked whole, so a failure here is corruption.
     internal func text<T>(_ read: () throws(IETF.RFC.`8259`.Error) -> T) throws(DecodingError) -> T {
         do throws(IETF.RFC.`8259`.Error) {
             return try read()
@@ -97,9 +93,6 @@ extension JSON.Decoder {
 
 extension JSON {
 
-    /// `T` decoded from the JSON text `bytes`. The text is checked once, as strictly as `JSON.Decode.parse` checks
-    /// it; then only what `T` decodes is built from it, so a member `T` does not ask for costs one pass over its
-    /// bytes and nothing more.
     public static func decode<T: Swift.Decodable, Bytes: Swift.Collection<Byte>>(
         _ type: T.Type = T.self,
         from bytes: Bytes
@@ -126,7 +119,7 @@ extension JSON {
 
 extension JSON.Decoder {
 
-    internal var kind: String {
+    internal var kind: Swift::String {
         switch source {
         case .value(.null): "null"
         case .value(.bool): "a boolean"
@@ -158,7 +151,7 @@ extension JSON.Decoder {
         return .typeMismatch(type, context)
     }
 
-    internal func corrupt(_ description: String) -> DecodingError {
+    internal func corrupt(_ description: Swift::String) -> DecodingError {
         .dataCorrupted(
             DecodingError.Context(
                 codingPath: codingPath,
@@ -169,13 +162,13 @@ extension JSON.Decoder {
 }
 
 extension JSON.Decoder {
-    internal func string() throws(DecodingError) -> String {
-        guard case .string(let string) = try value() else { throw mismatch(String.self) }
+    internal func string() throws(DecodingError) -> Swift::String {
+        guard case .string(let string) = try value() else { throw mismatch(Swift::String.self) }
         return string
     }
 
-    internal func bool() throws(DecodingError) -> Bool {
-        guard case .bool(let bool) = try value() else { throw mismatch(Bool.self) }
+    internal func bool() throws(DecodingError) -> Swift::Bool {
+        guard case .bool(let bool) = try value() else { throw mismatch(Swift::Bool.self) }
         return bool
     }
 }

@@ -136,7 +136,7 @@ extension `JSON.Object Tests` {
 extension `JSON.Object Tests`.Pair {
     struct Coder: JSON.Coding {
         let object = JSON.Object(
-            JSON.Member("a", JSON.Text()),
+            JSON.Member("a", JSON.String()),
             JSON.Member("b", JSON.Number<Int>(), absent: 99)
         )
 

@@ -192,7 +192,7 @@ extension JSON.Decode.Implementation {
         }
         defer { depth -= 1 }
 
-        var members: [(key: String, value: IETF.RFC.`8259`.Value)] = []
+        var members: [(key: Swift::String, value: IETF.RFC.`8259`.Value)] = []
 
         skipWhitespace()
 
@@ -231,7 +231,7 @@ extension JSON.Decode.Implementation {
     @inlinable
     @_lifetime(self: copy self)
     mutating func parseMember() throws(IETF.RFC.`8259`.Error) -> (
-        key: String, value: IETF.RFC.`8259`.Value
+        key: Swift::String, value: IETF.RFC.`8259`.Value
     ) {
         skipWhitespace()
 
@@ -313,7 +313,7 @@ extension JSON.Decode.Implementation {
 
     @inlinable
     @_lifetime(self: copy self)
-    mutating func lexStringValue() throws(IETF.RFC.`8259`.Error) -> String {
+    mutating func lexStringValue() throws(IETF.RFC.`8259`.Error) -> Swift::String {
         let startCursor = scanner.position
 
         scanner.advance()
@@ -336,8 +336,8 @@ extension JSON.Decode.Implementation {
                 scanner.advance()
                 if isASCII {
                     let count = stringScratch.count
-                    return stringScratch.withUnsafeBufferPointer { src -> String in
-                        String(unsafeUninitializedCapacity: count) { dst in
+                    return stringScratch.withUnsafeBufferPointer { src -> Swift::String in
+                        Swift::String(unsafeUninitializedCapacity: count) { dst in
                             if count > 0, let target = dst.baseAddress, let source = src.baseAddress {
                                 unsafe target.update(from: source, count: count)
                             }
@@ -345,7 +345,7 @@ extension JSON.Decode.Implementation {
                         }
                     }
                 }
-                return String(decoding: stringScratch, as: UTF8.self)
+                return Swift::String(decoding: stringScratch, as: UTF8.self)
 
             case .reverseSlant:
                 scanner.advance()
@@ -448,13 +448,13 @@ extension JSON.Decode.Implementation {
             guard let combinedScalar = Unicode.Scalar(combined) else {
                 throw .invalidString(at: currentPosition(), reason: .invalidUnicodeEscape)
             }
-            return Swift.Array(String(combinedScalar).utf8)
+            return Swift.Array(Swift::String(combinedScalar).utf8)
         }
 
         guard let scalar = Unicode.Scalar(codePoint) else {
             throw .invalidString(at: currentPosition(), reason: .invalidUnicodeEscape)
         }
-        return Swift.Array(String(scalar).utf8)
+        return Swift.Array(Swift::String(scalar).utf8)
     }
 
     @inlinable
@@ -582,12 +582,9 @@ extension JSON.Decode.Implementation {
 
 extension JSON.Decode.Implementation {
 
-    /// How far the scanner is into its bytes.
     @inlinable
     package var offset: Int { Int(bitPattern: scanner.position) }
 
-    /// Moves past one value, checking it as strictly as `parseValue` does, without building it: a string, number or
-    /// literal is skipped by the RFC 8259 tokens, and a container's keys, colons and commas are checked here.
     @inlinable
     @_lifetime(self: copy self)
     package mutating func skip() throws(IETF.RFC.`8259`.Error) {
@@ -620,11 +617,10 @@ extension JSON.Decode.Implementation {
         }
     }
 
-    /// The members of the object the scanner is at: each key, and where its value lies, offset by `base`.
     @inlinable
     @_lifetime(self: copy self)
-    package mutating func members(offsetBy base: Int) throws(IETF.RFC.`8259`.Error) -> [(key: String, range: Range<Int>)] {
-        var members: [(key: String, range: Range<Int>)] = []
+    package mutating func members(offsetBy base: Int) throws(IETF.RFC.`8259`.Error) -> [(key: Swift::String, range: Range<Int>)] {
+        var members: [(key: Swift::String, range: Range<Int>)] = []
         guard try enter(closer: .rightBrace) else { return members }
         repeat {
             let key = try key()
@@ -636,7 +632,6 @@ extension JSON.Decode.Implementation {
         return members
     }
 
-    /// Where each element of the array the scanner is at lies, offset by `base`.
     @inlinable
     @_lifetime(self: copy self)
     package mutating func elements(offsetBy base: Int) throws(IETF.RFC.`8259`.Error) -> [Range<Int>] {
@@ -654,10 +649,9 @@ extension JSON.Decode.Implementation {
 
 extension JSON.Decode.Implementation {
 
-    /// Moves into the container whose opener the scanner is at; false, and past its closer, when it is empty.
     @inlinable
     @_lifetime(self: copy self)
-    package mutating func enter(closer: ASCII.Code) throws(IETF.RFC.`8259`.Error) -> Bool {
+    package mutating func enter(closer: ASCII.Code) throws(IETF.RFC.`8259`.Error) -> Swift::Bool {
         skipWhitespace()
         scanner.advance()
         depth += 1
@@ -671,10 +665,9 @@ extension JSON.Decode.Implementation {
         return false
     }
 
-    /// Moves past the comma after an item, true, or past the container's closer, false.
     @inlinable
     @_lifetime(self: copy self)
-    package mutating func proceed(closer: ASCII.Code) throws(IETF.RFC.`8259`.Error) -> Bool {
+    package mutating func proceed(closer: ASCII.Code) throws(IETF.RFC.`8259`.Error) -> Swift::Bool {
         skipWhitespace()
         guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
             throw .unexpectedEndOfInput(at: currentPosition(), expected: closer == .rightBrace ? .objectEnd : .arrayEnd)
@@ -694,17 +687,15 @@ extension JSON.Decode.Implementation {
         }
     }
 
-    /// A member's key and the colon after it.
     @inlinable
     @_lifetime(self: copy self)
-    package mutating func key() throws(IETF.RFC.`8259`.Error) -> String {
+    package mutating func key() throws(IETF.RFC.`8259`.Error) -> Swift::String {
         try expect(.quotationMark, .objectKey)
         let key = try lexStringValue()
         try colon()
         return key
     }
 
-    /// Checks that the next byte is `code`, as the `expected` part of the grammar, without moving past it.
     @inlinable
     @_lifetime(self: copy self)
     package mutating func expect(_ code: ASCII.Code, _ expected: IETF.RFC.`8259`.Error.Expected) throws(IETF.RFC.`8259`.Error) {
@@ -727,7 +718,6 @@ extension JSON.Decode.Implementation {
 
 extension JSON.Decode.Implementation {
 
-    /// Checks that `bytes` hold one value and nothing after it, building nothing.
     @inlinable
     package static func check(_ bytes: borrowing Swift.Span<Byte>, depth: Int) throws(IETF.RFC.`8259`.Error) {
         var parser = JSON.Decode.Implementation(bytes, depth: depth)
@@ -738,18 +728,16 @@ extension JSON.Decode.Implementation {
         }
     }
 
-    /// The members of the object `bytes` hold, their values' ranges offset by `base`.
     @inlinable
     package static func members(
         _ bytes: borrowing Swift.Span<Byte>,
         depth: Int,
         offsetBy base: Int
-    ) throws(IETF.RFC.`8259`.Error) -> [(key: String, range: Range<Int>)] {
+    ) throws(IETF.RFC.`8259`.Error) -> [(key: Swift::String, range: Range<Int>)] {
         var parser = JSON.Decode.Implementation(bytes, depth: depth)
         return try parser.members(offsetBy: base)
     }
 
-    /// Where the elements of the array `bytes` hold lie, offset by `base`.
     @inlinable
     package static func elements(
         _ bytes: borrowing Swift.Span<Byte>,

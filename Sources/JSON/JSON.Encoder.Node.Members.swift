@@ -2,12 +2,12 @@ import IETF_RFC_8259
 
 extension JSON.Encoder.Node {
     internal final class Members {
-        internal var nodes: [(key: String, node: JSON.Encoder.Node)] = []
+        internal var nodes: [(key: Swift::String, node: JSON.Encoder.Node)] = []
     }
 }
 
 extension JSON.Encoder.Node.Members {
-    internal func node(for key: String) -> JSON.Encoder.Node {
+    internal func node(for key: Swift::String) -> JSON.Encoder.Node {
         if let existing = nodes.first(where: { $0.key == key }) {
             return existing.node
         }

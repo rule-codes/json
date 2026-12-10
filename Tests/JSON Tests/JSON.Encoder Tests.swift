@@ -63,7 +63,7 @@ private struct Rewritten: Encodable {
 
 extension JSON.Encoder {
 
-    fileprivate static func path(of error: EncodingError) -> [String] {
+    fileprivate static func path(of error: EncodingError) -> [Swift::String] {
         switch error {
         case .invalidValue(_, let context): context.codingPath.map(\.stringValue)
         @unknown default: []

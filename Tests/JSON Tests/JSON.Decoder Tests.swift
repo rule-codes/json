@@ -227,7 +227,7 @@ private struct Manifest: Decodable {
 
 extension JSON.Decoder {
 
-    fileprivate static func path(of error: DecodingError) -> [String] {
+    fileprivate static func path(of error: DecodingError) -> [Swift::String] {
         let context: DecodingError.Context
         switch error {
         case .typeMismatch(_, let found): context = found

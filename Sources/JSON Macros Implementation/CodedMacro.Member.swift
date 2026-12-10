@@ -37,15 +37,15 @@ extension CodedMacro.Member {
 
     static func coder(for type: TypeSyntax) -> String {
         if let optional = type.as(OptionalTypeSyntax.self) {
-            return "JSON.Nullable(\(coder(for: optional.wrappedType.trimmed)))"
+            return "JSON.Optional(\(coder(for: optional.wrappedType.trimmed)))"
         }
         if let array = type.as(ArrayTypeSyntax.self) {
-            return "JSON.Elements(\(coder(for: array.element.trimmed)))"
+            return "JSON.Array(\(coder(for: array.element.trimmed)))"
         }
         let name = type.trimmedDescription
         switch name {
-        case "String", "Swift.String": return "JSON.Text()"
-        case "Bool", "Swift.Bool": return "JSON.Boolean()"
+        case "String", "Swift.String": return "JSON.String()"
+        case "Bool", "Swift.Bool": return "JSON.Bool()"
 
         case "Int", "Int64", "Double", "Swift.Int", "Swift.Int64", "Swift.Double":
             return "JSON.Number<\(name)>()"

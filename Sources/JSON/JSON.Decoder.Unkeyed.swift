@@ -48,22 +48,22 @@ extension JSON.Decoder.Unkeyed {
 extension JSON.Decoder.Unkeyed: UnkeyedDecodingContainer {
     internal var count: Int? { elements.count }
 
-    internal var isAtEnd: Bool { currentIndex >= elements.endIndex }
+    internal var isAtEnd: Swift::Bool { currentIndex >= elements.endIndex }
 
-    internal mutating func decodeNil() throws(DecodingError) -> Bool {
+    internal mutating func decodeNil() throws(DecodingError) -> Swift::Bool {
         guard !isAtEnd else { throw exhausted(Any?.self) }
         guard try peek(Any?.self).isNull else { return false }
         advance()
         return true
     }
 
-    internal mutating func decode(_ type: Bool.Type) throws(DecodingError) -> Bool {
+    internal mutating func decode(_ type: Swift::Bool.Type) throws(DecodingError) -> Swift::Bool {
         let decoded = try peek(type).bool()
         advance()
         return decoded
     }
 
-    internal mutating func decode(_ type: String.Type) throws(DecodingError) -> String {
+    internal mutating func decode(_ type: Swift::String.Type) throws(DecodingError) -> Swift::String {
         let decoded = try peek(type).string()
         advance()
         return decoded

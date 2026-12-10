@@ -32,7 +32,7 @@ extension JSON.Serializable {
     }
 
     @inlinable
-    public init(jsonString: String) throws(JSON.Error) {
+    public init(jsonString: Swift::String) throws(JSON.Error) {
         let json = try JSON.parse(jsonString)
         self = try Self.deserialize(json)
     }
@@ -98,19 +98,19 @@ extension JSON.Serializable {
 
     @available(*, deprecated, message: "rewrite: json.serialize()")
     @inlinable
-    public func jsonString() -> String {
+    public func jsonString() -> Swift::String {
         json.serialize()
     }
 
     @available(*, deprecated, message: "rewrite: json.serialize(layout: $0 ? .indented : .compacted)")
     @inlinable
-    public func jsonString(pretty: Bool) -> String {
+    public func jsonString(pretty: Swift::Bool) -> Swift::String {
         json.serialize(layout: pretty ? .indented : .compacted)
     }
 
     @available(*, deprecated, message: "rewrite: json.serialize(keys: $0 ? .sorted : .preserved)")
     @inlinable
-    public func jsonString(sortKeys: Bool) -> String {
+    public func jsonString(sortKeys: Swift::Bool) -> Swift::String {
         json.serialize(keys: sortKeys ? .sorted : .preserved)
     }
 
@@ -120,7 +120,7 @@ extension JSON.Serializable {
         message: "rewrite: json.serialize(layout: $0 ? .indented : .compacted, keys: $1 ? .sorted : .preserved)"
     )
     @inlinable
-    public func jsonString(pretty: Bool, sortKeys: Bool) -> String {
+    public func jsonString(pretty: Swift::Bool, sortKeys: Swift::Bool) -> Swift::String {
         json.serialize(layout: pretty ? .indented : .compacted, keys: sortKeys ? .sorted : .preserved)
     }
 
@@ -132,13 +132,13 @@ extension JSON.Serializable {
 
     @available(*, deprecated, message: "rewrite: json.serialize(layout: $0 ? .indented : .compacted, as: [UInt8].self)")
     @inlinable
-    public func jsonBytes(pretty: Bool) -> [UInt8] {
+    public func jsonBytes(pretty: Swift::Bool) -> [UInt8] {
         json.serialize(layout: pretty ? .indented : .compacted, as: [UInt8].self)
     }
 
     @available(*, deprecated, message: "rewrite: json.serialize(keys: $0 ? .sorted : .preserved, as: [UInt8].self)")
     @inlinable
-    public func jsonBytes(sortKeys: Bool) -> [UInt8] {
+    public func jsonBytes(sortKeys: Swift::Bool) -> [UInt8] {
         json.serialize(keys: sortKeys ? .sorted : .preserved, as: [UInt8].self)
     }
 
@@ -148,7 +148,7 @@ extension JSON.Serializable {
         message: "rewrite: json.serialize(layout: $0 ? .indented : .compacted, keys: $1 ? .sorted : .preserved, as: [UInt8].self)"
     )
     @inlinable
-    public func jsonBytes(pretty: Bool, sortKeys: Bool) -> [UInt8] {
+    public func jsonBytes(pretty: Swift::Bool, sortKeys: Swift::Bool) -> [UInt8] {
         json.serialize(layout: pretty ? .indented : .compacted, keys: sortKeys ? .sorted : .preserved, as: [UInt8].self)
     }
 }
@@ -493,7 +493,7 @@ extension Optional: JSON.Serializable where Wrapped: JSON.Serializable {
 extension JSON {
 
     @usableFromInline
-    internal var typeName: String {
+    internal var typeName: Swift::String {
         switch raw {
         case .null: return "null"
         case .bool: return "bool"

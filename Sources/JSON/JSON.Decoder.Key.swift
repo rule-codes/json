@@ -2,7 +2,7 @@ extension JSON.Decoder {
 
     internal struct Key {
 
-        internal let stringValue: String
+        internal let stringValue: Swift::String
 
         internal let intValue: Int?
     }
@@ -10,7 +10,7 @@ extension JSON.Decoder {
 
 extension JSON.Decoder.Key: CodingKey {
 
-    internal init?(stringValue: String) {
+    internal init?(stringValue: Swift::String) {
         self.init(stringValue: stringValue, intValue: nil)
     }
 

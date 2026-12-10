@@ -4,11 +4,11 @@ extension JSON {
 
     public enum Error: Swift.Error, Sendable, Hashable {
 
-        case typeMismatch(expected: String, got: String)
+        case typeMismatch(expected: Swift::String, got: Swift::String)
 
-        case missingKey(String)
+        case missingKey(Swift::String)
 
-        case invalidSyntax(message: String, location: Text::Text.Location)
+        case invalidSyntax(message: Swift::String, location: Text.Location)
 
         case emptyInput
 
@@ -68,7 +68,7 @@ extension JSON {
 }
 
 extension JSON.Error: CustomStringConvertible {
-    public var description: String {
+    public var description: Swift::String {
         switch self {
         case .typeMismatch(let expected, let got):
             return "Type mismatch: expected \(expected), got \(got)"

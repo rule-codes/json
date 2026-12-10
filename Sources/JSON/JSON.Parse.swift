@@ -16,7 +16,7 @@ extension JSON {
 extension JSON.Parse {
 
     @inlinable
-    public func callAsFunction(_ string: String) throws(JSON.Error) -> JSON {
+    public func callAsFunction(_ string: Swift::String) throws(JSON.Error) -> JSON {
         do throws(IETF.RFC.`8259`.Error) {
             let value = try JSON.Decode.parse(string, depth: depth)
             return JSON(value)
@@ -85,7 +85,7 @@ extension JSON {
 extension JSON.Prepared {
 
     @inlinable
-    public func parse(_ string: String) throws(JSON.Error) -> JSON {
+    public func parse(_ string: Swift::String) throws(JSON.Error) -> JSON {
         do throws(IETF.RFC.`8259`.Error) {
             let value = try JSON.Decode.parse(string, depth: depth)
             return JSON(value)
@@ -112,7 +112,7 @@ extension JSON {
 extension JSON.Located {
 
     @inlinable
-    public func parse(_ string: String) throws(JSON.Error.Located) -> JSON {
+    public func parse(_ string: Swift::String) throws(JSON.Error.Located) -> JSON {
         do throws(IETF.RFC.`8259`.Error) {
             let value = try JSON.Decode.parse(string, depth: depth)
             return JSON(value)

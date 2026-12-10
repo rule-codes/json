@@ -2,7 +2,7 @@ public import Coder
 
 extension JSON {
 
-    public struct Elements<Element: JSON.Coding> {
+    public struct Array<Element: JSON.Coding> {
         public let element: Element
 
         @inlinable
@@ -12,9 +12,9 @@ extension JSON {
     }
 }
 
-extension JSON.Elements: Sendable where Element: Sendable {}
+extension JSON.Array: Sendable where Element: Sendable {}
 
-extension JSON.Elements: JSON.Coding {
+extension JSON.Array: JSON.Coding {
     public typealias Input = JSON.Span.Stream
     public typealias Output = [Element.Output]
     public typealias Buffer = [UInt8]

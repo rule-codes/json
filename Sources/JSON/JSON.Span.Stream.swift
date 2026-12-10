@@ -2,7 +2,6 @@ import IETF_RFC_8259
 
 extension JSON.Span {
 
-    /// The tokens of one JSON text, read in order from a span of its bytes.
     @safe
     public struct Stream: ~Copyable, ~Escapable {
         @usableFromInline
@@ -30,7 +29,7 @@ extension JSON.Span.Stream {
 extension JSON.Span.Stream {
 
     @inlinable
-    public var isUnforkedAtPositionZero: Bool {
+    public var isUnforkedAtPositionZero: Swift::Bool {
         inner.isPristine
     }
 }
@@ -42,16 +41,14 @@ extension JSON.Span.Stream {
         do throws(IETF.RFC.`8259`.Error) { return try inner.next() } catch { throw JSON.Error(error) }
     }
 
-    /// The value of the string token just read.
     @inlinable
     @_lifetime(self: copy self)
-    public mutating func string() throws(JSON.Error) -> String {
+    public mutating func string() throws(JSON.Error) -> Swift::String {
         do throws(IETF.RFC.`8259`.Error) { return try inner.currentString() } catch {
             throw JSON.Error(error)
         }
     }
 
-    /// The value of the number token just read.
     @inlinable
     @_lifetime(self: copy self)
     public mutating func number() throws(JSON.Error) -> IETF.RFC.`8259`.Number {
@@ -60,7 +57,6 @@ extension JSON.Span.Stream {
         }
     }
 
-    /// Reads past the next value, nested values included.
     @inlinable
     @_lifetime(self: copy self)
     public mutating func skip() throws(JSON.Error) {
@@ -72,14 +68,12 @@ extension JSON.Span.Stream {
         inner.position(at: inner.position)
     }
 
-    /// The next structural byte, without reading it.
     @inlinable
     @_lifetime(self: copy self)
     public mutating func peek() -> UInt8? {
         inner.peek().map(\.underlying)
     }
 
-    /// Ends the read: throws when anything but whitespace follows the value already read (RFC 8259 §2: one value per text).
     @inlinable
     @_lifetime(self: copy self)
     internal mutating func finish() throws(JSON.Error) {
@@ -92,10 +86,6 @@ extension JSON.Span.Stream {
 
 extension JSON.Span.Stream {
 
-    /// Reads the next token and throws unless it is `expected`.
-    ///
-    /// For `.objectStart` and `.arrayStart` another token is a type mismatch (an object or an array was expected);
-    /// for any other token it is a syntax error.
     @inlinable
     @_lifetime(self: copy self)
     public mutating func expect(_ expected: Token) throws(JSON.Error) {
@@ -142,7 +132,7 @@ extension JSON.Span.Stream {
     @available(*, deprecated, renamed: "string()")
     @inlinable
     @_lifetime(self: copy self)
-    public mutating func currentString() throws(JSON.Error) -> String {
+    public mutating func currentString() throws(JSON.Error) -> Swift::String {
         try string()
     }
 

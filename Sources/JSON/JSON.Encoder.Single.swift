@@ -14,11 +14,11 @@ extension JSON.Encoder.Single: SingleValueEncodingContainer {
         encoder.set(.null)
     }
 
-    internal mutating func encode(_ value: Bool) {
+    internal mutating func encode(_ value: Swift::Bool) {
         encoder.set(.bool(value))
     }
 
-    internal mutating func encode(_ value: String) {
+    internal mutating func encode(_ value: Swift::String) {
         encoder.set(.string(value))
     }
 
