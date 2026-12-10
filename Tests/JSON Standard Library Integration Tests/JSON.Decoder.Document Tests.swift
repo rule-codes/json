@@ -1,6 +1,7 @@
 import Testing
 
 @testable import JSON
+@testable import JSON_Standard_Library_Integration
 
 private struct Line: Decodable, Equatable {
     let type: String

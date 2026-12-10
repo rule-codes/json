@@ -14,6 +14,7 @@ let package = Package(
     ],
     products: [
         .library(name: "JSON", targets: ["JSON"]),
+        .library(name: "JSON Standard Library Integration", targets: ["JSON Standard Library Integration"]),
         .library(name: "JSON Macros", targets: ["JSON Macros"]),
         .library(
             name: "JSON Foundation Integration",
@@ -109,6 +110,14 @@ let package = Package(
             ]
         ),
         .target(
+            name: "JSON Standard Library Integration",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "Byte", package: "byte"),
+            ]
+        ),
+        .target(
             name: "JSON Foundation Integration",
             dependencies: [
                 .target(name: "JSON"),
@@ -133,11 +142,19 @@ let package = Package(
         .testTarget(
             name: "JSON Tests",
             dependencies: [
+                .target(name: "JSON Standard Library Integration"),
                 .product(name: "Coder Macros", package: "coder"),
                 .target(name: "JSON"),
                 .target(name: "JSON Macros"),
                 .product(name: "Async Stream", package: "async"),
                 .product(name: "Interface", package: "interface"),
+            ]
+        ),
+        .testTarget(
+            name: "JSON Standard Library Integration Tests",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON Standard Library Integration"),
             ]
         ),
         .testTarget(

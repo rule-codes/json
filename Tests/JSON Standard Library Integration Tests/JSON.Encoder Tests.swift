@@ -1,6 +1,7 @@
 import Testing
 
 @testable import JSON
+@testable import JSON_Standard_Library_Integration
 
 private struct Primitives: Codable, Equatable {
     let text: String

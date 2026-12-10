@@ -1,4 +1,5 @@
 import IETF_RFC_8259
+import JSON
 
 extension JSON {
 

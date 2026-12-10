@@ -1,3 +1,4 @@
+import JSON
 extension JSON.Decoder.Document {
 
     internal final class Tally {

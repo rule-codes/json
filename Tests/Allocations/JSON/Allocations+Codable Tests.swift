@@ -2,6 +2,7 @@
     import Benchmark
     import Byte
     import JSON
+    import JSON_Standard_Library_Integration
     import Testing
 
     extension Allocations {

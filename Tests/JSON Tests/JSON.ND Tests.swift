@@ -1,4 +1,5 @@
 import JSON
+import JSON_Standard_Library_Integration
 import Testing
 
 enum `JSON.ND Tests` {}
