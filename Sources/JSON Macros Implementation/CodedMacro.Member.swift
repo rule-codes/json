@@ -25,6 +25,17 @@ extension CodedMacro.Member {
         }
     }
 
+    static func labels(of record: StructDeclSyntax, for members: [Self]) -> [String?] {
+        let declared = record.memberBlock.members.lazy
+            .compactMap { $0.decl.as(InitializerDeclSyntax.self)?.signature.parameterClause.parameters }
+            .first { parameters in
+                parameters.count == members.count
+                    && zip(parameters, members).allSatisfy { ($0.secondName ?? $0.firstName).text == $1.name }
+            }
+        guard let declared else { return members.map(\.name) }
+        return declared.map { $0.firstName.tokenKind == .wildcard ? nil : $0.firstName.text }
+    }
+
     static func absent(in attributes: AttributeListSyntax) -> String? {
         attributes.lazy.compactMap { element -> String? in
             guard case .attribute(let attribute) = element,

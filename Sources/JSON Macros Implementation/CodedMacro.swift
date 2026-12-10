@@ -12,11 +12,12 @@ extension CodedMacro: MemberMacro {
         in context: some MacroExpansionContext
     ) -> [DeclSyntax] {
         guard let record = declaration.as(StructDeclSyntax.self) else { return [] }
-        let name = record.name.trimmedDescription
+        let name = (Self.owners(in: context) + [record.name.trimmedDescription]).joined(separator: ".")
         let access = record.modifiers.map(\.name.text).first { $0 == "public" || $0 == "package" }.map { "\($0) " } ?? ""
         let members = Member.all(of: record)
         let list = members.map(\.expression).joined(separator: ",\n")
-        let arguments = members.enumerated().map { "\($0.element.name): output\(members.count == 1 ? "" : ".\($0.offset)")" }
+        let labels = Member.labels(of: record, for: members)
+        let arguments = members.indices.map { "\(labels[$0].map { "\($0): " } ?? "")output\(members.count == 1 ? "" : ".\($0)")" }
         let values = members.map { "output.\($0.name)" }
         let tuple = values.count == 1 ? values[0] : "(\(values.joined(separator: ", ")))"
         return [
@@ -43,6 +44,19 @@ extension CodedMacro: MemberMacro {
     }
 }
 
+extension CodedMacro {
+    static func owners(in context: some MacroExpansionContext) -> [String] {
+        context.lexicalContext.reversed().compactMap { node -> String? in
+            if let owner = node.as(StructDeclSyntax.self) { return owner.name.trimmedDescription }
+            if let owner = node.as(EnumDeclSyntax.self) { return owner.name.trimmedDescription }
+            if let owner = node.as(ClassDeclSyntax.self) { return owner.name.trimmedDescription }
+            if let owner = node.as(ActorDeclSyntax.self) { return owner.name.trimmedDescription }
+            if let owner = node.as(ExtensionDeclSyntax.self) { return owner.extendedType.trimmedDescription }
+            return nil
+        }
+    }
+}
+
 extension CodedMacro: ExtensionMacro {
     public static func expansion(
         of node: AttributeSyntax,
@@ -51,7 +65,7 @@ extension CodedMacro: ExtensionMacro {
         conformingTo protocols: [TypeSyntax],
         in context: some MacroExpansionContext
     ) throws -> [ExtensionDeclSyntax] {
-        guard declaration.is(StructDeclSyntax.self) else { return [] }
+        guard declaration.is(StructDeclSyntax.self), !protocols.isEmpty else { return [] }
         return [try ExtensionDeclSyntax("extension \(type.trimmed): JSON.Coded {}")]
     }
 }

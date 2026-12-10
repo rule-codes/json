@@ -61,6 +61,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
     ],
     targets: [
@@ -122,6 +123,17 @@ let package = Package(
                 .target(name: "JSON"),
                 .target(name: "JSON Macros"),
                 .product(name: "Async Stream", package: "async"),
+                .product(name: "Interface", package: "interface"),
+            ]
+        ),
+        .testTarget(
+            name: "JSON Macros Tests",
+            dependencies: [
+                .target(name: "JSON Macros Implementation"),
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
             ]
         ),
         .testTarget(
