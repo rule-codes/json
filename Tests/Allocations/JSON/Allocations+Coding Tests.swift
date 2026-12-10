@@ -15,6 +15,7 @@
         static let entryText: [Byte] = [Byte](utf8: #"{"count":2,"skipped":[1,{"a":null}],"title":"Emma","done":true}"#)
         static let countsText: [Byte] = [Byte](utf8: "[1,2,3]")
         static let nullText: [Byte] = [Byte](utf8: "null")
+        static let trueText: [Byte] = [Byte](utf8: "true")
         static let wordText: [Byte] = [Byte](utf8: #""Emma""#)
         static let three: [Int] = [1, 2, 3]
 
@@ -27,8 +28,13 @@
         @Test
         func `JSON.Object.parse(_:) reads a record of four members`() {
             Self.record("JSON.Object.parse(_:)", expected: 0) {
-                var events = JSON.Span.Stream(Self.entryText.span)
-                Benchmark.consume((try? Self.entry.parse(&events))?.1)
+                let bytes = Self.entryText
+                let span = bytes.span
+                var events = JSON.Span.Stream(span)
+                do throws(JSON.Error) {
+                    let output = try Self.entry.parse(&events)
+                    Benchmark.consume(output.1)
+                } catch {}
             }
         }
 
@@ -44,7 +50,9 @@
         @Test
         func `JSON.Array.parse(_:) makes the array it returns`() {
             Self.record("JSON.Array.parse(_:)", expected: 1) {
-                var events = JSON.Span.Stream(Self.countsText.span)
+                let bytes = Self.countsText
+                let span = bytes.span
+                var events = JSON.Span.Stream(span)
                 Benchmark.consume(try? Self.counts.parse(&events))
             }
         }
@@ -61,7 +69,9 @@
         @Test
         func `JSON.Optional.parse(_:) reads null`() {
             Self.record("JSON.Optional.parse(_:)", expected: 0) {
-                var events = JSON.Span.Stream(Self.nullText.span)
+                let bytes = Self.nullText
+                let span = bytes.span
+                var events = JSON.Span.Stream(span)
                 Benchmark.consume(try? JSON.Optional(JSON.Bool()).parse(&events))
             }
         }
@@ -69,7 +79,9 @@
         @Test
         func `JSON.String.parse(_:) reads a short string`() {
             Self.record("JSON.String.parse(_:)", expected: 0) {
-                var events = JSON.Span.Stream(Self.wordText.span)
+                let bytes = Self.wordText
+                let span = bytes.span
+                var events = JSON.Span.Stream(span)
                 Benchmark.consume(try? JSON.String().parse(&events))
             }
         }
@@ -104,7 +116,8 @@
         @Test
         func `JSON.Coding.parse(_:) reads from a span of bytes`() {
             Self.record("JSON.Coding.parse(_:)", expected: 0) {
-                Benchmark.consume(try? JSON.Bool().parse(Self.nullText.span))
+                let bytes = Self.trueText
+                Benchmark.consume(try? JSON.Bool().parse(bytes.span))
             }
         }
     }

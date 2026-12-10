@@ -28,6 +28,7 @@ extension JSON.Array: JSON.Coding {
             try input.expect(.arrayEnd)
             return elements
         }
+        elements.reserveCapacity(4)
         while true {
             elements.append(try element.parse(&input))
             switch try input.next() {
