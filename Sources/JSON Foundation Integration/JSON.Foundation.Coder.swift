@@ -4,7 +4,8 @@ public import JSON
 
 extension JSON.Foundation {
 
-    @frozen public struct Coder<Value: Swift.Codable>: Sendable {
+    // UNFROZEN: the JSONEncoder and JSONDecoder strategies may become fields
+    public struct Coder<Value: Swift.Codable>: Sendable {
 
         @inlinable
         public init(_ type: Value.Type = Value.self) {}

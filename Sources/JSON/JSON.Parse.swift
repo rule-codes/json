@@ -2,7 +2,8 @@ import IETF_RFC_8259
 
 extension JSON {
 
-    @frozen public struct Parse: Sendable {
+    // UNFROZEN: parse options; the depth is the first, more will join it
+    public struct Parse: Sendable {
         @usableFromInline
         internal init() {}
 

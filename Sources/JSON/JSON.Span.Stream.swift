@@ -2,8 +2,9 @@ import IETF_RFC_8259
 
 extension JSON.Span {
 
+    // UNFROZEN: its state is the lexer's; parsing may add state, such as a path
     @safe
-    @frozen public struct Stream: ~Copyable, ~Escapable {
+    public struct Stream: ~Copyable, ~Escapable {
         @usableFromInline
         internal var inner: Lexer.Pull.Stream<IETF.RFC.`8259`.Pull.Tokens>
 

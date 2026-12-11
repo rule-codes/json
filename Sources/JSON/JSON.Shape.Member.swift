@@ -1,6 +1,6 @@
 extension JSON.Shape {
 
-    @frozen
+    // UNFROZEN: a schema member may gain fields, such as a default or a description
     public struct Member: Sendable, Hashable {
         public var key: Swift::String
         public var shape: JSON.Shape

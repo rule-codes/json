@@ -2,7 +2,8 @@ public import Coder
 
 extension JSON {
 
-    @frozen public struct Optional<Wrapped: JSON.Coding> {
+    // UNFROZEN: null options sit next to the wrapped coder; more may join them
+    public struct Optional<Wrapped: JSON.Coding> {
         public let wrapped: Wrapped
         public let nulls: Coder::Coder.Nulls
 

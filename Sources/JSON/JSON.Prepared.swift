@@ -1,7 +1,8 @@
 import IETF_RFC_8259
 
 extension JSON {
-    @frozen public struct Prepared: Sendable {
+    // UNFROZEN: parse options; the depth is the first, more will join it
+    public struct Prepared: Sendable {
 
         public let depth: Cardinal
 

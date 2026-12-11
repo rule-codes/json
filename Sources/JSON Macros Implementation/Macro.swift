@@ -4,7 +4,7 @@ import SwiftSyntax
 import SwiftSyntaxBuilder
 import SwiftSyntaxMacros
 
-@frozen public enum Macro {}
+public enum Macro {}
 
 extension Macro: MemberMacro {
     public static func expansion(

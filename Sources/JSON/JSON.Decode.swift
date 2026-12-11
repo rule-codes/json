@@ -2,7 +2,7 @@ public import IETF_RFC_8259
 
 extension JSON {
 
-    @frozen public enum Decode {}
+    public enum Decode {}
 }
 
 extension JSON.Decode {

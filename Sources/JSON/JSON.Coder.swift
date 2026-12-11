@@ -4,7 +4,8 @@ public import IETF_RFC_8259
 
 extension JSON {
 
-    @frozen public struct Coder: Sendable {
+    // UNFROZEN: coder options; more encode and decode options will join them
+    public struct Coder: Sendable {
 
         public let depth: Cardinal
 

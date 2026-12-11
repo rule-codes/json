@@ -1,6 +1,6 @@
 extension JSON {
 
-    @frozen
+    // UNFROZEN: a list of shapes; schema work will add kinds
     public indirect enum Shape: Sendable, Hashable {
         case any
         case string
