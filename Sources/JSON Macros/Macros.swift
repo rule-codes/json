@@ -6,5 +6,5 @@ import JSON
 public macro Coded(keys: Coder.Keys = .declared, nulls: Coder.Nulls = .written) =
     #externalMacro(
         module: "JSON_Macros_Implementation",
-        type: "CodedMacro"
+        type: "Macro"
     )

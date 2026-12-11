@@ -1,4 +1,4 @@
-extension CodedMacro.Member {
+extension Macro.Member {
     enum Keys {
         case declared
         case snake

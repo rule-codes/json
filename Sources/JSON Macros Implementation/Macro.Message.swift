@@ -1,12 +1,12 @@
 import SwiftDiagnostics
 
-extension CodedMacro {
+extension Macro {
     struct Message {
         let text: String
     }
 }
 
-extension CodedMacro.Message: DiagnosticMessage {
+extension Macro.Message: DiagnosticMessage {
     var message: String { text }
     var diagnosticID: MessageID { MessageID(domain: "JSON", id: "Coded") }
     var severity: DiagnosticSeverity { .error }

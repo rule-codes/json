@@ -4,9 +4,9 @@ import SwiftSyntax
 import SwiftSyntaxBuilder
 import SwiftSyntaxMacros
 
-@frozen public enum CodedMacro {}
+@frozen public enum Macro {}
 
-extension CodedMacro: MemberMacro {
+extension Macro: MemberMacro {
     public static func expansion(
         of node: AttributeSyntax,
         providingMembersOf declaration: some DeclGroupSyntax,
@@ -48,7 +48,7 @@ extension CodedMacro: MemberMacro {
     }
 }
 
-extension CodedMacro {
+extension Macro {
     static func keys(in node: AttributeSyntax, context: some MacroExpansionContext) -> Member.Keys {
         switch node.option("keys") {
         case nil, "declared": return .declared
@@ -72,7 +72,7 @@ extension CodedMacro {
     }
 }
 
-extension CodedMacro: ExtensionMacro {
+extension Macro: ExtensionMacro {
     public static func expansion(
         of node: AttributeSyntax,
         attachedTo declaration: some DeclGroupSyntax,

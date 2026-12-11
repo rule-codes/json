@@ -18,7 +18,7 @@ private func assertCodedMacro(
         source(),
         expandedSource: expansion(),
         macroSpecs: [
-            "Coded": MacroSpec(type: CodedMacro.self, conformances: ["JSON.Coded"]),
+            "Coded": MacroSpec(type: JSON_Macros_Implementation::Macro.self, conformances: ["JSON.Coded"]),
             "Absent": MacroSpec(type: Mark.self),
             "Named": MacroSpec(type: Mark.self),
         ],
