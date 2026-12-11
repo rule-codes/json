@@ -32,7 +32,11 @@ extension JSON.Member {
     ) throws(JSON.Error) -> Value.Output? {
         guard !found, key == self.key else { return slot }
         found = true
-        return try value.parse(&input)
+        do throws(JSON.Error) {
+            return try value.parse(&input)
+        } catch {
+            throw JSON.Error(error, under: .member(key), at: input.position())
+        }
     }
 
     @inlinable

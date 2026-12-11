@@ -35,7 +35,11 @@ extension JSON.Object: JSON.Coding {
         var slots: (repeat (each Value).Output?) = (repeat (each members).unread)
         if input.peek() == UInt8(ascii: "}") {
             try input.expect(.objectEnd)
-            return (repeat try (each members).resolve(each slots))
+            do throws(JSON.Error) {
+                return (repeat try (each members).resolve(each slots))
+            } catch {
+                throw JSON.Error(error, under: nil, at: input.position())
+            }
         }
         while true {
             try input.expect(.string)
@@ -46,7 +50,14 @@ extension JSON.Object: JSON.Coding {
             if !found { try input.skip() }
             switch try input.next() {
             case .comma: continue
-            case .objectEnd: return (repeat try (each members).resolve(each slots))
+
+            case .objectEnd:
+                do throws(JSON.Error) {
+                    return (repeat try (each members).resolve(each slots))
+                } catch {
+                    throw JSON.Error(error, under: nil, at: input.position())
+                }
+
             default: throw .invalidSyntax(message: "expected ',' or '}' in an object", location: input.position().location)
             }
         }
