@@ -5,6 +5,13 @@ import Testing
 
 enum `JSON.Object Tests` {}
 
+extension `JSON.Object Tests`.Box {
+    @Coded
+    struct Slot: Equatable, Sendable {
+        var value: Value
+    }
+}
+
 extension `JSON.Object Tests` {
     @Coded
     struct Entry: Equatable, Sendable {
@@ -34,6 +41,12 @@ extension `JSON.Object Tests` {
         var inner: Single
         var items: [Single]
         var last: Single?
+    }
+
+    @Coded
+    struct Tally: Equatable, Sendable {
+        var count: Cardinal
+        var limit: Cardinal?
     }
 
     @Coded
@@ -192,6 +205,31 @@ extension `JSON.Object Tests` {
             let text = #"{"items":[{"value":"a"}],"last":{"value":"b"}}"#
             #expect(String(decoding: try Box<Single>.coder.serialize(box), as: UTF8.self) == text)
             #expect(try Box<Single>.coder.parse(text) == box)
+        }
+
+        @Test
+        func `A count is coded as a whole number from 0`() throws {
+            let tally = Tally(count: 3, limit: nil)
+            #expect(
+                Tally.coder.shape
+                    == .object([
+                        JSON.Shape.Member(key: "count", shape: .integer, isRequired: true),
+                        JSON.Shape.Member(key: "limit", shape: .optional(.integer), isRequired: false),
+                    ])
+            )
+            #expect(String(decoding: try Tally.coder.serialize(tally), as: UTF8.self) == #"{"count":3,"limit":null}"#)
+            #expect(try Tally.coder.parse(#"{"count":3}"#) == tally)
+            #expect(try JSON.Serialized<Cardinal>().parse("18446744073709551615") == Cardinal.max)
+            #expect(throws: JSON.Error.self) { try Tally.coder.parse(#"{"count":-1}"#) }
+            #expect(throws: JSON.Error.self) { try Tally.coder.parse(#"{"count":1.5}"#) }
+        }
+
+        @Test
+        func `A record nested in a generic record is coded`() throws {
+            let slot = Box<Single>.Slot(value: Single(value: "a"))
+            let text = #"{"value":{"value":"a"}}"#
+            #expect(String(decoding: try Box<Single>.Slot.coder.serialize(slot), as: UTF8.self) == text)
+            #expect(try Box<Single>.Slot.coder.parse(text) == slot)
         }
 
         @Test

@@ -20,11 +20,15 @@ let package = Package(
             name: "JSON Foundation Integration",
             targets: ["JSON Foundation Integration"]
         ),
+        .library(name: "JSON IETF RFC 3986", targets: ["JSON IETF RFC 3986"]),
         .library(name: "JSON ISO 639", targets: ["JSON ISO 639"]),
+        .library(name: "JSON ISO 4217", targets: ["JSON ISO 4217"]),
         .library(name: "JSON Tagged", targets: ["JSON Tagged"]),
     ],
     traits: [
+        .trait(name: "IETF_RFC_3986"),
         .trait(name: "ISO_639"),
+        .trait(name: "ISO_4217"),
         .trait(name: "Stream"),
         .trait(name: "Tagged"),
     ],
@@ -62,6 +66,8 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Carrier", "Map", "Macros", "Syntax"]),
         .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["Lock", "Map", "Shared", "Cursor", "MemorySmall", "MemoryAllocatorArena", "MemoryInline"]),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
@@ -133,6 +139,20 @@ let package = Package(
             ]
         ),
         .target(
+            name: "JSON ISO 4217",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "ISO 4217", package: "iso-4217"),
+            ]
+        ),
+        .target(
+            name: "JSON IETF RFC 3986",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+            ]
+        ),
+        .target(
             name: "JSON Tagged",
             dependencies: [
                 .target(name: "JSON"),
@@ -182,6 +202,26 @@ let package = Package(
                 .target(name: "JSON ISO 639"),
                 .product(name: "Either", package: "either"),
                 .product(name: "ISO 639", package: "iso-639"),
+            ]
+        ),
+        .testTarget(
+            name: "JSON ISO 4217 Tests",
+            dependencies: [
+                .product(name: "Coder Macros", package: "coder"),
+                .target(name: "JSON"),
+                .target(name: "JSON Macros"),
+                .target(name: "JSON ISO 4217"),
+                .product(name: "ISO 4217", package: "iso-4217"),
+            ]
+        ),
+        .testTarget(
+            name: "JSON IETF RFC 3986 Tests",
+            dependencies: [
+                .product(name: "Coder Macros", package: "coder"),
+                .target(name: "JSON"),
+                .target(name: "JSON Macros"),
+                .target(name: "JSON IETF RFC 3986"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
             ]
         ),
         .testTarget(

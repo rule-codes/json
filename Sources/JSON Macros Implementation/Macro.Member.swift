@@ -36,6 +36,7 @@ extension Macro.Member {
         switch name {
         case "String", "Swift.String": return "JSON.String()"
         case "Bool", "Swift.Bool": return "JSON.Bool()"
+        case "Cardinal", "Cardinal.Cardinal": return "JSON.Serialized<Cardinal>()"
 
         case "Int", "Int64", "Double", "Swift.Int", "Swift.Int64", "Swift.Double":
             return "JSON.Number<\(name)>()"
