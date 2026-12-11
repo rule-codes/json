@@ -36,6 +36,12 @@ extension `JSON.Object Tests` {
         var last: Single?
     }
 
+    @Coded
+    struct Box<Value: JSON.Coded & Equatable & Sendable>: Equatable, Sendable {
+        var items: [Value]
+        var last: Value?
+    }
+
     struct Pair: Equatable, Sendable {
         var a: String
         var b: Int
@@ -178,6 +184,14 @@ extension `JSON.Object Tests` {
             let nested = Nested(inner: Single(value: "one"), items: [], last: Single(value: "z"))
             #expect(nested.json["inner"]["value"] == "one")
             #expect(try Nested(json: nested.json) == nested)
+        }
+
+        @Test
+        func `A generic record is coded with its parameters`() throws {
+            let box = Box(items: [Single(value: "a")], last: Single(value: "b"))
+            let text = #"{"items":[{"value":"a"}],"last":{"value":"b"}}"#
+            #expect(String(decoding: try Box<Single>.coder.serialize(box), as: UTF8.self) == text)
+            #expect(try Box<Single>.coder.parse(text) == box)
         }
 
         @Test
