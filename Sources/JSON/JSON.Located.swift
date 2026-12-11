@@ -1,7 +1,7 @@
 import IETF_RFC_8259
 
 extension JSON {
-    public struct Located: Sendable {
+    @frozen public struct Located: Sendable {
 
         public let depth: Cardinal
 

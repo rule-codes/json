@@ -2,5 +2,5 @@ public import JSON
 
 extension JSON {
 
-    public enum Foundation {}
+    @frozen public enum Foundation {}
 }

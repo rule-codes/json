@@ -2,7 +2,7 @@ import IETF_RFC_8259
 
 extension JSON {
 
-    public struct Parse: Sendable {
+    @frozen public struct Parse: Sendable {
         @usableFromInline
         internal init() {}
 

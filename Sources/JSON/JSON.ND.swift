@@ -1,6 +1,6 @@
 extension JSON {
 
-    public enum ND {}
+    @frozen public enum ND {}
 }
 
 extension JSON.ND {

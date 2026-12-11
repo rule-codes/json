@@ -4,7 +4,7 @@ public import IETF_RFC_8259
 
 extension JSON {
 
-    public struct Coder: Sendable {
+    @frozen public struct Coder: Sendable {
 
         public let depth: Cardinal
 

@@ -4,7 +4,7 @@ public import JSON
 
 extension JSON.Foundation {
 
-    public struct Coder<Value: Swift.Codable>: Sendable {
+    @frozen public struct Coder<Value: Swift.Codable>: Sendable {
 
         @inlinable
         public init(_ type: Value.Type = Value.self) {}

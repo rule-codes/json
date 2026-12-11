@@ -2,7 +2,7 @@ public import Coder
 
 extension JSON {
 
-    public struct Member<Value: JSON.Coding> {
+    @frozen public struct Member<Value: JSON.Coding> {
         public let key: Swift::String
         public let value: Value
         public let absent: Value.Output?

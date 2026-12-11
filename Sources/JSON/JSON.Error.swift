@@ -2,7 +2,7 @@ import IETF_RFC_8259
 
 extension JSON {
 
-    public enum Error: Swift.Error, Sendable, Hashable {
+    @frozen public enum Error: Swift.Error, Sendable, Hashable {
 
         case typeMismatch(expected: Swift::String, got: Swift::String)
 

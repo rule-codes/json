@@ -3,7 +3,7 @@ import IETF_RFC_8259
 extension JSON.Span {
 
     @safe
-    public struct Stream: ~Copyable, ~Escapable {
+    @frozen public struct Stream: ~Copyable, ~Escapable {
         @usableFromInline
         internal var inner: Lexer.Pull.Stream<IETF.RFC.`8259`.Pull.Tokens>
 
