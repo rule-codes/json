@@ -20,13 +20,17 @@ let package = Package(
             name: "JSON Foundation Integration",
             targets: ["JSON Foundation Integration"]
         ),
+        .library(name: "JSON IETF RFC 3339", targets: ["JSON IETF RFC 3339"]),
         .library(name: "JSON IETF RFC 3986", targets: ["JSON IETF RFC 3986"]),
+        .library(name: "JSON IETF RFC 5646", targets: ["JSON IETF RFC 5646"]),
         .library(name: "JSON ISO 639", targets: ["JSON ISO 639"]),
         .library(name: "JSON ISO 4217", targets: ["JSON ISO 4217"]),
         .library(name: "JSON Tagged", targets: ["JSON Tagged"]),
     ],
     traits: [
+        .trait(name: "IETF_RFC_3339"),
         .trait(name: "IETF_RFC_3986"),
+        .trait(name: "IETF_RFC_5646"),
         .trait(name: "ISO_639"),
         .trait(name: "ISO_4217"),
         .trait(name: "Stream"),
@@ -67,7 +71,9 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["Lock", "Map", "Shared", "Cursor", "MemorySmall", "MemoryAllocatorArena", "MemoryInline"]),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-5646", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
@@ -146,10 +152,24 @@ let package = Package(
             ]
         ),
         .target(
+            name: "JSON IETF RFC 3339",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
+            ]
+        ),
+        .target(
             name: "JSON IETF RFC 3986",
             dependencies: [
                 .target(name: "JSON"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+            ]
+        ),
+        .target(
+            name: "JSON IETF RFC 5646",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "IETF RFC 5646", package: "ietf-rfc-5646"),
             ]
         ),
         .target(
@@ -215,6 +235,16 @@ let package = Package(
             ]
         ),
         .testTarget(
+            name: "JSON IETF RFC 3339 Tests",
+            dependencies: [
+                .product(name: "Coder Macros", package: "coder"),
+                .target(name: "JSON"),
+                .target(name: "JSON Macros"),
+                .target(name: "JSON IETF RFC 3339"),
+                .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
+            ]
+        ),
+        .testTarget(
             name: "JSON IETF RFC 3986 Tests",
             dependencies: [
                 .product(name: "Coder Macros", package: "coder"),
@@ -222,6 +252,16 @@ let package = Package(
                 .target(name: "JSON Macros"),
                 .target(name: "JSON IETF RFC 3986"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+            ]
+        ),
+        .testTarget(
+            name: "JSON IETF RFC 5646 Tests",
+            dependencies: [
+                .product(name: "Coder Macros", package: "coder"),
+                .target(name: "JSON"),
+                .target(name: "JSON Macros"),
+                .target(name: "JSON IETF RFC 5646"),
+                .product(name: "IETF RFC 5646", package: "ietf-rfc-5646"),
             ]
         ),
         .testTarget(
