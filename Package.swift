@@ -26,6 +26,7 @@ let package = Package(
         .library(name: "JSON ISO 639", targets: ["JSON ISO 639"]),
         .library(name: "JSON ISO 4217", targets: ["JSON ISO 4217"]),
         .library(name: "JSON Tagged", targets: ["JSON Tagged"]),
+        .library(name: "JSON Operation", targets: ["JSON Operation"]),
     ],
     traits: [
         .trait(name: "IETF_RFC_3339"),
@@ -77,6 +78,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
+        .package(url: "https://github.com/rule-codes/operation", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
     ],
@@ -177,6 +179,23 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .product(name: "Tagged", package: "tagged"),
+            ]
+        ),
+        .target(
+            name: "JSON Operation",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "Operation", package: "operation"),
+            ]
+        ),
+        .testTarget(
+            name: "JSON Operation Tests",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON Macros"),
+                .target(name: "JSON Operation"),
+                .target(name: "JSON Standard Library Integration"),
+                .product(name: "Interface", package: "interface"),
             ]
         ),
         .testTarget(

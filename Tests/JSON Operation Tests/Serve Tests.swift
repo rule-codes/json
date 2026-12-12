@@ -1,0 +1,64 @@
+import Interface
+import JSON
+import JSON_Macros
+import JSON_Operation
+import JSON_Standard_Library_Integration
+import Testing
+
+private enum Refused: Swift::Error, Equatable {
+    case none
+}
+
+@Interface(inputConformances: ["JSON.Coded"], inputAttributes: "@Coded")
+private struct Library: Library.Interface, Sendable {
+    protocol Interface {
+        func lend(title: String, copies: Int) async throws(Refused) -> Int
+        func close() async
+    }
+}
+
+extension Library {
+    fileprivate static let open = Library(
+        lend: { input throws(Refused) in
+            guard input.copies > 0 else { throw .none }
+            return input.copies
+        },
+        close: { _ in }
+    )
+}
+
+@Suite struct `An operation served over JSON` {
+    @Test func `a call that returns a value gives the value as JSON`() async throws {
+        let arguments = try JSON.parse(#"{"title":"Emma","copies":2}"#)
+        guard case .returned(let value?) = await Library.Lend.serve(arguments, on: Library.open) else {
+            Issue.record("the call did not return a value")
+            return
+        }
+        #expect(value.serialize() == "2")
+    }
+
+    @Test func `a call that returns nothing gives no value`() async throws {
+        let arguments = try JSON.parse("{}")
+        guard case .returned(nil) = await Library.Close.serve(arguments, on: Library.open) else {
+            Issue.record("the call did not return nothing")
+            return
+        }
+    }
+
+    @Test func `a failure of the operation is given as its failure`() async throws {
+        let arguments = try JSON.parse(#"{"title":"Emma","copies":0}"#)
+        guard case .failed(let failure) = await Library.Lend.serve(arguments, on: Library.open) else {
+            Issue.record("the call did not fail")
+            return
+        }
+        #expect(failure == .none)
+    }
+
+    @Test func `arguments that do not read as the input never reach the operation`() async throws {
+        let arguments = try JSON.parse(#"{"title":"Emma"}"#)
+        guard case .invalid = await Library.Lend.serve(arguments, on: Library.open) else {
+            Issue.record("the arguments were read")
+            return
+        }
+    }
+}
