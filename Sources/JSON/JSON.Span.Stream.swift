@@ -16,12 +16,6 @@ extension JSON.Span {
     }
 }
 
-extension JSON.Span {
-
-    @available(*, deprecated, renamed: "JSON.Span.Stream")
-    public typealias EventStream = JSON.Span.Stream
-}
-
 extension JSON.Span.Stream {
 
     public typealias Token = IETF.RFC.`8259`.Token.Kind
@@ -110,72 +104,5 @@ extension JSON.Span.Stream {
                 location: position().location
             )
         }
-    }
-}
-
-extension JSON.Span.Stream {
-
-    @available(*, deprecated, renamed: "init(_:depth:)")
-    @inlinable
-    @_lifetime(borrow bytes)
-    public init(_ bytes: borrowing Swift.Span<Byte>, maxDepth: Cardinal) {
-        self.init(bytes, depth: maxDepth)
-    }
-
-    @available(*, deprecated, message: "rewrite: .init($0, depth: Cardinal(UInt(clamping: $1)))")
-    @_disfavoredOverload
-    @inlinable
-    @_lifetime(borrow bytes)
-    public init(_ bytes: borrowing Swift.Span<Byte>, maxDepth: some BinaryInteger) {
-        self.init(bytes, depth: Cardinal(UInt(clamping: maxDepth)))
-    }
-
-    @available(*, deprecated, renamed: "string()")
-    @inlinable
-    @_lifetime(self: copy self)
-    public mutating func currentString() throws(JSON.Error) -> Swift::String {
-        try string()
-    }
-
-    @available(*, deprecated, renamed: "number()")
-    @inlinable
-    @_lifetime(self: copy self)
-    public mutating func currentNumber() throws(JSON.Error) -> IETF.RFC.`8259`.Number {
-        try number()
-    }
-
-    @available(*, deprecated, renamed: "skip()")
-    @inlinable
-    @_lifetime(self: copy self)
-    public mutating func skipValue() throws(JSON.Error) {
-        try skip()
-    }
-
-    @available(*, deprecated, renamed: "peek()")
-    @inlinable
-    @_lifetime(self: copy self)
-    public mutating func peekStructural() -> UInt8? {
-        peek()
-    }
-
-    @available(*, deprecated, message: "rewrite: expect(.objectStart)")
-    @inlinable
-    @_lifetime(self: copy self)
-    public mutating func expectObjectStart() throws(JSON.Error) {
-        try expect(.objectStart)
-    }
-
-    @available(*, deprecated, message: "rewrite: expect(.arrayStart)")
-    @inlinable
-    @_lifetime(self: copy self)
-    public mutating func expectArrayStart() throws(JSON.Error) {
-        try expect(.arrayStart)
-    }
-
-    @available(*, deprecated, message: "rewrite: expect(.colon)")
-    @inlinable
-    @_lifetime(self: copy self)
-    public mutating func expectColon() throws(JSON.Error) {
-        try expect(.colon)
     }
 }

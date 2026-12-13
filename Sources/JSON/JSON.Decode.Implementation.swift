@@ -28,7 +28,7 @@ extension JSON.Decode {
         package let limit: Int
 
         @usableFromInline
-        package var stringScratch: [UInt8]
+        package var scratch: [UInt8]
 
         @inlinable
         @_lifetime(borrow bytes)
@@ -36,7 +36,7 @@ extension JSON.Decode {
             self.scanner = Lexer::Lexer.Scanner(bytes)
             self.depth = 0
             self.limit = depth
-            self.stringScratch = []
+            self.scratch = []
         }
     }
 }
@@ -55,11 +55,11 @@ extension JSON.Decode.Implementation {
     @inlinable
     @_lifetime(self: copy self)
     package mutating func parse() throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
-        let value = try parseValue()
+        let value = try self.value()
 
-        skipWhitespace()
+        IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
         if !scanner.isAtEnd {
-            throw .trailingContent(at: currentPosition())
+            throw .trailingContent(at: self.position())
         }
 
         return value
@@ -69,7 +69,7 @@ extension JSON.Decode.Implementation {
 extension JSON.Decode.Implementation {
 
     @inlinable
-    package func currentPosition() -> IETF.RFC.`8259`.Position {
+    package func position() -> IETF.RFC.`8259`.Position {
         let pos = scanner.position
         return IETF.RFC.`8259`.Position(offset: pos, location: scanner.location(at: pos))
     }
@@ -84,46 +84,46 @@ extension JSON.Decode.Implementation {
 
     @inlinable
     @_lifetime(self: copy self)
-    package mutating func parseValue() throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
-        skipWhitespace()
+    package mutating func value() throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
+        IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
 
         guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-            throw .unexpectedEndOfInput(at: currentPosition(), expected: .value)
+            throw .unexpectedEndOfInput(at: self.position(), expected: .value)
         }
 
         switch code {
         case .leftBrace:
             scanner.advance()
-            return try parseObject()
+            return try self.object()
 
         case .leftBracket:
             scanner.advance()
-            return try parseArray()
+            return try self.array()
 
         case .quotationMark:
-            let s = try lexStringValue()
+            let s = try self.string()
             return .string(s)
 
         case .n:
-            try expectLiteral([.n, .u, .l, .l])
+            try self.expect(literal: [.n, .u, .l, .l])
             return .null
 
         case .t:
-            try expectLiteral([.t, .r, .u, .e])
+            try self.expect(literal: [.t, .r, .u, .e])
             return .bool(true)
 
         case .f:
-            try expectLiteral([.f, .a, .l, .s, .e])
+            try self.expect(literal: [.f, .a, .l, .s, .e])
             return .bool(false)
 
         case .hyphen,
             .`0`...ASCII.Code.`9`:
-            let n = try lexNumberValue()
+            let n = try self.number()
             return .number(n)
 
         default:
             throw .unexpectedToken(
-                at: currentPosition(),
+                at: self.position(),
                 found: .unknown(code.byte),
                 expected: .value
             )
@@ -134,10 +134,10 @@ extension JSON.Decode.Implementation {
 extension JSON.Decode.Implementation {
     @inlinable
     @_lifetime(self: copy self)
-    package mutating func parseArray() throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
+    package mutating func array() throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
         depth += 1
         if depth > limit {
-            throw .depthExceeded(at: currentPosition(), limit: limit)
+            throw .depthExceeded(at: self.position(), limit: limit)
         }
         defer { depth -= 1 }
 
@@ -145,20 +145,20 @@ extension JSON.Decode.Implementation {
 
         elements.reserveCapacity(4)
 
-        skipWhitespace()
+        IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
 
         if let code = scanner.peek().map(ASCII.Code.init(unchecked:)), code == .rightBracket {
             scanner.advance()
             return .array(IETF.RFC.`8259`.Array(elements))
         }
 
-        elements.append(try parseValue())
+        elements.append(try self.value())
 
         while true {
-            skipWhitespace()
+            IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
 
             guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-                throw .unexpectedEndOfInput(at: currentPosition(), expected: .arrayEnd)
+                throw .unexpectedEndOfInput(at: self.position(), expected: .arrayEnd)
             }
             switch code {
             case .rightBracket:
@@ -167,11 +167,11 @@ extension JSON.Decode.Implementation {
 
             case .comma:
                 scanner.advance()
-                elements.append(try parseValue())
+                elements.append(try self.value())
 
             default:
                 throw .unexpectedToken(
-                    at: currentPosition(),
+                    at: self.position(),
                     found: .unknown(code.byte),
                     expected: .commaOrEnd
                 )
@@ -183,29 +183,29 @@ extension JSON.Decode.Implementation {
 extension JSON.Decode.Implementation {
     @inlinable
     @_lifetime(self: copy self)
-    package mutating func parseObject() throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
+    package mutating func object() throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
         depth += 1
         if depth > limit {
-            throw .depthExceeded(at: currentPosition(), limit: limit)
+            throw .depthExceeded(at: self.position(), limit: limit)
         }
         defer { depth -= 1 }
 
         var members: [(key: Swift::String, value: IETF.RFC.`8259`.Value)] = []
 
-        skipWhitespace()
+        IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
 
         if let code = scanner.peek().map(ASCII.Code.init(unchecked:)), code == .rightBrace {
             scanner.advance()
             return .object(IETF.RFC.`8259`.Object(members))
         }
 
-        members.append(try parseMember())
+        members.append(try self.member())
 
         while true {
-            skipWhitespace()
+            IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
 
             guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-                throw .unexpectedEndOfInput(at: currentPosition(), expected: .objectEnd)
+                throw .unexpectedEndOfInput(at: self.position(), expected: .objectEnd)
             }
             switch code {
             case .rightBrace:
@@ -214,11 +214,11 @@ extension JSON.Decode.Implementation {
 
             case .comma:
                 scanner.advance()
-                members.append(try parseMember())
+                members.append(try self.member())
 
             default:
                 throw .unexpectedToken(
-                    at: currentPosition(),
+                    at: self.position(),
                     found: .unknown(code.byte),
                     expected: .commaOrEnd
                 )
@@ -228,70 +228,56 @@ extension JSON.Decode.Implementation {
 
     @inlinable
     @_lifetime(self: copy self)
-    package mutating func parseMember() throws(IETF.RFC.`8259`.Error) -> (
+    package mutating func member() throws(IETF.RFC.`8259`.Error) -> (
         key: Swift::String, value: IETF.RFC.`8259`.Value
     ) {
-        skipWhitespace()
+        IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
 
         guard let firstCode = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-            throw .unexpectedEndOfInput(at: currentPosition(), expected: .objectKey)
+            throw .unexpectedEndOfInput(at: self.position(), expected: .objectKey)
         }
         guard firstCode == .quotationMark else {
             throw .unexpectedToken(
-                at: currentPosition(),
+                at: self.position(),
                 found: .unknown(firstCode.byte),
                 expected: .objectKey
             )
         }
-        let key = try lexStringValue()
+        let key = try self.string()
 
-        skipWhitespace()
+        IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
         guard let colonCode = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-            throw .unexpectedEndOfInput(at: currentPosition(), expected: .colon)
+            throw .unexpectedEndOfInput(at: self.position(), expected: .colon)
         }
         guard colonCode == .colon else {
             throw .unexpectedToken(
-                at: currentPosition(),
+                at: self.position(),
                 found: .unknown(colonCode.byte),
                 expected: .colon
             )
         }
         scanner.advance()
 
-        let value = try parseValue()
+        let value = try self.value()
         return (key: key, value: value)
     }
 }
 
 extension JSON.Decode.Implementation {
 
-    @inlinable
-    @_lifetime(self: copy self)
-    package mutating func skipWhitespace() {
-        while let byte = scanner.peek() {
-
-            switch byte.bitPattern {
-            case 0x20, 0x09, 0x0A, 0x0D:
-                scanner.advance()
-
-            default:
-                return
-            }
-        }
-    }
 }
 
 extension JSON.Decode.Implementation {
 
     @inlinable
     @_lifetime(self: copy self)
-    package mutating func expectLiteral(_ expected: [ASCII.Code]) throws(IETF.RFC.`8259`.Error) {
+    package mutating func expect(literal expected: [ASCII.Code]) throws(IETF.RFC.`8259`.Error) {
         let startCursor = scanner.position
         for expectedCode in expected {
 
             guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
                 throw .unexpectedEndOfInput(
-                    at: currentPosition(),
+                    at: self.position(),
                     expected: .value
                 )
             }
@@ -311,19 +297,19 @@ extension JSON.Decode.Implementation {
 
     @inlinable
     @_lifetime(self: copy self)
-    package mutating func lexStringValue() throws(IETF.RFC.`8259`.Error) -> Swift::String {
+    package mutating func string() throws(IETF.RFC.`8259`.Error) -> Swift::String {
         let startCursor = scanner.position
 
         scanner.advance()
 
-        stringScratch.removeAll(keepingCapacity: true)
+        scratch.removeAll(keepingCapacity: true)
         var isASCII = true
 
         while let byte: Byte = scanner.peek() {
             guard byte.underlying < 0x80 else {
 
                 isASCII = false
-                stringScratch.append(byte.underlying)
+                scratch.append(byte.underlying)
                 scanner.advance()
                 continue
             }
@@ -333,8 +319,8 @@ extension JSON.Decode.Implementation {
             case .quotationMark:
                 scanner.advance()
                 if isASCII {
-                    let count = stringScratch.count
-                    return stringScratch.withUnsafeBufferPointer { src -> Swift::String in
+                    let count = scratch.count
+                    return scratch.withUnsafeBufferPointer { src -> Swift::String in
                         Swift::String(unsafeUninitializedCapacity: count) { dst in
                             if count > 0, let target = dst.baseAddress, let source = src.baseAddress {
                                 unsafe target.update(from: source, count: count)
@@ -343,22 +329,22 @@ extension JSON.Decode.Implementation {
                         }
                     }
                 }
-                return Swift::String(decoding: stringScratch, as: UTF8.self)
+                return Swift::String(decoding: scratch, as: UTF8.self)
 
             case .reverseSlant:
                 scanner.advance()
-                let escapeBytes = try lexEscapeSequence()
+                let escapeBytes = try self.escape()
                 for b in escapeBytes {
                     if b > 0x7F { isASCII = false }
-                    stringScratch.append(b)
+                    scratch.append(b)
                 }
 
             case .nul...ASCII.Code.us:
-                throw .invalidString(at: currentPosition(), reason: .controlCharacter(code))
+                throw .invalidString(at: self.position(), reason: .controlCharacter(code))
 
             default:
 
-                stringScratch.append(code.underlying)
+                scratch.append(code.underlying)
                 scanner.advance()
             }
         }
@@ -371,10 +357,10 @@ extension JSON.Decode.Implementation {
 
     @inlinable
     @_lifetime(self: copy self)
-    package mutating func lexEscapeSequence() throws(IETF.RFC.`8259`.Error) -> [UInt8] {
+    package mutating func escape() throws(IETF.RFC.`8259`.Error) -> [UInt8] {
 
         guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-            throw .unexpectedEndOfInput(at: currentPosition(), expected: .value)
+            throw .unexpectedEndOfInput(at: self.position(), expected: .value)
         }
 
         scanner.advance()
@@ -388,41 +374,41 @@ extension JSON.Decode.Implementation {
         case .n: return [ASCII.Code.lf.underlying]
         case .r: return [ASCII.Code.cr.underlying]
         case .t: return [ASCII.Code.htab.underlying]
-        case .u: return try lexUnicodeEscape()
+        case .u: return try self.unicode()
 
         default:
-            throw .invalidString(at: currentPosition(), reason: .invalidEscape(code))
+            throw .invalidString(at: self.position(), reason: .invalidEscape(code))
         }
     }
 
     @inlinable
     @_lifetime(self: copy self)
-    package mutating func lexUnicodeEscape() throws(IETF.RFC.`8259`.Error) -> [UInt8] {
+    package mutating func unicode() throws(IETF.RFC.`8259`.Error) -> [UInt8] {
         var hex: [ASCII.Code] = []
         hex.reserveCapacity(4)
 
         for _ in 0..<4 {
             guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-                throw .invalidString(at: currentPosition(), reason: .invalidUnicodeEscape)
+                throw .invalidString(at: self.position(), reason: .invalidUnicodeEscape)
             }
             guard code.isHexDigit else {
-                throw .invalidString(at: currentPosition(), reason: .invalidUnicodeEscape)
+                throw .invalidString(at: self.position(), reason: .invalidUnicodeEscape)
             }
             hex.append(code)
             scanner.advance()
         }
 
-        guard let codePoint = parseHex(hex) else {
-            throw .invalidString(at: currentPosition(), reason: .invalidUnicodeEscape)
+        guard let codePoint = self.hex(hex) else {
+            throw .invalidString(at: self.position(), reason: .invalidUnicodeEscape)
         }
 
         if codePoint >= 0xD800 && codePoint <= 0xDBFF {
             guard let rs = scanner.peek().map(ASCII.Code.init(unchecked:)), rs == .reverseSlant else {
-                throw .invalidString(at: currentPosition(), reason: .invalidUnicodeEscape)
+                throw .invalidString(at: self.position(), reason: .invalidUnicodeEscape)
             }
             scanner.advance()
             guard let u = scanner.peek().map(ASCII.Code.init(unchecked:)), u == .u else {
-                throw .invalidString(at: currentPosition(), reason: .invalidUnicodeEscape)
+                throw .invalidString(at: self.position(), reason: .invalidUnicodeEscape)
             }
             scanner.advance()
 
@@ -430,33 +416,33 @@ extension JSON.Decode.Implementation {
             lowHex.reserveCapacity(4)
             for _ in 0..<4 {
                 guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)), code.isHexDigit else {
-                    throw .invalidString(at: currentPosition(), reason: .invalidUnicodeEscape)
+                    throw .invalidString(at: self.position(), reason: .invalidUnicodeEscape)
                 }
                 lowHex.append(code)
                 scanner.advance()
             }
 
-            guard let lowCodePoint = parseHex(lowHex),
+            guard let lowCodePoint = self.hex(lowHex),
                 lowCodePoint >= 0xDC00 && lowCodePoint <= 0xDFFF
             else {
-                throw .invalidString(at: currentPosition(), reason: .invalidUnicodeEscape)
+                throw .invalidString(at: self.position(), reason: .invalidUnicodeEscape)
             }
 
             let combined = 0x10000 + ((codePoint - 0xD800) << 10) + (lowCodePoint - 0xDC00)
             guard let combinedScalar = Unicode.Scalar(combined) else {
-                throw .invalidString(at: currentPosition(), reason: .invalidUnicodeEscape)
+                throw .invalidString(at: self.position(), reason: .invalidUnicodeEscape)
             }
             return Swift.Array(Swift::String(combinedScalar).utf8)
         }
 
         guard let scalar = Unicode.Scalar(codePoint) else {
-            throw .invalidString(at: currentPosition(), reason: .invalidUnicodeEscape)
+            throw .invalidString(at: self.position(), reason: .invalidUnicodeEscape)
         }
         return Swift.Array(Swift::String(scalar).utf8)
     }
 
     @inlinable
-    package func parseHex(_ codes: [ASCII.Code]) -> UInt32? {
+    package func hex(_ codes: [ASCII.Code]) -> UInt32? {
         guard codes.count == 4 else { return nil }
         var result: UInt32 = 0
         for code in codes {
@@ -471,7 +457,7 @@ extension JSON.Decode.Implementation {
 
     @inlinable
     @_lifetime(self: copy self)
-    package mutating func lexNumberValue() throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Number {
+    package mutating func number() throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Number {
         let startCursor = scanner.position
         var bytes = SmallByteArray(initialCapacity: Index<Byte>.Count(UInt(24)))
 
@@ -586,9 +572,9 @@ extension JSON.Decode.Implementation {
     @inlinable
     @_lifetime(self: copy self)
     package mutating func skip() throws(IETF.RFC.`8259`.Error) {
-        skipWhitespace()
+        IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
         guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-            throw .unexpectedEndOfInput(at: currentPosition(), expected: .value)
+            throw .unexpectedEndOfInput(at: self.position(), expected: .value)
         }
         switch code {
         case .leftBrace:
@@ -611,7 +597,7 @@ extension JSON.Decode.Implementation {
             try IETF.RFC.`8259`.Pull.Tokens.skip(value: &scanner, depth: &depth, limit: Cardinal(UInt(clamping: limit)))
 
         default:
-            throw .unexpectedToken(at: currentPosition(), found: .unknown(code.byte), expected: .value)
+            throw .unexpectedToken(at: self.position(), found: .unknown(code.byte), expected: .value)
         }
     }
 
@@ -622,7 +608,7 @@ extension JSON.Decode.Implementation {
         guard try enter(closer: .rightBrace) else { return members }
         repeat {
             let key = try key()
-            skipWhitespace()
+            IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
             let start = offset
             try skip()
             members.append((key: key, range: (base + start)..<(base + offset)))
@@ -636,7 +622,7 @@ extension JSON.Decode.Implementation {
         var elements: [Range<Int>] = []
         guard try enter(closer: .rightBracket) else { return elements }
         repeat {
-            skipWhitespace()
+            IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
             let start = offset
             try skip()
             elements.append((base + start)..<(base + offset))
@@ -650,13 +636,13 @@ extension JSON.Decode.Implementation {
     @inlinable
     @_lifetime(self: copy self)
     package mutating func enter(closer: ASCII.Code) throws(IETF.RFC.`8259`.Error) -> Swift::Bool {
-        skipWhitespace()
+        IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
         scanner.advance()
         depth += 1
         if depth > limit {
-            throw .depthExceeded(at: currentPosition(), limit: limit)
+            throw .depthExceeded(at: self.position(), limit: limit)
         }
-        skipWhitespace()
+        IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
         guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)), code == closer else { return true }
         scanner.advance()
         depth -= 1
@@ -666,9 +652,9 @@ extension JSON.Decode.Implementation {
     @inlinable
     @_lifetime(self: copy self)
     package mutating func proceed(closer: ASCII.Code) throws(IETF.RFC.`8259`.Error) -> Swift::Bool {
-        skipWhitespace()
+        IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
         guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-            throw .unexpectedEndOfInput(at: currentPosition(), expected: closer == .rightBrace ? .objectEnd : .arrayEnd)
+            throw .unexpectedEndOfInput(at: self.position(), expected: closer == .rightBrace ? .objectEnd : .arrayEnd)
         }
         switch code {
         case closer:
@@ -681,7 +667,7 @@ extension JSON.Decode.Implementation {
             return true
 
         default:
-            throw .unexpectedToken(at: currentPosition(), found: .unknown(code.byte), expected: .commaOrEnd)
+            throw .unexpectedToken(at: self.position(), found: .unknown(code.byte), expected: .commaOrEnd)
         }
     }
 
@@ -689,7 +675,7 @@ extension JSON.Decode.Implementation {
     @_lifetime(self: copy self)
     package mutating func key() throws(IETF.RFC.`8259`.Error) -> Swift::String {
         try expect(.quotationMark, .objectKey)
-        let key = try lexStringValue()
+        let key = try self.string()
         try colon()
         return key
     }
@@ -697,12 +683,12 @@ extension JSON.Decode.Implementation {
     @inlinable
     @_lifetime(self: copy self)
     package mutating func expect(_ code: ASCII.Code, _ expected: IETF.RFC.`8259`.Error.Expected) throws(IETF.RFC.`8259`.Error) {
-        skipWhitespace()
+        IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
         guard let found = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-            throw .unexpectedEndOfInput(at: currentPosition(), expected: expected)
+            throw .unexpectedEndOfInput(at: self.position(), expected: expected)
         }
         guard found == code else {
-            throw .unexpectedToken(at: currentPosition(), found: .unknown(found.byte), expected: expected)
+            throw .unexpectedToken(at: self.position(), found: .unknown(found.byte), expected: expected)
         }
     }
 
@@ -720,9 +706,9 @@ extension JSON.Decode.Implementation {
     package static func check(_ bytes: borrowing Swift.Span<Byte>, depth: Int) throws(IETF.RFC.`8259`.Error) {
         var parser = JSON.Decode.Implementation(bytes, depth: depth)
         try parser.skip()
-        parser.skipWhitespace()
+        IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &parser.scanner)
         if !parser.scanner.isAtEnd {
-            throw .trailingContent(at: parser.currentPosition())
+            throw .trailingContent(at: parser.position())
         }
     }
 

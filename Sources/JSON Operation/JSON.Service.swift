@@ -1,5 +1,7 @@
-public import JSON
+#if Operation
+    public import JSON
 
-extension JSON {
-    public enum Service {}
-}
+    extension JSON {
+        public enum Service {}
+    }
+#endif

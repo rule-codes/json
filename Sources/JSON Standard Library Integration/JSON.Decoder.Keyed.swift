@@ -11,7 +11,7 @@ extension JSON.Decoder {
 
         internal let codingPath: [any CodingKey]
 
-        internal init(members: [(key: Swift::String, source: JSON.Decoder.Source)], codingPath: [any CodingKey]) {
+        internal init(members: [(key: Swift::String, source: JSON.Decoder.Source)], in decoder: JSON.Decoder) {
             var index: [Swift::String: JSON.Decoder.Source] = [:]
             var names: [Swift::String] = []
             index.reserveCapacity(members.count)
@@ -22,7 +22,7 @@ extension JSON.Decoder {
             }
             self.index = index
             self.names = names
-            self.codingPath = codingPath
+            self.codingPath = decoder.codingPath
         }
 
     }

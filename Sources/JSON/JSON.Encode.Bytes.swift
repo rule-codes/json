@@ -32,8 +32,4 @@ extension JSON.Encode.Bytes: Swift.RangeReplaceableCollection {
     package mutating func append<Units: Swift.Sequence<UInt8>>(contentsOf units: Units) {
         storage.append(contentsOf: units.lazy.map(Byte.init(bitPattern:)))
     }
-
-    package mutating func reserveCapacity(_ capacity: Int) {
-        storage.reserveCapacity(capacity)
-    }
 }

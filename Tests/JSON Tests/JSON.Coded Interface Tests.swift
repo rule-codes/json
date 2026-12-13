@@ -11,7 +11,7 @@ private struct Library: Library.Interface {
     }
 }
 
-@Suite struct `Coded inputs of an interface` {
+@Suite struct `Coded Tests` {
     @Test func `an input with several members reads and writes as an object`() throws {
         typealias Input = Library.Lend.Input
         let input = try Input.coder.parse(#"{"copies":2,"title":"Emma"}"#)

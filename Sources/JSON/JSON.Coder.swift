@@ -22,35 +22,6 @@ extension JSON {
     }
 }
 
-extension JSON.Coder {
-
-    @available(*, deprecated, renamed: "depth")
-    public var maxDepth: Cardinal { depth }
-
-    @available(*, deprecated, renamed: "init(depth:encodeOptions:)")
-    @inlinable
-    public init(
-        maxDepth: Cardinal,
-        encodeOptions: IETF.RFC.`8259`.Encode.Options = IETF.RFC.`8259`.Encode.Options()
-    ) {
-        self.init(depth: maxDepth, encodeOptions: encodeOptions)
-    }
-
-    @available(*, deprecated, message: "rewrite: .init(depth: Cardinal(UInt(clamping: $0)))")
-    @_disfavoredOverload
-    @inlinable
-    public init(maxDepth: some BinaryInteger) {
-        self.init(depth: Cardinal(UInt(clamping: maxDepth)))
-    }
-
-    @available(*, deprecated, message: "rewrite: .init(depth: Cardinal(UInt(clamping: $0)), encodeOptions: $1)")
-    @_disfavoredOverload
-    @inlinable
-    public init(maxDepth: some BinaryInteger, encodeOptions: IETF.RFC.`8259`.Encode.Options) {
-        self.init(depth: Cardinal(UInt(clamping: maxDepth)), encodeOptions: encodeOptions)
-    }
-}
-
 extension JSON.Coder: Coder::Coding {
 
     public typealias Input = Swift.Span<Byte>

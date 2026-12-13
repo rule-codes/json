@@ -44,19 +44,6 @@ extension JSON.Parse {
     public func prepared(depth: Cardinal = 512) -> JSON.Prepared {
         JSON.Prepared(depth: depth)
     }
-
-    @available(*, deprecated, renamed: "prepared(depth:)")
-    @inlinable
-    public func prepared(maxDepth: Cardinal) -> JSON.Prepared {
-        prepared(depth: maxDepth)
-    }
-
-    @available(*, deprecated, message: "rewrite: prepared(depth: Cardinal(UInt(clamping: $0)))")
-    @_disfavoredOverload
-    @inlinable
-    public func prepared(maxDepth: some BinaryInteger) -> JSON.Prepared {
-        prepared(depth: Cardinal(UInt(clamping: maxDepth)))
-    }
 }
 
 extension JSON.Parse {
@@ -65,22 +52,6 @@ extension JSON.Parse {
     public func located(depth: Cardinal = 512) -> JSON.Located {
         JSON.Located(depth: depth)
     }
-
-    @available(*, deprecated, renamed: "located(depth:)")
-    @inlinable
-    public func located(maxDepth: Cardinal) -> JSON.Located {
-        located(depth: maxDepth)
-    }
-
-    @available(*, deprecated, message: "rewrite: located(depth: Cardinal(UInt(clamping: $0)))")
-    @_disfavoredOverload
-    @inlinable
-    public func located(maxDepth: some BinaryInteger) -> JSON.Located {
-        located(depth: Cardinal(UInt(clamping: maxDepth)))
-    }
-}
-
-extension JSON {
 }
 
 extension JSON.Prepared {
@@ -105,9 +76,6 @@ extension JSON.Prepared {
             throw JSON.Error(error)
         }
     }
-}
-
-extension JSON {
 }
 
 extension JSON.Located {

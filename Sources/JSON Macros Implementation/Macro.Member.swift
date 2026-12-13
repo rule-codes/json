@@ -1,53 +1,55 @@
-import Coder_Macro_Support
-import SwiftSyntax
+#if Macros
+    import Coder_Macro_Support
+    import SwiftSyntax
 
-extension Macro {
-    struct Member {
-        let name: String
-        let key: String
-        let type: TypeSyntax
-        let absent: String?
-        let nulls: Nulls
-    }
-}
-
-extension Macro.Member {
-    static func all(of record: StructDeclSyntax, keys: Keys = .declared, nulls: Nulls = .written) -> [Self] {
-        record.stored.map { name, type, attributes in
-            let key = attributes.argument(of: "Named") ?? "\"\(keys == .snake ? name.snake : name)\""
-            return Self(name: name, key: key, type: type, absent: attributes.argument(of: "Absent"), nulls: nulls)
+    extension Macro {
+        struct Member {
+            let name: String
+            let key: String
+            let type: TypeSyntax
+            let absent: String?
+            let nulls: Nulls
         }
     }
 
-    static func coder(for type: TypeSyntax, nulls: Nulls = .written) -> String {
-        if let optional = type.as(OptionalTypeSyntax.self) {
-            let wrapped = coder(for: optional.wrappedType.trimmed)
-            return nulls == .omitted ? "JSON.Optional(\(wrapped), nulls: .omitted)" : "JSON.Optional(\(wrapped))"
+    extension Macro.Member {
+        static func all(of record: StructDeclSyntax, keys: Keys = .declared, nulls: Nulls = .written) -> [Self] {
+            record.stored.map { name, type, attributes in
+                let key = attributes.argument(of: "Named") ?? "\"\(keys == .snake ? name.snake : name)\""
+                return Self(name: name, key: key, type: type, absent: attributes.argument(of: "Absent"), nulls: nulls)
+            }
         }
-        if let array = type.as(ArrayTypeSyntax.self) {
-            return "JSON.Array(\(coder(for: array.element.trimmed)))"
-        }
-        if let dictionary = type.as(DictionaryTypeSyntax.self),
-            ["String", "Swift.String"].contains(dictionary.key.trimmedDescription)
-        {
-            return "JSON.Dictionary(\(coder(for: dictionary.value.trimmed)))"
-        }
-        let name = type.trimmedDescription
-        switch name {
-        case "String", "Swift.String": return "JSON.String()"
-        case "Bool", "Swift.Bool": return "JSON.Bool()"
-        case "Cardinal", "Cardinal.Cardinal": return "JSON.Serialized<Cardinal>()"
 
-        case "Int", "Int64", "Double", "Swift.Int", "Swift.Int64", "Swift.Double":
-            return "JSON.Number<\(name)>()"
+        static func coder(for type: TypeSyntax, nulls: Nulls = .written) -> String {
+            if let optional = type.as(OptionalTypeSyntax.self) {
+                let wrapped = coder(for: optional.wrappedType.trimmed)
+                return nulls == .omitted ? "JSON.Optional(\(wrapped), nulls: .omitted)" : "JSON.Optional(\(wrapped))"
+            }
+            if let array = type.as(ArrayTypeSyntax.self) {
+                return "JSON.Array(\(coder(for: array.element.trimmed)))"
+            }
+            if let dictionary = type.as(DictionaryTypeSyntax.self),
+                ["String", "Swift.String"].contains(dictionary.key.trimmedDescription)
+            {
+                return "JSON.Dictionary(\(coder(for: dictionary.value.trimmed)))"
+            }
+            let name = type.trimmedDescription
+            switch name {
+            case "String", "Swift.String": return "JSON.String()"
+            case "Bool", "Swift.Bool": return "JSON.Bool()"
+            case "Cardinal", "Cardinal.Cardinal": return "JSON.Serialized<Cardinal>()"
 
-        default: return "\(name).coder"
+            case "Int", "Int64", "Double", "Swift.Int", "Swift.Int64", "Swift.Double":
+                return "JSON.Number<\(name)>()"
+
+            default: return "\(name).coder"
+            }
+        }
+
+        var expression: String {
+            let coder = Self.coder(for: type, nulls: nulls)
+            let fallback = absent ?? (type.is(OptionalTypeSyntax.self) ? ".some(nil)" : nil)
+            return "JSON.Member(\(key), \(coder)\(fallback.map { ", absent: \($0)" } ?? ""))"
         }
     }
-
-    var expression: String {
-        let coder = Self.coder(for: type, nulls: nulls)
-        let fallback = absent ?? (type.is(OptionalTypeSyntax.self) ? ".some(nil)" : nil)
-        return "JSON.Member(\(key), \(coder)\(fallback.map { ", absent: \($0)" } ?? ""))"
-    }
-}
+#endif

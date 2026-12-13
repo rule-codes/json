@@ -9,13 +9,7 @@ extension JSON.Decoder {
 
         internal let codingPath: [any CodingKey]
 
-        internal var currentIndex: Int
-
-        internal init(elements: [JSON.Decoder.Source], codingPath: [any CodingKey]) {
-            self.elements = elements
-            self.codingPath = codingPath
-            self.currentIndex = elements.startIndex
-        }
+        internal var currentIndex: Int = 0
 
     }
 }

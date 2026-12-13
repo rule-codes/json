@@ -141,14 +141,6 @@ extension JSON {
         guard let position = Int(exactly: index), position < a.count else { return .null }
         return JSON(a[position])
     }
-
-    @available(*, deprecated, message: "the index is an Ordinal: write `json[Ordinal(UInt(i))]`")
-    @_disfavoredOverload
-    @inlinable
-    public subscript(index: some BinaryInteger) -> JSON {
-        guard let position = UInt(exactly: index) else { return .null }
-        return self[Ordinal(position)]
-    }
 }
 
 extension JSON {
@@ -213,50 +205,6 @@ extension JSON {
             )
         }
         return bytes
-    }
-
-    @available(*, deprecated, message: "rewrite: serialize(layout: $0 ? .indented : .compacted)")
-    @inlinable
-    public func serialize(pretty: Swift::Bool) -> Swift::String {
-        serialize(layout: pretty ? .indented : .compacted)
-    }
-
-    @available(*, deprecated, message: "rewrite: serialize(keys: $0 ? .sorted : .preserved)")
-    @inlinable
-    public func serialize(sortKeys: Swift::Bool) -> Swift::String {
-        serialize(keys: sortKeys ? .sorted : .preserved)
-    }
-
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: serialize(layout: $0 ? .indented : .compacted, keys: $1 ? .sorted : .preserved)"
-    )
-    @inlinable
-    public func serialize(pretty: Swift::Bool, sortKeys: Swift::Bool) -> Swift::String {
-        serialize(layout: pretty ? .indented : .compacted, keys: sortKeys ? .sorted : .preserved)
-    }
-
-    @available(*, deprecated, message: "rewrite: serialize(layout: $0 ? .indented : .compacted, as: $1)")
-    @inlinable
-    public func serialize(pretty: Swift::Bool, as: [UInt8].Type) -> [UInt8] {
-        serialize(layout: pretty ? .indented : .compacted, as: [UInt8].self)
-    }
-
-    @available(*, deprecated, message: "rewrite: serialize(keys: $0 ? .sorted : .preserved, as: $1)")
-    @inlinable
-    public func serialize(sortKeys: Swift::Bool, as: [UInt8].Type) -> [UInt8] {
-        serialize(keys: sortKeys ? .sorted : .preserved, as: [UInt8].self)
-    }
-
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: serialize(layout: $0 ? .indented : .compacted, keys: $1 ? .sorted : .preserved, as: $2)"
-    )
-    @inlinable
-    public func serialize(pretty: Swift::Bool, sortKeys: Swift::Bool, as: [UInt8].Type) -> [UInt8] {
-        serialize(layout: pretty ? .indented : .compacted, keys: sortKeys ? .sorted : .preserved, as: [UInt8].self)
     }
 }
 

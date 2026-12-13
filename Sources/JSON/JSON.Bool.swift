@@ -23,7 +23,7 @@ extension JSON.Bool: JSON.Coding {
     }
 
     @inlinable
-    public func serialize(_ output: borrowing Swift::Bool, into buffer: inout [UInt8]) throws(JSON.Error) {
+    public func serialize(_ output: borrowing Output, into buffer: inout [UInt8]) throws(JSON.Error) {
         JSON.Encode.encode(.bool(copy output), into: &buffer)
     }
 }

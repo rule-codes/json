@@ -12,8 +12,3 @@ extension JSON {
         }
     }
 }
-
-extension JSON.Prepared {
-    @available(*, deprecated, renamed: "depth")
-    public var maxDepth: Cardinal { depth }
-}

@@ -21,7 +21,7 @@ extension JSON.Decoder: Swift.Decoder {
         guard let members = try members() else {
             throw mismatch(KeyedDecodingContainer<Key>.self)
         }
-        return KeyedDecodingContainer(JSON.Decoder.Keyed<Key>(members: members, codingPath: codingPath))
+        return KeyedDecodingContainer(JSON.Decoder.Keyed<Key>(members: members, in: self))
     }
 
     internal func unkeyedContainer() throws(DecodingError) -> any UnkeyedDecodingContainer {

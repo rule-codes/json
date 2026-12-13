@@ -34,6 +34,8 @@ let package = Package(
         .trait(name: "IETF_RFC_5646"),
         .trait(name: "ISO_639"),
         .trait(name: "ISO_4217"),
+        .trait(name: "Macros", description: "JSON Macros, which take swift-syntax"),
+        .trait(name: "Operation", description: "JSON Operation, which takes operation"),
         .trait(name: "Stream"),
         .trait(name: "Tagged"),
     ],
@@ -99,7 +101,7 @@ let package = Package(
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Either", package: "either"),
                 .product(name: "Memory Small", package: "memory"),
-                .product(name: "Async Stream", package: "async", condition: .when(traits: ["Stream"])),
+                .product(name: "Async Stream", package: "async"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Ordinal", package: "ordinal"),
             ]

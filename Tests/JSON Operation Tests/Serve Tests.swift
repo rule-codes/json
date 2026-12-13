@@ -27,38 +27,40 @@ extension Library {
     )
 }
 
-@Suite struct `An operation served over JSON` {
-    @Test func `a call that returns a value gives the value as JSON`() async throws {
-        let arguments = try JSON.parse(#"{"title":"Emma","copies":2}"#)
-        guard case .returned(let value?) = await Library.Lend.serve(arguments, on: Library.open) else {
-            Issue.record("the call did not return a value")
-            return
+extension JSON.Service {
+    @Suite struct Serve {
+        @Test func `a call that returns a value gives the value as JSON`() async throws {
+            let arguments = try JSON.parse(#"{"title":"Emma","copies":2}"#)
+            guard case .returned(let value?) = await Library.Lend.serve(arguments, on: Library.open) else {
+                Issue.record("the call did not return a value")
+                return
+            }
+            #expect(value.serialize() == "2")
         }
-        #expect(value.serialize() == "2")
-    }
 
-    @Test func `a call that returns nothing gives no value`() async throws {
-        let arguments = try JSON.parse("{}")
-        guard case .returned(nil) = await Library.Close.serve(arguments, on: Library.open) else {
-            Issue.record("the call did not return nothing")
-            return
+        @Test func `a call that returns nothing gives no value`() async throws {
+            let arguments = try JSON.parse("{}")
+            guard case .returned(nil) = await Library.Close.serve(arguments, on: Library.open) else {
+                Issue.record("the call did not return nothing")
+                return
+            }
         }
-    }
 
-    @Test func `a failure of the operation is given as its failure`() async throws {
-        let arguments = try JSON.parse(#"{"title":"Emma","copies":0}"#)
-        guard case .failed(let failure) = await Library.Lend.serve(arguments, on: Library.open) else {
-            Issue.record("the call did not fail")
-            return
+        @Test func `a failure of the operation is given as its failure`() async throws {
+            let arguments = try JSON.parse(#"{"title":"Emma","copies":0}"#)
+            guard case .failed(let failure) = await Library.Lend.serve(arguments, on: Library.open) else {
+                Issue.record("the call did not fail")
+                return
+            }
+            #expect(failure == .none)
         }
-        #expect(failure == .none)
-    }
 
-    @Test func `arguments that do not read as the input never reach the operation`() async throws {
-        let arguments = try JSON.parse(#"{"title":"Emma"}"#)
-        guard case .invalid = await Library.Lend.serve(arguments, on: Library.open) else {
-            Issue.record("the arguments were read")
-            return
+        @Test func `arguments that do not read as the input never reach the operation`() async throws {
+            let arguments = try JSON.parse(#"{"title":"Emma"}"#)
+            guard case .invalid = await Library.Lend.serve(arguments, on: Library.open) else {
+                Issue.record("the arguments were read")
+                return
+            }
         }
     }
 }

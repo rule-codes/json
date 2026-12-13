@@ -12,8 +12,3 @@ extension JSON {
         }
     }
 }
-
-extension JSON.Located {
-    @available(*, deprecated, renamed: "depth")
-    public var maxDepth: Cardinal { depth }
-}

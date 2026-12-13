@@ -5,12 +5,14 @@
     import Testing
 
     extension Allocations {
+        // SAFETY: allocated once and never mutated; the tests only read it.
         nonisolated(unsafe) static let entry = JSON.Object(
             JSON.Member("title", JSON.String()),
             JSON.Member("count", JSON.Number<Int>()),
             JSON.Member("done", JSON.Bool()),
             JSON.Member("note", JSON.Optional(JSON.String()), absent: .some(nil))
         )
+        // SAFETY: allocated once and never mutated; the tests only read it.
         nonisolated(unsafe) static let counts = JSON.Array(JSON.Number<Int>())
         static let entryText: [Byte] = [Byte](utf8: #"{"count":2,"skipped":[1,{"a":null}],"title":"Emma","done":true}"#)
         static let countsText: [Byte] = [Byte](utf8: "[1,2,3]")
@@ -43,7 +45,9 @@
             var buffer = Self.buffer()
             Self.record("JSON.Object.serialize(_:into:)", expected: 0) {
                 buffer.removeAll(keepingCapacity: true)
-                Benchmark.consume(try? Self.entry.serialize(("Emma", 2, true, nil), into: &buffer))
+                do {
+                    Benchmark.consume(try Self.entry.serialize(("Emma", 2, true, nil), into: &buffer))
+                } catch {}
             }
         }
 
@@ -53,7 +57,9 @@
                 let bytes = Self.countsText
                 let span = bytes.span
                 var events = JSON.Span.Stream(span)
-                Benchmark.consume(try? Self.counts.parse(&events))
+                do {
+                    Benchmark.consume(try Self.counts.parse(&events))
+                } catch {}
             }
         }
 
@@ -62,7 +68,9 @@
             var buffer = Self.buffer()
             Self.record("JSON.Array.serialize(_:into:)", expected: 0) {
                 buffer.removeAll(keepingCapacity: true)
-                Benchmark.consume(try? Self.counts.serialize(Self.three, into: &buffer))
+                do {
+                    Benchmark.consume(try Self.counts.serialize(Self.three, into: &buffer))
+                } catch {}
             }
         }
 
@@ -72,7 +80,9 @@
                 let bytes = Self.nullText
                 let span = bytes.span
                 var events = JSON.Span.Stream(span)
-                Benchmark.consume(try? JSON.Optional(JSON.Bool()).parse(&events))
+                do {
+                    Benchmark.consume(try JSON.Optional(JSON.Bool()).parse(&events))
+                } catch {}
             }
         }
 
@@ -82,7 +92,9 @@
                 let bytes = Self.wordText
                 let span = bytes.span
                 var events = JSON.Span.Stream(span)
-                Benchmark.consume(try? JSON.String().parse(&events))
+                do {
+                    Benchmark.consume(try JSON.String().parse(&events))
+                } catch {}
             }
         }
 
@@ -91,7 +103,9 @@
             var buffer = Self.buffer()
             Self.record("JSON.String.serialize(_:into:)", expected: 0) {
                 buffer.removeAll(keepingCapacity: true)
-                Benchmark.consume(try? JSON.String().serialize("Emma", into: &buffer))
+                do {
+                    Benchmark.consume(try JSON.String().serialize("Emma", into: &buffer))
+                } catch {}
             }
         }
 
@@ -100,7 +114,9 @@
             var buffer = Self.buffer()
             Self.record("JSON.Bool.serialize(_:into:)", expected: 0) {
                 buffer.removeAll(keepingCapacity: true)
-                Benchmark.consume(try? JSON.Bool().serialize(true, into: &buffer))
+                do {
+                    Benchmark.consume(try JSON.Bool().serialize(true, into: &buffer))
+                } catch {}
             }
         }
 
@@ -109,7 +125,9 @@
             var buffer = Self.buffer()
             Self.record("JSON.Number.serialize(_:into:)", expected: 0) {
                 buffer.removeAll(keepingCapacity: true)
-                Benchmark.consume(try? JSON.Number<Int>().serialize(2, into: &buffer))
+                do {
+                    Benchmark.consume(try JSON.Number<Int>().serialize(2, into: &buffer))
+                } catch {}
             }
         }
 
@@ -117,7 +135,9 @@
         func `JSON.Coding.parse(_:) reads from a span of bytes`() {
             Self.record("JSON.Coding.parse(_:)", expected: 0) {
                 let bytes = Self.trueText
-                Benchmark.consume(try? JSON.Bool().parse(bytes.span))
+                do {
+                    Benchmark.consume(try JSON.Bool().parse(bytes.span))
+                } catch {}
             }
         }
     }
