@@ -99,7 +99,7 @@ let package = Package(
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Either", package: "either"),
                 .product(name: "Memory Small", package: "memory"),
-                .product(name: "Async Stream", package: "async"),
+                .product(name: "Async Stream", package: "async", condition: .when(traits: ["Stream"])),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Ordinal", package: "ordinal"),
             ]

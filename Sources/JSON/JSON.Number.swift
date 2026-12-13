@@ -24,14 +24,10 @@ extension JSON.Number: JSON.Coding {
 
     @inlinable
     public func serialize(_ output: borrowing Value, into buffer: inout [UInt8]) throws(JSON.Error) {
-        let value = copy output
-        if let integer = value as? any BinaryInteger {
-            buffer.append(contentsOf: integer.description.utf8)
-            return
+        let json = Value.serialize(copy output)
+        if case .number(let number) = json.value, case .float(let float) = number.parsed, !float.isFinite {
+            throw .typeMismatch(expected: "a finite number", got: number.description)
         }
-        if let float = value as? any BinaryFloatingPoint, !float.isFinite {
-            throw .typeMismatch(expected: "a finite number", got: "\(value)")
-        }
-        JSON.Encode.encode(Value.serialize(value).value, into: &buffer)
+        JSON.Encode.encode(json.value, into: &buffer)
     }
 }

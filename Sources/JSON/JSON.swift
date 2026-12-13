@@ -31,10 +31,14 @@ extension JSON {
 
     @inlinable
     public static func number(_ value: some BinaryInteger) -> JSON {
-        guard let integer = Int(exactly: value) else {
-            return JSON(.number(IETF.RFC.`8259`.Number(Double(value))))
+        let original = IETF.RFC.`8259`.Number.Original(utf8: Swift::String(value))
+        if let signed = Int64(exactly: value) {
+            return JSON(.number(IETF.RFC.`8259`.Number(signed, original: original)))
         }
-        return JSON(.number(IETF.RFC.`8259`.Number(integer)))
+        if let unsigned = UInt64(exactly: value) {
+            return JSON(.number(IETF.RFC.`8259`.Number(unsigned, original: original)))
+        }
+        return JSON(.number(IETF.RFC.`8259`.Number(Double(value), original: original)))
     }
 
     @inlinable

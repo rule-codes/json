@@ -35,6 +35,16 @@ extension `JSON Tests` {
         }
 
         @Test
+        func `An integer beyond Int64 keeps its digits`() {
+            guard case .number(let number) = JSON.number(UInt64.max).value else {
+                Issue.record("expected a number")
+                return
+            }
+            #expect(number.original.string == "18446744073709551615")
+            #expect(number.uint64 == UInt64.max)
+        }
+
+        @Test
         func `Float literal`() {
             let json: JSON = 3.14
             #expect(Double(json) == 3.14)

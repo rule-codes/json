@@ -72,7 +72,7 @@ extension JSON.Span.Stream {
     @inlinable
     @_lifetime(self: copy self)
     public mutating func peek() -> UInt8? {
-        inner.peek().map(\.underlying)
+        inner.peek().map { $0.underlying }
     }
 
     @inlinable
