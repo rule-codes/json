@@ -607,8 +607,8 @@ extension JSON.Decode.Implementation {
             } while try proceed(closer: .rightBracket)
 
         case .quotationMark, .hyphen, .`0`...ASCII.Code.`9`, .n, .t, .f:
-            var depth = self.depth
-            try IETF.RFC.`8259`.Pull.Tokens.skip(value: &scanner, depth: &depth, limit: limit)
+            var depth = Cardinal(UInt(clamping: self.depth))
+            try IETF.RFC.`8259`.Pull.Tokens.skip(value: &scanner, depth: &depth, limit: Cardinal(UInt(clamping: limit)))
 
         default:
             throw .unexpectedToken(at: currentPosition(), found: .unknown(code.byte), expected: .value)
