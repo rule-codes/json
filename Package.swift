@@ -22,15 +22,18 @@ let package = Package(
         ),
         .library(name: "JSON IETF RFC 3339", targets: ["JSON IETF RFC 3339"]),
         .library(name: "JSON IETF RFC 3986", targets: ["JSON IETF RFC 3986"]),
+        .library(name: "JSON IETF RFC 5322", targets: ["JSON IETF RFC 5322"]),
         .library(name: "JSON IETF RFC 5646", targets: ["JSON IETF RFC 5646"]),
         .library(name: "JSON ISO 639", targets: ["JSON ISO 639"]),
         .library(name: "JSON ISO 4217", targets: ["JSON ISO 4217"]),
         .library(name: "JSON Tagged", targets: ["JSON Tagged"]),
+        .library(name: "JSON Domain", targets: ["JSON Domain"]),
         .library(name: "JSON Operation", targets: ["JSON Operation"]),
     ],
     traits: [
         .trait(name: "IETF_RFC_3339"),
         .trait(name: "IETF_RFC_3986"),
+        .trait(name: "IETF_RFC_5322"),
         .trait(name: "IETF_RFC_5646"),
         .trait(name: "ISO_639"),
         .trait(name: "ISO_4217"),
@@ -38,6 +41,7 @@ let package = Package(
         .trait(name: "Operation", description: "JSON Operation, which takes operation"),
         .trait(name: "Stream"),
         .trait(name: "Tagged"),
+        .trait(name: "Domain"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
@@ -76,6 +80,8 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main"),
+        .package(url: "https://github.com/rule-codes/domain", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5646", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
@@ -167,6 +173,20 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+            ]
+        ),
+        .target(
+            name: "JSON Domain",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "Domain", package: "domain"),
+            ]
+        ),
+        .target(
+            name: "JSON IETF RFC 5322",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
             ]
         ),
         .target(
@@ -273,6 +293,22 @@ let package = Package(
                 .target(name: "JSON Macros"),
                 .target(name: "JSON IETF RFC 3986"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+            ]
+        ),
+        .testTarget(
+            name: "JSON Domain Tests",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON Domain"),
+                .product(name: "Domain", package: "domain"),
+            ]
+        ),
+        .testTarget(
+            name: "JSON IETF RFC 5322 Tests",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON IETF RFC 5322"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
             ]
         ),
         .testTarget(
