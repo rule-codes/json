@@ -38,6 +38,7 @@
             case "String", "Swift.String": return "JSON.String()"
             case "Bool", "Swift.Bool": return "JSON.Bool()"
             case "Cardinal", "Cardinal.Cardinal": return "JSON.Serialized<Cardinal>()"
+            case "JSON", "JSON.JSON": return "JSON.Serialized<JSON>()"
 
             case "Int", "Int64", "Double", "Swift.Int", "Swift.Int64", "Swift.Double":
                 return "JSON.Number<\(name)>()"
