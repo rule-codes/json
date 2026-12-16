@@ -106,3 +106,11 @@ extension JSON.Span.Stream {
         }
     }
 }
+
+extension JSON {
+
+    @inlinable
+    public init(events: inout JSON.Span.Stream) throws(JSON.Error) {
+        self = try JSON.Assemble.from(&events)
+    }
+}
