@@ -9,11 +9,18 @@ private enum Refused: Swift::Error, Equatable {
     case none
 }
 
+@Coded
+private struct Lending: Sendable {
+    var title: String
+    var copies: Int
+}
+
 @Interface(inputConformances: ["JSON.Coded"], inputAttributes: "@Coded")
 private struct Library: Library.Interface, Sendable {
     protocol Interface {
         func lend(title: String, copies: Int) async throws(Refused) -> Int
         func close() async
+        func loan(title: String) async -> Lending
     }
 }
 
@@ -23,7 +30,8 @@ extension Library {
             guard input.copies > 0 else { throw .none }
             return input.copies
         },
-        close: { _ in }
+        close: { _ in },
+        loan: { input in Lending(title: input.title, copies: 1) }
     )
 }
 
@@ -36,6 +44,15 @@ extension JSON.Service {
                 return
             }
             #expect(value.serialize() == "2")
+        }
+
+        @Test func `a call that returns a coded record gives the record as JSON`() async throws {
+            let arguments = try JSON.parse(#"{"title":"Emma"}"#)
+            guard case .returned(let value?) = await Library.Loan.serve(arguments, on: Library.open) else {
+                Issue.record("the call did not return a value")
+                return
+            }
+            #expect(value.serialize() == #"{"title":"Emma","copies":1}"#)
         }
 
         @Test func `a call that returns nothing gives no value`() async throws {
