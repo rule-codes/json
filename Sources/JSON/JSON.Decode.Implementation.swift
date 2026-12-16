@@ -83,12 +83,29 @@ extension JSON.Decode.Implementation {
 extension JSON.Decode.Implementation {
 
     @inlinable
+    package func peek(as _: ASCII.Code.Type) -> ASCII.Code? {
+        guard let byte = scanner.peek(), byte.underlying < 0x80 else { return nil }
+        return ASCII.Code(unchecked: byte)
+    }
+
+    @inlinable
+    package func missing(expected: IETF.RFC.`8259`.Error.Expected) -> IETF.RFC.`8259`.Error {
+        if let byte = scanner.peek() {
+            return .unexpectedToken(at: self.position(), found: .unknown(byte), expected: expected)
+        }
+        return .unexpectedEndOfInput(at: self.position(), expected: expected)
+    }
+}
+
+extension JSON.Decode.Implementation {
+
+    @inlinable
     @_lifetime(self: copy self)
     package mutating func value() throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
         IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
 
-        guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-            throw .unexpectedEndOfInput(at: self.position(), expected: .value)
+        guard let code = self.peek(as: ASCII.Code.self) else {
+            throw self.missing(expected: .value)
         }
 
         switch code {
@@ -147,7 +164,7 @@ extension JSON.Decode.Implementation {
 
         IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
 
-        if let code = scanner.peek().map(ASCII.Code.init(unchecked:)), code == .rightBracket {
+        if let code = self.peek(as: ASCII.Code.self), code == .rightBracket {
             scanner.advance()
             return .array(IETF.RFC.`8259`.Array(elements))
         }
@@ -157,8 +174,8 @@ extension JSON.Decode.Implementation {
         while true {
             IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
 
-            guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-                throw .unexpectedEndOfInput(at: self.position(), expected: .arrayEnd)
+            guard let code = self.peek(as: ASCII.Code.self) else {
+                throw self.missing(expected: .arrayEnd)
             }
             switch code {
             case .rightBracket:
@@ -194,7 +211,7 @@ extension JSON.Decode.Implementation {
 
         IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
 
-        if let code = scanner.peek().map(ASCII.Code.init(unchecked:)), code == .rightBrace {
+        if let code = self.peek(as: ASCII.Code.self), code == .rightBrace {
             scanner.advance()
             return .object(IETF.RFC.`8259`.Object(members))
         }
@@ -204,8 +221,8 @@ extension JSON.Decode.Implementation {
         while true {
             IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
 
-            guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-                throw .unexpectedEndOfInput(at: self.position(), expected: .objectEnd)
+            guard let code = self.peek(as: ASCII.Code.self) else {
+                throw self.missing(expected: .objectEnd)
             }
             switch code {
             case .rightBrace:
@@ -233,8 +250,8 @@ extension JSON.Decode.Implementation {
     ) {
         IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
 
-        guard let firstCode = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-            throw .unexpectedEndOfInput(at: self.position(), expected: .objectKey)
+        guard let firstCode = self.peek(as: ASCII.Code.self) else {
+            throw self.missing(expected: .objectKey)
         }
         guard firstCode == .quotationMark else {
             throw .unexpectedToken(
@@ -246,8 +263,8 @@ extension JSON.Decode.Implementation {
         let key = try self.string()
 
         IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
-        guard let colonCode = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-            throw .unexpectedEndOfInput(at: self.position(), expected: .colon)
+        guard let colonCode = self.peek(as: ASCII.Code.self) else {
+            throw self.missing(expected: .colon)
         }
         guard colonCode == .colon else {
             throw .unexpectedToken(
@@ -275,11 +292,8 @@ extension JSON.Decode.Implementation {
         let startCursor = scanner.position
         for expectedCode in expected {
 
-            guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-                throw .unexpectedEndOfInput(
-                    at: self.position(),
-                    expected: .value
-                )
+            guard let code = self.peek(as: ASCII.Code.self) else {
+                throw self.missing(expected: .value)
             }
             guard code == expectedCode else {
                 throw .unexpectedToken(
@@ -359,8 +373,8 @@ extension JSON.Decode.Implementation {
     @_lifetime(self: copy self)
     package mutating func escape() throws(IETF.RFC.`8259`.Error) -> [UInt8] {
 
-        guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-            throw .unexpectedEndOfInput(at: self.position(), expected: .value)
+        guard let code = self.peek(as: ASCII.Code.self) else {
+            throw self.missing(expected: .value)
         }
 
         scanner.advance()
@@ -388,7 +402,7 @@ extension JSON.Decode.Implementation {
         hex.reserveCapacity(4)
 
         for _ in 0..<4 {
-            guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
+            guard let code = self.peek(as: ASCII.Code.self) else {
                 throw .invalidString(at: self.position(), reason: .invalidUnicodeEscape)
             }
             guard code.isHexDigit else {
@@ -403,11 +417,11 @@ extension JSON.Decode.Implementation {
         }
 
         if codePoint >= 0xD800 && codePoint <= 0xDBFF {
-            guard let rs = scanner.peek().map(ASCII.Code.init(unchecked:)), rs == .reverseSlant else {
+            guard let rs = self.peek(as: ASCII.Code.self), rs == .reverseSlant else {
                 throw .invalidString(at: self.position(), reason: .invalidUnicodeEscape)
             }
             scanner.advance()
-            guard let u = scanner.peek().map(ASCII.Code.init(unchecked:)), u == .u else {
+            guard let u = self.peek(as: ASCII.Code.self), u == .u else {
                 throw .invalidString(at: self.position(), reason: .invalidUnicodeEscape)
             }
             scanner.advance()
@@ -415,7 +429,7 @@ extension JSON.Decode.Implementation {
             var lowHex: [ASCII.Code] = []
             lowHex.reserveCapacity(4)
             for _ in 0..<4 {
-                guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)), code.isHexDigit else {
+                guard let code = self.peek(as: ASCII.Code.self), code.isHexDigit else {
                     throw .invalidString(at: self.position(), reason: .invalidUnicodeEscape)
                 }
                 lowHex.append(code)
@@ -461,11 +475,11 @@ extension JSON.Decode.Implementation {
         let startCursor = scanner.position
         var bytes = SmallByteArray(initialCapacity: Index<Byte>.Count(UInt(24)))
 
-        if let b = scanner.peek().map(ASCII.Code.init(unchecked:)), b == .hyphen {
+        if let b = self.peek(as: ASCII.Code.self), b == .hyphen {
             bytes.append(scanner.consume())
         }
 
-        guard let firstDigit = scanner.peek().map(ASCII.Code.init(unchecked:)), firstDigit.isDigit else {
+        guard let firstDigit = self.peek(as: ASCII.Code.self), firstDigit.isDigit else {
             throw .invalidNumber(
                 at: position(at: startCursor),
                 reason: .missingDigits(context: "integer part")
@@ -475,52 +489,52 @@ extension JSON.Decode.Implementation {
         if firstDigit == .`0` {
             bytes.append(scanner.consume())
 
-            if let next = scanner.peek().map(ASCII.Code.init(unchecked:)), next.isDigit {
+            if let next = self.peek(as: ASCII.Code.self), next.isDigit {
                 throw .invalidNumber(
                     at: position(at: startCursor),
                     reason: .leadingZeros
                 )
             }
         } else {
-            while let code = scanner.peek().map(ASCII.Code.init(unchecked:)), code.isDigit {
+            while let code = self.peek(as: ASCII.Code.self), code.isDigit {
                 bytes.append(scanner.consume())
             }
         }
 
         var isFloat = false
 
-        if let b = scanner.peek().map(ASCII.Code.init(unchecked:)), b == .period {
+        if let b = self.peek(as: ASCII.Code.self), b == .period {
             isFloat = true
             bytes.append(scanner.consume())
 
-            guard let firstFracDigit = scanner.peek().map(ASCII.Code.init(unchecked:)), firstFracDigit.isDigit else {
+            guard let firstFracDigit = self.peek(as: ASCII.Code.self), firstFracDigit.isDigit else {
                 throw .invalidNumber(
                     at: position(at: startCursor),
                     reason: .missingDigits(context: "fraction")
                 )
             }
 
-            while let code = scanner.peek().map(ASCII.Code.init(unchecked:)), code.isDigit {
+            while let code = self.peek(as: ASCII.Code.self), code.isDigit {
                 bytes.append(scanner.consume())
             }
         }
 
-        if let e = scanner.peek().map(ASCII.Code.init(unchecked:)), e == .e || e == .E {
+        if let e = self.peek(as: ASCII.Code.self), e == .e || e == .E {
             isFloat = true
             bytes.append(scanner.consume())
 
-            if let sign = scanner.peek().map(ASCII.Code.init(unchecked:)), sign == .plusSign || sign == .hyphen {
+            if let sign = self.peek(as: ASCII.Code.self), sign == .plusSign || sign == .hyphen {
                 bytes.append(scanner.consume())
             }
 
-            guard let firstExpDigit = scanner.peek().map(ASCII.Code.init(unchecked:)), firstExpDigit.isDigit else {
+            guard let firstExpDigit = self.peek(as: ASCII.Code.self), firstExpDigit.isDigit else {
                 throw .invalidNumber(
                     at: position(at: startCursor),
                     reason: .missingDigits(context: "exponent")
                 )
             }
 
-            while let code = scanner.peek().map(ASCII.Code.init(unchecked:)), code.isDigit {
+            while let code = self.peek(as: ASCII.Code.self), code.isDigit {
                 bytes.append(scanner.consume())
             }
         }
@@ -573,8 +587,8 @@ extension JSON.Decode.Implementation {
     @_lifetime(self: copy self)
     package mutating func skip() throws(IETF.RFC.`8259`.Error) {
         IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
-        guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-            throw .unexpectedEndOfInput(at: self.position(), expected: .value)
+        guard let code = self.peek(as: ASCII.Code.self) else {
+            throw self.missing(expected: .value)
         }
         switch code {
         case .leftBrace:
@@ -643,7 +657,7 @@ extension JSON.Decode.Implementation {
             throw .depthExceeded(at: self.position(), limit: limit)
         }
         IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
-        guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)), code == closer else { return true }
+        guard let code = self.peek(as: ASCII.Code.self), code == closer else { return true }
         scanner.advance()
         depth -= 1
         return false
@@ -653,8 +667,8 @@ extension JSON.Decode.Implementation {
     @_lifetime(self: copy self)
     package mutating func proceed(closer: ASCII.Code) throws(IETF.RFC.`8259`.Error) -> Swift::Bool {
         IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
-        guard let code = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-            throw .unexpectedEndOfInput(at: self.position(), expected: closer == .rightBrace ? .objectEnd : .arrayEnd)
+        guard let code = self.peek(as: ASCII.Code.self) else {
+            throw self.missing(expected: closer == .rightBrace ? .objectEnd : .arrayEnd)
         }
         switch code {
         case closer:
@@ -684,8 +698,8 @@ extension JSON.Decode.Implementation {
     @_lifetime(self: copy self)
     package mutating func expect(_ code: ASCII.Code, _ expected: IETF.RFC.`8259`.Error.Expected) throws(IETF.RFC.`8259`.Error) {
         IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
-        guard let found = scanner.peek().map(ASCII.Code.init(unchecked:)) else {
-            throw .unexpectedEndOfInput(at: self.position(), expected: expected)
+        guard let found = self.peek(as: ASCII.Code.self) else {
+            throw self.missing(expected: expected)
         }
         guard found == code else {
             throw .unexpectedToken(at: self.position(), found: .unknown(found.byte), expected: expected)
