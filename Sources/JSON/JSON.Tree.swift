@@ -1,0 +1,32 @@
+import Coder
+
+extension JSON {
+
+    @frozen public struct Tree: Sendable {
+        @inlinable
+        public init() {}
+    }
+}
+
+extension JSON.Tree: JSON.Coding {
+    public typealias Input = JSON.Span.Stream
+    public typealias Output = JSON
+    public typealias Buffer = [UInt8]
+    public typealias Failure = JSON.Error
+
+    @inlinable
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> JSON {
+        try JSON.Assemble.from(&input)
+    }
+
+    @inlinable
+    public func serialize(_ output: borrowing JSON, into buffer: inout [UInt8]) throws(JSON.Error) {
+        JSON.Encode.encode(output.value, into: &buffer)
+    }
+}
+
+extension JSON: JSON.Coded {
+
+    @inlinable
+    public static var coder: JSON.Tree { JSON.Tree() }
+}

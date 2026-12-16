@@ -193,10 +193,10 @@ extension `JSON.Object Tests` {
         }
 
         @Test
-        func `A coded record is serializable as a tree and from events`() throws {
+        func `A coded record is written as a tree and read back from it`() throws {
             let nested = Nested(inner: Single(value: "one"), items: [], last: Single(value: "z"))
-            #expect(nested.json["inner"]["value"] == "one")
-            #expect(try Nested(json: nested.json) == nested)
+            #expect(Nested.serialize(nested)["inner"]["value"] == "one")
+            #expect(try Nested.deserialize(Nested.serialize(nested)) == nested)
         }
 
         @Test

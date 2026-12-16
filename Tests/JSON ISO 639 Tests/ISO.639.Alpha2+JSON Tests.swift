@@ -21,6 +21,21 @@
             }
 
             @Test
+            func `a code round-trips through its coder`() throws {
+                let code = try ISO.`639`.Alpha2("nl")
+                let text = String(decoding: try ISO.`639`.Alpha2.coder.serialize(code), as: UTF8.self)
+                #expect(text == "\"nl\"")
+                #expect(try ISO.`639`.Alpha2.coder.parse(text) == code)
+                #expect(try ISO.`639`.Alpha2.coder.parse("\"NL\"") == code)
+            }
+
+            @Test
+            func `the coder refuses an unknown code and a value that is not a string`() {
+                #expect(throws: JSON.Error.self) { try ISO.`639`.Alpha2.coder.parse("\"zz\"") }
+                #expect(throws: JSON.Error.self) { try ISO.`639`.Alpha2.coder.parse("1") }
+            }
+
+            @Test
             func `codes round-trip inside an array`() throws {
                 let codes = [try ISO.`639`.Alpha2("nl"), try ISO.`639`.Alpha2("fr")]
                 #expect(try [ISO.`639`.Alpha2](jsonString: codes.json.serialize()) == codes)

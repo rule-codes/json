@@ -2,10 +2,10 @@ public import Coder
 
 extension JSON {
 
-    public protocol Coded: JSON.Serializable {
-        associatedtype Coder: JSON.Coding<Self>
+    public protocol Coded {
+        associatedtype Codec: JSON.Coding<Self>
 
-        static var coder: Coder { get }
+        static var coder: Codec { get }
     }
 }
 

@@ -150,6 +150,7 @@ let package = Package(
             name: "JSON ISO 639",
             dependencies: [
                 .target(name: "JSON"),
+                .product(name: "Coder", package: "coder"),
                 .product(name: "Either", package: "either"),
                 .product(name: "ISO 639", package: "iso-639"),
             ]

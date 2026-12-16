@@ -180,6 +180,57 @@ extension `JSON Macros Tests` {
                 """#
             }
         }
+        @Test func `a JSON member and a count member take the whole value and count coders`() {
+            assertCodedMacro {
+                """
+                @Coded
+                struct Part {
+                  var body: JSON
+                  var size: Cardinal
+                  var extra: JSON.JSON?
+                }
+                """
+            } expansion: {
+                #"""
+                struct Part {
+                  var body: JSON
+                  var size: Cardinal
+                  var extra: JSON.JSON?
+
+                  struct Coder: JSON.Coding {
+                      let object = JSON.Object(
+                          JSON.Member("body", JSON.Tree()),
+                          JSON.Member("size", JSON.Count()),
+                          JSON.Member("extra", JSON.Optional(JSON.Tree()), absent: .some(nil))
+                      )
+
+                      init() {
+                      }
+
+                      var shape: JSON.Shape {
+                        object.shape
+                      }
+
+                      func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Part {
+                          let output = try object.parse(&input)
+                          return Part(body: output.0, size: output.1, extra: output.2)
+                      }
+
+                      func serialize(_ output: borrowing Part, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
+                          try object.serialize((output.body, output.size, output.extra), into: &buffer)
+                      }
+                  }
+
+                  static var coder: Self.Coder {
+                    Self.Coder()
+                  }
+                }
+
+                extension Part: JSON.Coded {
+                }
+                """#
+            }
+        }
         @Test func `snake case keys, a named key, a dictionary and omitted nulls`() {
             assertCodedMacro {
                 """
