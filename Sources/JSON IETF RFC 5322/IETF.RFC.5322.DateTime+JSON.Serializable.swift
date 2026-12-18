@@ -1,6 +1,8 @@
 #if IETF_RFC_5322
     public import IETF_RFC_5322
     public import JSON
+    import Byte
+    import Cursor
 
     extension IETF.RFC.`5322`.DateTime: JSON.Serializable {
 
@@ -9,7 +11,7 @@
 
         @inlinable
         public static func serialize(_ value: IETF.RFC.`5322`.DateTime) -> JSON {
-            .string(value.description)
+            .string(text(of: value))
         }
 
         @inlinable
@@ -23,18 +25,24 @@
         }
 
         @usableFromInline
+        internal static func text(of value: IETF.RFC.`5322`.DateTime) -> String {
+            var bytes: [Byte] = []
+            do throws(IETF.RFC.`5322`.DateTime.Error) {
+                try IETF.RFC.`5322`.DateTime.coder.serialize(value, into: &bytes)
+            } catch {
+                preconditionFailure("an RFC 5322 date-time did not serialize: \(error)")
+            }
+            return String(decoding: bytes.map { $0.bitPattern }, as: UTF8.self)
+        }
+
+        @usableFromInline
         internal static func validated(_ text: String) throws(JSON.Error) -> IETF.RFC.`5322`.DateTime {
             do throws(IETF.RFC.`5322`.DateTime.Error) {
-                return try IETF.RFC.`5322`.DateTime(text)
+                var input = ArraySlice(text.utf8.map { Byte($0) })
+                return try IETF.RFC.`5322`.DateTime.coder.parse(&input)
             } catch {
                 throw .typeMismatch(expected: "RFC 5322 date-time", got: "\"\(text)\" (\(error))")
             }
         }
-    }
-
-    extension IETF.RFC.`5322`.DateTime: JSON.Coded {
-
-        @inlinable
-        public static var coder: JSON.Serialized<IETF.RFC.`5322`.DateTime> { JSON.Serialized() }
     }
 #endif

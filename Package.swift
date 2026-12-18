@@ -80,7 +80,8 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main", traits: ["Coder"]),
+        .package(url: "https://github.com/rule-codes/cursor", branch: "main"),
         .package(url: "https://github.com/rule-codes/domain", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5646", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
@@ -188,6 +189,8 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Cursor", package: "cursor"),
             ]
         ),
         .target(
