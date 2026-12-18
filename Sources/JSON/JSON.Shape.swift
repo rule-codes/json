@@ -11,5 +11,6 @@ extension JSON {
         case dictionary(Shape)
         case object([Shape.Member])
         case optional(Shape)
+        case choice([Swift::String])
     }
 }

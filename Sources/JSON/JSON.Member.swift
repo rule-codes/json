@@ -7,12 +7,14 @@ extension JSON {
         public let key: Swift::String
         public let value: Value
         public let absent: Value.Output?
+        public let description: Swift::String?
 
         @inlinable
-        public init(_ key: Swift::String, _ value: Value, absent: Value.Output? = nil) {
+        public init(_ key: Swift::String, _ value: Value, absent: Value.Output? = nil, description: Swift::String? = nil) {
             self.key = key
             self.value = value
             self.absent = absent
+            self.description = description
         }
     }
 }

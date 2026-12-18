@@ -24,7 +24,7 @@ extension JSON.Object: JSON.Coding {
     public var shape: JSON.Shape {
         var members: [JSON.Shape.Member] = []
         for member in repeat each self.members {
-            members.append(JSON.Shape.Member(key: member.key, shape: member.value.shape, isRequired: member.absent == nil))
+            members.append(JSON.Shape.Member(key: member.key, shape: member.value.shape, isRequired: member.absent == nil, description: member.description))
         }
         return .object(members)
     }

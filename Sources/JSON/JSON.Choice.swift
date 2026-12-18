@@ -1,0 +1,47 @@
+import Coder
+
+extension JSON {
+
+    @frozen public struct Choice<Value: Swift.LosslessStringConvertible & Swift.Equatable> {
+        public let values: [Value]
+
+        @inlinable
+        public init(_ values: [Value]) {
+            self.values = values
+        }
+    }
+}
+
+extension JSON.Choice where Value: Swift.CaseIterable {
+
+    @inlinable
+    public init() {
+        self.init(Swift.Array(Value.allCases))
+    }
+}
+
+extension JSON.Choice: Sendable where Value: Sendable {}
+
+extension JSON.Choice: JSON.Coding {
+    public typealias Input = JSON.Span.Stream
+    public typealias Output = Value
+    public typealias Buffer = [UInt8]
+    public typealias Failure = JSON.Error
+
+    @inlinable
+    public var shape: JSON.Shape { .choice(values.map(\.description)) }
+
+    @inlinable
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Value {
+        let text = try Swift::String.deserialize(events: &input)
+        guard let value = Value(text), values.contains(value) else {
+            throw .typeMismatch(expected: "one of \(values)", got: "\"\(text)\"")
+        }
+        return value
+    }
+
+    @inlinable
+    public func serialize(_ output: borrowing Value, into buffer: inout [UInt8]) throws(JSON.Error) {
+        JSON.Encode.encode(.string((copy output).description), into: &buffer)
+    }
+}

@@ -5,12 +5,14 @@ extension JSON.Shape {
         public var key: Swift::String
         public var shape: JSON.Shape
         public var isRequired: Swift::Bool
+        public var description: Swift::String?
 
         @inlinable
-        public init(key: Swift::String, shape: JSON.Shape, isRequired: Swift::Bool) {
+        public init(key: Swift::String, shape: JSON.Shape, isRequired: Swift::Bool, description: Swift::String? = nil) {
             self.key = key
             self.shape = shape
             self.isRequired = isRequired
+            self.description = description
         }
     }
 }
