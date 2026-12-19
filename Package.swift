@@ -40,7 +40,6 @@ let package = Package(
         .trait(name: "ISO_4217"),
         .trait(name: "Macros", description: "JSON Macros, which take swift-syntax"),
         .trait(name: "Operation", description: "JSON Operation, which takes operation"),
-        .trait(name: "Stream"),
         .trait(name: "Tagged"),
         .trait(name: "Time"),
         .trait(name: "Domain"),
@@ -74,7 +73,6 @@ let package = Package(
             url: "https://github.com/rule-codes/either",
             branch: "main"
         ),
-        .package(url: "https://github.com/rule-codes/async", branch: "main", traits: ["Clock"]),
         .package(url: "https://github.com/rule-codes/ascii", branch: "main", traits: ["Coder", "Parser", "Serializer"]),
         .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Carrier", "Map", "Macros", "Syntax"]),
         .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["Lock", "Map", "Shared", "Cursor", "MemorySmall", "MemoryAllocatorArena", "MemoryInline"]),
@@ -91,6 +89,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/operation", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
+        .package(url: "https://github.com/rule-codes/stream", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
     ],
@@ -111,7 +110,7 @@ let package = Package(
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Either", package: "either"),
                 .product(name: "Memory Small", package: "memory"),
-                .product(name: "Async Stream", package: "async"),
+                .product(name: "Stream", package: "stream"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Ordinal", package: "ordinal"),
             ]
@@ -242,7 +241,7 @@ let package = Package(
                 .product(name: "Coder Macros", package: "coder"),
                 .target(name: "JSON"),
                 .target(name: "JSON Macros"),
-                .product(name: "Async Stream", package: "async"),
+                .product(name: "Stream Test Support", package: "stream"),
                 .product(name: "Interface", package: "interface"),
             ]
         ),
