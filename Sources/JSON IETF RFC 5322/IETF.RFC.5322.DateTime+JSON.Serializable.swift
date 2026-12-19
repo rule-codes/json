@@ -28,7 +28,7 @@
         internal static func text(of value: IETF.RFC.`5322`.DateTime) -> String {
             var bytes: [Byte] = []
             do throws(IETF.RFC.`5322`.DateTime.Error) {
-                try IETF.RFC.`5322`.DateTime.coder.serialize(value, into: &bytes)
+                try IETF.RFC.`5322`.DateTime.Coder<ArraySlice<Byte>, [Byte]>().serialize(value, into: &bytes)
             } catch {
                 preconditionFailure("an RFC 5322 date-time did not serialize: \(error)")
             }
@@ -39,10 +39,22 @@
         internal static func validated(_ text: String) throws(JSON.Error) -> IETF.RFC.`5322`.DateTime {
             do throws(IETF.RFC.`5322`.DateTime.Error) {
                 var input = ArraySlice(text.utf8.map { Byte($0) })
-                return try IETF.RFC.`5322`.DateTime.coder.parse(&input)
+                return try IETF.RFC.`5322`.DateTime.Coder<ArraySlice<Byte>, [Byte]>().parse(&input)
             } catch {
                 throw .typeMismatch(expected: "RFC 5322 date-time", got: "\"\(text)\" (\(error))")
             }
         }
+    }
+#endif
+
+#if IETF_RFC_5322
+    extension IETF.RFC.`5322`.DateTime {
+
+        /// The JSON coder of an RFC 5322 date-time: a string, as `JSON.Serializable` reads it.
+        ///
+        /// The type has a coder of its own, for bytes. This one differs in its type, so that
+        /// `JSON.Coded` members and `JSON.Optional` take the JSON one.
+        @inlinable
+        public static var coder: JSON.Serialized<IETF.RFC.`5322`.DateTime> { JSON.Serialized() }
     }
 #endif
