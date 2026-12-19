@@ -27,6 +27,7 @@ let package = Package(
         .library(name: "JSON ISO 639", targets: ["JSON ISO 639"]),
         .library(name: "JSON ISO 4217", targets: ["JSON ISO 4217"]),
         .library(name: "JSON Tagged", targets: ["JSON Tagged"]),
+        .library(name: "JSON Time", targets: ["JSON Time"]),
         .library(name: "JSON Domain", targets: ["JSON Domain"]),
         .library(name: "JSON Operation", targets: ["JSON Operation"]),
     ],
@@ -41,6 +42,7 @@ let package = Package(
         .trait(name: "Operation", description: "JSON Operation, which takes operation"),
         .trait(name: "Stream"),
         .trait(name: "Tagged"),
+        .trait(name: "Time"),
         .trait(name: "Domain"),
     ],
     dependencies: [
@@ -89,6 +91,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/operation", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
+        .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
     ],
     targets: [
@@ -208,6 +211,14 @@ let package = Package(
             ]
         ),
         .target(
+            name: "JSON Time",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "Coder", package: "coder"),
+                .product(name: "Time", package: "time", condition: .when(traits: ["Time"])),
+            ]
+        ),
+        .target(
             name: "JSON Operation",
             dependencies: [
                 .target(name: "JSON"),
@@ -323,6 +334,14 @@ let package = Package(
                 .target(name: "JSON Macros"),
                 .target(name: "JSON IETF RFC 5646"),
                 .product(name: "IETF RFC 5646", package: "ietf-rfc-5646"),
+            ]
+        ),
+        .testTarget(
+            name: "JSON Time Tests",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON Time"),
+                .product(name: "Time", package: "time"),
             ]
         ),
         .testTarget(
