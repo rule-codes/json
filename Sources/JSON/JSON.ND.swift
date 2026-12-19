@@ -7,10 +7,24 @@ extension JSON {
 
 extension JSON.ND {
 
+    @inlinable
     public static func lines<Bytes: Swift.BidirectionalCollection<Byte>>(_ bytes: Bytes) -> [Bytes.SubSequence] {
-        bytes.split(maxSplits: .max, omittingEmptySubsequences: true, whereSeparator: { $0 == Byte(0x0A) }).compactMap { line in
-            let trimmed: Bytes.SubSequence = line.last == Byte(0x0D) ? line.dropLast() : line
-            return trimmed.isEmpty ? nil : trimmed
+        var breaks = 1
+        for byte in bytes where byte == Byte(0x0A) { breaks += 1 }
+        var lines: [Bytes.SubSequence] = []
+        lines.reserveCapacity(breaks)
+        var start = bytes.startIndex
+        var index = bytes.startIndex
+        while true {
+            let atEnd = index == bytes.endIndex
+            if atEnd || bytes[index] == Byte(0x0A) {
+                var line = bytes[start..<index]
+                if line.last == Byte(0x0D) { line = line.dropLast() }
+                if !line.isEmpty { lines.append(line) }
+                if atEnd { return lines }
+                start = bytes.index(after: index)
+            }
+            index = bytes.index(after: index)
         }
     }
 }

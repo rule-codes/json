@@ -7,6 +7,7 @@
 
     extension Allocations {
         static let one = JSON.number(1)
+        static let oneText: [Byte] = [Byte](utf8: "1")
 
         @Test
         func `JSON.init(encoding:) makes the encoder's shared node`() {
@@ -30,7 +31,16 @@
         func `JSON.decode(_:) boxes the decoder that Decodable's initializer takes`() {
             Self.record("JSON.decode(_:)", expected: 1) {
                 do {
-                    Benchmark.consume(try Self.one.decode())
+                    Benchmark.consume(try Self.one.decode(Int.self))
+                } catch {}
+            }
+        }
+
+        @Test
+        func `JSON.decode(_:from:) reads bytes`() {
+            Self.record("JSON.decode(_:from:)", expected: 1) {
+                do {
+                    Benchmark.consume(try JSON.decode(Swift.Int.self, from: Self.oneText))
                 } catch {}
             }
         }

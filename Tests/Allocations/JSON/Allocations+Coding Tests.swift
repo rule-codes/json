@@ -133,7 +133,7 @@
 
         @Test
         func `JSON.Coding.parse(_:) reads from a span of bytes`() {
-            Self.record("JSON.Coding.parse(_:)", expected: 0) {
+            Self.record("JSON.Coding.parse(_: Swift.Span<Byte>)", expected: 0) {
                 let bytes = Self.trueText
                 do {
                     Benchmark.consume(try JSON.Bool().parse(bytes.span))
