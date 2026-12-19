@@ -1,6 +1,7 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Byte
+    import Coder
     import IETF_RFC_5322
     import JSON
     import JSON_IETF_RFC_5322
@@ -32,7 +33,7 @@
         @Test
         func `IETF.RFC.5322.DateTime.coder makes the JSON coder`() {
             Self.record("IETF.RFC.`5322`.DateTime.coder", expected: 0) {
-                let coder: JSON.Serialized<IETF.RFC.`5322`.DateTime> = IETF.RFC.`5322`.DateTime.coder
+                let coder: Map<Swift.String, IETF.RFC.`5322`.DateTime, JSON.Error>.Coder<JSON.String> = IETF.RFC.`5322`.DateTime.coder
                 Benchmark.consume(coder)
             }
         }

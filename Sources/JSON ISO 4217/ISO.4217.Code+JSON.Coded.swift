@@ -1,26 +1,9 @@
 #if ISO_4217
     public import ISO_4217
+    public import Coder
     public import JSON
 
-    extension ISO.`4217`.Code: JSON.Serializable {
-
-        @inlinable
-        public static var shape: JSON.Shape { .string }
-
-        @inlinable
-        public static func serialize(_ value: ISO.`4217`.Code) -> JSON {
-            .string(value.value)
-        }
-
-        @inlinable
-        public static func deserialize(_ json: JSON) throws(JSON.Error) -> ISO.`4217`.Code {
-            try validated(try String.deserialize(json))
-        }
-
-        @inlinable
-        public static func deserialize(events: inout JSON.Span.Stream) throws(JSON.Error) -> ISO.`4217`.Code {
-            try validated(try String.deserialize(events: &events))
-        }
+    extension ISO.`4217`.Code: JSON.Coded {
 
         @usableFromInline
         internal static func validated(_ text: String) throws(JSON.Error) -> ISO.`4217`.Code {
@@ -30,11 +13,15 @@
                 throw .typeMismatch(expected: "ISO 4217 currency code", got: "\"\(text)\" (\(error))")
             }
         }
-    }
 
-    extension ISO.`4217`.Code: JSON.Coded {
+        @usableFromInline
+        internal static func text(_ value: borrowing ISO.`4217`.Code) throws(JSON.Error) -> String {
+            value.value
+        }
 
         @inlinable
-        public static var coder: JSON.Serialized<ISO.`4217`.Code> { JSON.Serialized() }
+        public static var coder: Map<String, ISO.`4217`.Code, JSON.Error>.Coder<JSON.String> {
+            Map.Coder(upstream: JSON.String(), forward: validated, backward: text)
+        }
     }
 #endif

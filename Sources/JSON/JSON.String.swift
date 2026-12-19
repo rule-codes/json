@@ -19,7 +19,13 @@ extension JSON.String: JSON.Coding {
 
     @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Swift::String {
-        try Swift::String.deserialize(events: &input)
+        guard let token = try input.next() else {
+            throw .typeMismatch(expected: "string", got: "end of input")
+        }
+        guard token == .string else {
+            throw .typeMismatch(expected: "string", got: token.description)
+        }
+        return try input.string()
     }
 
     @inlinable

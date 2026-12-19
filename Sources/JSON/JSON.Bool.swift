@@ -19,7 +19,16 @@ extension JSON.Bool: JSON.Coding {
 
     @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Swift::Bool {
-        try Swift::Bool.deserialize(events: &input)
+        guard let token = try input.next() else {
+            throw .typeMismatch(expected: "bool", got: "end of input")
+        }
+        switch token {
+        case .`true`: return true
+        case .`false`: return false
+
+        default:
+            throw .typeMismatch(expected: "bool", got: token.description)
+        }
     }
 
     @inlinable

@@ -47,10 +47,10 @@ extension JSON.Coded where Self: RawRepresentable {
     }
 }
 
-extension JSON.Coded where Self: RawRepresentable, RawValue: JSON.Serializable {
+extension JSON.Coded where Self: RawRepresentable, RawValue: JSON.Coded {
 
     @inlinable
-    public static var coder: JSON.Raw<Self, JSON.Serialized<RawValue>> {
-        JSON.Raw(JSON.Serialized())
+    public static var coder: JSON.Raw<Self, RawValue.Codec> {
+        JSON.Raw(RawValue.coder)
     }
 }

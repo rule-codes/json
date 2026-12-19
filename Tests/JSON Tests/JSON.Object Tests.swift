@@ -219,7 +219,7 @@ extension `JSON.Object Tests` {
             )
             #expect(String(decoding: try Tally.coder.serialize(tally), as: UTF8.self) == #"{"count":3,"limit":null}"#)
             #expect(try Tally.coder.parse(#"{"count":3}"#) == tally)
-            #expect(try JSON.Serialized<Cardinal>().parse("18446744073709551615") == Cardinal.max)
+            #expect(try Cardinal.coder.parse("18446744073709551615") == Cardinal.max)
             #expect(throws: JSON.Error.self) { try Tally.coder.parse(#"{"count":-1}"#) }
             #expect(throws: JSON.Error.self) { try Tally.coder.parse(#"{"count":1.5}"#) }
         }

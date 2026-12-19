@@ -1,26 +1,9 @@
 #if IETF_RFC_3339
     public import IETF_RFC_3339
+    public import Coder
     public import JSON
 
-    extension IETF.RFC.`3339`.DateTime: JSON.Serializable {
-
-        @inlinable
-        public static var shape: JSON.Shape { .string }
-
-        @inlinable
-        public static func serialize(_ value: IETF.RFC.`3339`.DateTime) -> JSON {
-            .string(value.rawValue)
-        }
-
-        @inlinable
-        public static func deserialize(_ json: JSON) throws(JSON.Error) -> IETF.RFC.`3339`.DateTime {
-            try validated(try String.deserialize(json))
-        }
-
-        @inlinable
-        public static func deserialize(events: inout JSON.Span.Stream) throws(JSON.Error) -> IETF.RFC.`3339`.DateTime {
-            try validated(try String.deserialize(events: &events))
-        }
+    extension IETF.RFC.`3339`.DateTime: JSON.Coded {
 
         @usableFromInline
         internal static func validated(_ text: String) throws(JSON.Error) -> IETF.RFC.`3339`.DateTime {
@@ -30,11 +13,15 @@
                 throw .typeMismatch(expected: "RFC 3339 date-time", got: "\"\(text)\" (\(error))")
             }
         }
-    }
 
-    extension IETF.RFC.`3339`.DateTime: JSON.Coded {
+        @usableFromInline
+        internal static func text(_ value: borrowing IETF.RFC.`3339`.DateTime) throws(JSON.Error) -> String {
+            value.rawValue
+        }
 
         @inlinable
-        public static var coder: JSON.Serialized<IETF.RFC.`3339`.DateTime> { JSON.Serialized() }
+        public static var coder: Map<String, IETF.RFC.`3339`.DateTime, JSON.Error>.Coder<JSON.String> {
+            Map.Coder(upstream: JSON.String(), forward: validated, backward: text)
+        }
     }
 #endif

@@ -10,11 +10,8 @@
         public init(
             _ json: JSON
         ) throws(Either<JSON.Error, ISO.`639`.Alpha2.Error>) {
-            let text: String
-            do throws(JSON.Error) {
-                text = try String.deserialize(json)
-            } catch {
-                throw .left(error)
+            guard case .string(let text) = json.value else {
+                throw .left(.typeMismatch(expected: "string", got: json.typeName))
             }
             do throws(ISO.`639`.Alpha2.Error) {
                 try self.init(text)
@@ -24,24 +21,7 @@
         }
     }
 
-    extension ISO.`639`.Alpha2: JSON.Serializable {
-
-        @inlinable
-        public static func serialize(_ value: ISO.`639`.Alpha2) -> JSON {
-            .string(value.value)
-        }
-
-        @inlinable
-        public static func deserialize(_ json: JSON) throws(JSON.Error) -> ISO.`639`.Alpha2 {
-            try validated(try String.deserialize(json))
-        }
-
-        @inlinable
-        public static func deserialize(
-            events: inout JSON.Span.Stream
-        ) throws(JSON.Error) -> ISO.`639`.Alpha2 {
-            try validated(try String.deserialize(events: &events))
-        }
+    extension ISO.`639`.Alpha2: JSON.Coded {
 
         @usableFromInline
         internal static func validated(_ text: String) throws(JSON.Error) -> ISO.`639`.Alpha2 {
@@ -61,7 +41,7 @@
         }
     }
 
-    extension ISO.`639`.Alpha2: JSON.Coded {
+    extension ISO.`639`.Alpha2 {
 
         @inlinable
         public static var coder: Map<String, ISO.`639`.Alpha2, JSON.Error>.Coder<JSON.String> {

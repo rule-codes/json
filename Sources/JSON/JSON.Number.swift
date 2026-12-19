@@ -2,7 +2,7 @@ import Coder
 
 extension JSON {
 
-    @frozen public struct Number<Value: JSON.Serializable & Swift.Numeric>: Sendable {
+    @frozen public struct Number<Value: JSON.Numeric>: Sendable {
         @inlinable
         public init() {}
     }
@@ -19,15 +19,86 @@ extension JSON.Number: JSON.Coding {
 
     @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Value {
-        try Value.deserialize(events: &input)
+        try Value.parse(events: &input)
     }
 
     @inlinable
     public func serialize(_ output: borrowing Value, into buffer: inout [UInt8]) throws(JSON.Error) {
-        let json = Value.serialize(copy output)
-        if case .number(let number) = json.value, case .float(let float) = number.parsed, !float.isFinite {
+        let value = Value.value(copy output)
+        if case .number(let number) = value, case .float(let float) = number.parsed, !float.isFinite {
             throw .typeMismatch(expected: "a finite number", got: number.description)
         }
-        JSON.Encode.encode(json.value, into: &buffer)
+        JSON.Encode.encode(value, into: &buffer)
+    }
+}
+
+extension Int: JSON.Numeric {
+
+    @inlinable
+    public static var shape: JSON.Shape { .integer }
+
+    @inlinable
+    public static func value(_ value: Int) -> IETF.RFC.`8259`.Value { JSON.number(value).value }
+
+    @inlinable
+    public static func parse(events: inout JSON.Span.Stream) throws(JSON.Error) -> Int {
+        guard let token = try events.next() else {
+            throw .typeMismatch(expected: "int", got: "end of input")
+        }
+        guard token == .number else {
+            throw .typeMismatch(expected: "int", got: token.description)
+        }
+        let number = try events.number()
+        guard let int64 = number.int64, let value = Int(exactly: int64) else {
+            throw .typeMismatch(expected: "int", got: "number out of range")
+        }
+        return value
+    }
+}
+
+extension Int64: JSON.Numeric {
+
+    @inlinable
+    public static var shape: JSON.Shape { .integer }
+
+    @inlinable
+    public static func value(_ value: Int64) -> IETF.RFC.`8259`.Value {
+        .number(IETF.RFC.`8259`.Number(value, original: .init(utf8: Swift::String(value))))
+    }
+
+    @inlinable
+    public static func parse(events: inout JSON.Span.Stream) throws(JSON.Error) -> Int64 {
+        guard let token = try events.next() else {
+            throw .typeMismatch(expected: "int64", got: "end of input")
+        }
+        guard token == .number else {
+            throw .typeMismatch(expected: "int64", got: token.description)
+        }
+        let number = try events.number()
+        guard let value = number.int64 else {
+            throw .typeMismatch(expected: "int64", got: "number out of range")
+        }
+        return value
+    }
+}
+
+extension Double: JSON.Numeric {
+
+    @inlinable
+    public static var shape: JSON.Shape { .number }
+
+    @inlinable
+    public static func value(_ value: Double) -> IETF.RFC.`8259`.Value { JSON.number(value).value }
+
+    @inlinable
+    public static func parse(events: inout JSON.Span.Stream) throws(JSON.Error) -> Double {
+        guard let token = try events.next() else {
+            throw .typeMismatch(expected: "double", got: "end of input")
+        }
+        guard token == .number else {
+            throw .typeMismatch(expected: "double", got: token.description)
+        }
+        let number = try events.number()
+        return number.double
     }
 }

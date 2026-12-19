@@ -2,9 +2,9 @@ import Testing
 
 @testable import JSON
 
-enum `JSON.Serializable Tests` {}
+enum `JSON.Coded Tests` {}
 
-extension `JSON.Serializable Tests` {
+extension `JSON.Coded Tests` {
     @Suite
     struct Test {
 
@@ -142,34 +142,10 @@ extension `JSON.Serializable Tests` {
             #expect(try [Int].from(eventDecodingJsonBytes: bytes) == [1, 2])
         }
 
-        @Test
-        func `Event path default fallback refuses content after the value`() {
-            let bytes: [Byte] = #"{"name":"Alice","age":30} x"#.utf8.map(Byte.init(bitPattern:))
-            #expect(throws: JSON.Error.self) {
-                try FooDefault.from(eventDecodingJsonBytes: bytes)
-            }
-        }
-
-        fileprivate struct FooDefault: JSON.Serializable {
+        struct Record: JSON.Coded {
             let name: String
-            let age: Int
 
-        }
-
-        @Test
-        func `Default fallback short-circuit produces same result as tree path`() throws {
-            let input = #"{"name":"Alice","age":30}"#
-            let bytes: [Byte] = input.utf8.map(Byte.init(bitPattern:))
-
-            let viaTree = try FooDefault(jsonBytes: bytes)
-            let viaEvents = try FooDefault.from(eventDecodingJsonBytes: bytes)
-
-            #expect(viaTree.name == viaEvents.name)
-            #expect(viaTree.age == viaEvents.age)
-        }
-
-        fileprivate struct FooEventGrain: JSON.Serializable {
-            let name: String
+            static var coder: Record.Coder { Record.Coder() }
         }
 
         @Test
@@ -177,7 +153,7 @@ extension `JSON.Serializable Tests` {
             let input = #"{"name":"Alice","age":30,"extra":[1,2,3,{"nested":true}],"ignored":"x"}"#
             let bytes: [Byte] = input.utf8.map(Byte.init(bitPattern:))
 
-            let result = try FooEventGrain.from(eventDecodingJsonBytes: bytes)
+            let result = try Record.from(eventDecodingJsonBytes: bytes)
             #expect(result.name == "Alice")
         }
 
@@ -187,7 +163,7 @@ extension `JSON.Serializable Tests` {
             let bytes: [Byte] = input.utf8.map(Byte.init(bitPattern:))
 
             let thrown = #expect(throws: JSON.Error.self) {
-                _ = try FooEventGrain.from(eventDecodingJsonBytes: bytes)
+                _ = try Record.from(eventDecodingJsonBytes: bytes)
             }
             guard case .missingKey(let key) = thrown else {
                 Issue.record("Wrong error: \(String(describing: thrown))")
@@ -214,64 +190,45 @@ extension `JSON.Serializable Tests` {
     }
 }
 
-extension `JSON.Serializable Tests`.Test.FooDefault {
-    static func serialize(_ value: `JSON.Serializable Tests`.Test.FooDefault) -> JSON {
-        ["name": .string(value.name), "age": .number(value.age)]
-    }
+extension `JSON.Coded Tests`.Test.Record {
+    struct Coder: JSON.Coding {
+        typealias Input = JSON.Span.Stream
+        typealias Output = `JSON.Coded Tests`.Test.Record
+        typealias Buffer = [UInt8]
+        typealias Failure = JSON.Error
 
-    static func deserialize(
-        _ json: JSON
-    ) throws(JSON.Error) -> `JSON.Serializable Tests`.Test.FooDefault {
-        let name = String(json.name)
-        guard !name.isEmpty else {
-            throw .missingKey("name")
+        func serialize(
+            _ output: borrowing `JSON.Coded Tests`.Test.Record,
+            into buffer: inout [UInt8]
+        ) throws(JSON.Error) {
+            JSON.Encode.encode(JSON(["name": .string(output.name)]).value, into: &buffer)
         }
-        guard let age = Int(json.age) else {
-            throw .missingKey("age")
-        }
-        return `JSON.Serializable Tests`.Test.FooDefault(name: name, age: age)
-    }
-}
 
-extension `JSON.Serializable Tests`.Test.FooEventGrain {
-    static func serialize(_ value: `JSON.Serializable Tests`.Test.FooEventGrain) -> JSON {
-        ["name": .string(value.name)]
-    }
+        func parse(
+            _ events: inout JSON.Span.Stream
+        ) throws(JSON.Error) -> `JSON.Coded Tests`.Test.Record {
+            try events.expect(.objectStart)
+            var name: String? = nil
+            while let token = try events.next() {
+                if token == .objectEnd { break }
+                guard token == .string else {
+                    if token == .comma { continue }
+                    throw .invalidSyntax(message: "expected key", location: events.position().location)
+                }
+                let key = try events.string()
+                try events.expect(.colon)
+                switch key {
+                case "name":
+                    name = try String.coder.parse(&events)
 
-    static func deserialize(
-        _ json: JSON
-    ) throws(JSON.Error) -> `JSON.Serializable Tests`.Test.FooEventGrain {
-        let name = String(json.name)
-        guard !name.isEmpty else {
-            throw .missingKey("name")
-        }
-        return `JSON.Serializable Tests`.Test.FooEventGrain(name: name)
-    }
-
-    static func deserialize(
-        events: inout JSON.Span.Stream
-    ) throws(JSON.Error) -> `JSON.Serializable Tests`.Test.FooEventGrain {
-        try events.expect(.objectStart)
-        var name: String? = nil
-        while let token = try events.next() {
-            if token == .objectEnd { break }
-            guard token == .string else {
-                if token == .comma { continue }
-                throw .invalidSyntax(message: "expected key", location: events.position().location)
+                default:
+                    try events.skip()
+                }
             }
-            let key = try events.string()
-            try events.expect(.colon)
-            switch key {
-            case "name":
-                name = try String.deserialize(events: &events)
-
-            default:
-                try events.skip()
+            guard let name else {
+                throw .missingKey("name")
             }
+            return `JSON.Coded Tests`.Test.Record(name: name)
         }
-        guard let name else {
-            throw .missingKey("name")
-        }
-        return `JSON.Serializable Tests`.Test.FooEventGrain(name: name)
     }
 }

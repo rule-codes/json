@@ -8,11 +8,6 @@
         case on
     }
 
-    private struct Marker: JSON.Serializable {
-        static func serialize(_ value: Marker) -> JSON { JSON.null }
-        static func deserialize(_ json: JSON) throws(JSON.Error) -> Marker { Marker() }
-    }
-
     extension Allocations {
         static let numberText: [Byte] = [Byte](utf8: "2")
         static let membersText: [Byte] = [Byte](utf8: #"{"a":1,"b":2}"#)
@@ -68,11 +63,6 @@
         }
 
         @Test
-        func `JSON.Serialized.parse(_:) reads a serializable`() {
-            Self.reading("JSON.Serialized.parse(_:)", Self.numberText, expected: 0) { Benchmark.consume(try JSON.Serialized<Swift.Int>().parse(&$0)) }
-        }
-
-        @Test
         func `JSON.Tree.parse(_:) reads a tree`() {
             Self.reading("JSON.Tree.parse(_:)", Self.countsText, expected: 1) { Benchmark.consume(try JSON.Tree().parse(&$0)) }
         }
@@ -84,7 +74,7 @@
 
         @Test
         func `JSON.Raw.parse(_:) reads a raw value`() {
-            let coding = JSON.Raw<Mode, JSON.Serialized<Swift.String>>(JSON.Serialized<Swift.String>())
+            let coding = JSON.Raw<Mode, JSON.String>(JSON.String())
             Self.reading("JSON.Raw.parse(_:)", Self.modeText, expected: 0) { Benchmark.consume(try coding.parse(&$0)) }
         }
 
@@ -96,11 +86,6 @@
         @Test
         func `JSON.Coded.deserialize(events:) reads through the coder`() {
             Self.reading("JSON.Coded.deserialize(events:)", Self.modeText, expected: 0) { Benchmark.consume(try Mode.deserialize(events: &$0)) }
-        }
-
-        @Test
-        func `JSON.Serializable.deserialize(events:) reads a tree and converts it`() {
-            Self.reading("JSON.Serializable.deserialize(events:)", Self.nullText, expected: 0) { Benchmark.consume(try Marker.deserialize(events: &$0)) }
         }
 
         @Test
@@ -241,20 +226,9 @@
         }
 
         @Test
-        func `JSON.Serialized.serialize(_:into:) writes a serializable`() {
-            var buffer = Self.buffer()
-            Self.record("JSON.Serialized.serialize(_:into:)", expected: 0) {
-                buffer.removeAll(keepingCapacity: true)
-                do {
-                    Benchmark.consume(try JSON.Serialized<Swift.Int>().serialize(2, into: &buffer))
-                } catch {}
-            }
-        }
-
-        @Test
         func `JSON.Raw.serialize(_:into:) writes a raw value`() {
             var buffer = Self.buffer()
-            let coding = JSON.Raw<Mode, JSON.Serialized<Swift.String>>(JSON.Serialized<Swift.String>())
+            let coding = JSON.Raw<Mode, JSON.String>(JSON.String())
             Self.record("JSON.Raw.serialize(_:into:)", expected: 0) {
                 buffer.removeAll(keepingCapacity: true)
                 do {
@@ -266,13 +240,13 @@
         @Test
         func `JSON.Raw.init(_:) keeps the underlying coding`() {
             Self.record("JSON.Raw.init(_:)", expected: 0) {
-                Benchmark.consume(JSON.Raw<Mode, JSON.Serialized<Swift.String>>(JSON.Serialized<Swift.String>()))
+                Benchmark.consume(JSON.Raw<Mode, JSON.String>(JSON.String()))
             }
         }
 
         @Test
         func `JSON.Raw.shape reads the underlying shape`() {
-            let coding = JSON.Raw<Mode, JSON.Serialized<Swift.String>>(JSON.Serialized<Swift.String>())
+            let coding = JSON.Raw<Mode, JSON.String>(JSON.String())
             Self.record("JSON.Raw.shape", expected: 0) { Benchmark.consume(coding.shape) }
         }
 
@@ -317,18 +291,8 @@
         }
 
         @Test
-        func `JSON.Serialized.shape reads the shape`() {
-            Self.record("JSON.Serialized.shape", expected: 0) { Benchmark.consume(JSON.Serialized<Swift.Int>().shape) }
-        }
-
-        @Test
         func `JSON.Coding.shape reads the default shape`() {
             Self.record("JSON.Coding.shape", expected: 0) { Benchmark.consume(JSON.Tree().shape) }
-        }
-
-        @Test
-        func `JSON.Serializable.shape reads the default shape`() {
-            Self.record("JSON.Serializable.shape", expected: 0) { Benchmark.consume(Marker.shape) }
         }
 
         @Test
@@ -451,13 +415,13 @@
         }
 
         @Test
-        func `JSON.Serializable.init(jsonBytes:) reads bytes`() {
-            Self.record("JSON.Serializable.init(jsonBytes:)", expected: 0) { Benchmark.consume(try? Swift.Int(jsonBytes: Self.numberText)) }
+        func `JSON.Coded.init(jsonBytes:) reads bytes`() {
+            Self.record("JSON.Coded.init(jsonBytes:)", expected: 0) { Benchmark.consume(try? Swift.Int(jsonBytes: Self.numberText)) }
         }
 
         @Test
-        func `JSON.Serializable.from(eventDecodingJsonBytes:) reads bytes by events`() {
-            Self.record("JSON.Serializable.from(eventDecodingJsonBytes:)", expected: 0) {
+        func `JSON.Coded.from(eventDecodingJsonBytes:) reads bytes by events`() {
+            Self.record("JSON.Coded.from(eventDecodingJsonBytes:)", expected: 0) {
                 Benchmark.consume(try? Swift.Int.from(eventDecodingJsonBytes: Self.numberText))
             }
         }

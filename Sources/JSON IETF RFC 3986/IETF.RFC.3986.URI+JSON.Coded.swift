@@ -1,26 +1,9 @@
 #if IETF_RFC_3986
     public import IETF_RFC_3986
+    public import Coder
     public import JSON
 
-    extension IETF.RFC.`3986`.URI: JSON.Serializable {
-
-        @inlinable
-        public static var shape: JSON.Shape { .string }
-
-        @inlinable
-        public static func serialize(_ value: IETF.RFC.`3986`.URI) -> JSON {
-            .string(value.value)
-        }
-
-        @inlinable
-        public static func deserialize(_ json: JSON) throws(JSON.Error) -> IETF.RFC.`3986`.URI {
-            try validated(try String.deserialize(json))
-        }
-
-        @inlinable
-        public static func deserialize(events: inout JSON.Span.Stream) throws(JSON.Error) -> IETF.RFC.`3986`.URI {
-            try validated(try String.deserialize(events: &events))
-        }
+    extension IETF.RFC.`3986`.URI: JSON.Coded {
 
         @usableFromInline
         internal static func validated(_ text: String) throws(JSON.Error) -> IETF.RFC.`3986`.URI {
@@ -30,11 +13,15 @@
                 throw .typeMismatch(expected: "RFC 3986 URI", got: "\"\(text)\" (\(error))")
             }
         }
-    }
 
-    extension IETF.RFC.`3986`.URI: JSON.Coded {
+        @usableFromInline
+        internal static func text(_ value: borrowing IETF.RFC.`3986`.URI) throws(JSON.Error) -> String {
+            value.value
+        }
 
         @inlinable
-        public static var coder: JSON.Serialized<IETF.RFC.`3986`.URI> { JSON.Serialized() }
+        public static var coder: Map<String, IETF.RFC.`3986`.URI, JSON.Error>.Coder<JSON.String> {
+            Map.Coder(upstream: JSON.String(), forward: validated, backward: text)
+        }
     }
 #endif

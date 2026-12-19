@@ -1,26 +1,9 @@
 #if Domain
     public import Domain
+    public import Coder
     public import JSON
 
-    extension Domain: JSON.Serializable {
-
-        @inlinable
-        public static var shape: JSON.Shape { .string }
-
-        @inlinable
-        public static func serialize(_ value: Domain) -> JSON {
-            .string(value.name)
-        }
-
-        @inlinable
-        public static func deserialize(_ json: JSON) throws(JSON.Error) -> Domain {
-            try validated(try String.deserialize(json))
-        }
-
-        @inlinable
-        public static func deserialize(events: inout JSON.Span.Stream) throws(JSON.Error) -> Domain {
-            try validated(try String.deserialize(events: &events))
-        }
+    extension Domain: JSON.Coded {
 
         @usableFromInline
         internal static func validated(_ text: String) throws(JSON.Error) -> Domain {
@@ -30,11 +13,16 @@
                 throw .typeMismatch(expected: "domain name", got: "\"\(text)\"")
             }
         }
-    }
 
-    extension Domain: JSON.Coded {
+        @usableFromInline
+        internal static func text(_ value: borrowing Domain) throws(JSON.Error) -> String {
+            value.name
+        }
 
         @inlinable
-        public static var coder: JSON.Serialized<Domain> { JSON.Serialized() }
+        public static var coder: Map<String, Domain, JSON.Error>.Coder<JSON.String> {
+            Map.Coder(upstream: JSON.String(), forward: validated, backward: text)
+        }
     }
+
 #endif

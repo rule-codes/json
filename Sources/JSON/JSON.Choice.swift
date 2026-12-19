@@ -33,7 +33,7 @@ extension JSON.Choice: JSON.Coding {
 
     @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Value {
-        let text = try Swift::String.deserialize(events: &input)
+        let text = try JSON.String().parse(&input)
         guard let value = Value(text), values.contains(value) else {
             throw .typeMismatch(expected: "one of \(values)", got: "\"\(text)\"")
         }

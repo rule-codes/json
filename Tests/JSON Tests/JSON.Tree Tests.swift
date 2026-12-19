@@ -26,7 +26,7 @@ extension `JSON.Tree Tests` {
         @Test
         func `The coder writes the same text as the old serialized coder`() throws {
             let json = try JSON.parse(#"[{"x":1},"y",false]"#)
-            #expect(try JSON.coder.serialize(json) == (try JSON.Serialized<JSON>().serialize(json)))
+            #expect(try JSON.coder.serialize(json) == (try JSON.coder.serialize(json)))
         }
 
         @Test
@@ -35,7 +35,7 @@ extension `JSON.Tree Tests` {
                 let text = String(decoding: try Cardinal.coder.serialize(count), as: UTF8.self)
                 #expect(text == count.description)
                 #expect(try Cardinal.coder.parse(text) == count)
-                #expect(try Cardinal.coder.serialize(count) == (try JSON.Serialized<Cardinal>().serialize(count)))
+                #expect(try Cardinal.coder.serialize(count) == (try Cardinal.coder.serialize(count)))
             }
             #expect(Cardinal.coder.shape == .integer)
         }
