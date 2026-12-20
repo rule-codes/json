@@ -15,6 +15,11 @@
             var edited: ISO.`8601`.DateTime?
         }
 
+        @Coded
+        struct Entry: Equatable, Sendable {
+            var day: ISO.`8601`.CalendarDate
+        }
+
         @Suite
         struct Test {
             @Test
@@ -39,6 +44,15 @@
                 #expect(post.published.offset.seconds == 5_400)
                 let again = try Post.coder.parse(String(decoding: try Post.coder.serialize(post), as: UTF8.self))
                 #expect(again == post)
+            }
+
+            @Test
+            func `a calendar date is coded as its extended text`() throws {
+                let text = #"{"day":"2026-12-20"}"#
+                let entry = try Entry.coder.parse(text)
+                #expect(entry.day.extended == "2026-12-20")
+                #expect(String(decoding: try Entry.coder.serialize(entry), as: UTF8.self) == text)
+                #expect(throws: JSON.Error.self) { try Entry.coder.parse(#"{"day":"20 December 2026"}"#) }
             }
 
             @Test
