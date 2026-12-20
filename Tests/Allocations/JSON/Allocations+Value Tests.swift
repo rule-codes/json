@@ -76,7 +76,7 @@
         @Test
         func `JSON.Decode.parse(_:depth:) reads a collection of bytes`() {
             Self.record("JSON.Decode.parse(_: C, depth: Cardinal)", expected: 0) {
-                Benchmark.consume(try? JSON.Decode.parse(Self.trueText))
+                Benchmark.consume(try JSON.Decode.parse(Self.trueText))
             }
         }
 

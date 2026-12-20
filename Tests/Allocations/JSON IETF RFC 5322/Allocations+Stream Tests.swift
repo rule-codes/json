@@ -10,7 +10,9 @@
     extension Allocations {
         static let sample: [Byte] = [Byte](utf8: "\"Mon, 02 Jan 2006 15:04:05 +0000\"")
         // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let value: IETF.RFC.`5322`.DateTime? = try? IETF.RFC.`5322`.DateTime.deserialize(JSON.string("Mon, 02 Jan 2006 15:04:05 +0000"))
+        nonisolated(unsafe) static let value: IETF.RFC.`5322`.DateTime? = {
+            do { return try IETF.RFC.`5322`.DateTime.deserialize(JSON.string("Mon, 02 Jan 2006 15:04:05 +0000")) } catch { return nil }
+        }()
 
         @Test
         func `IETF.RFC.5322.DateTime.deserialize(events:) reads a string`() {

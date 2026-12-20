@@ -9,7 +9,7 @@
     extension Allocations {
         static let sample: [Byte] = [Byte](utf8: "\"en\"")
         // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let value: ISO.`639`.Alpha2? = try? ISO.`639`.Alpha2.deserialize(JSON.string("en"))
+        nonisolated(unsafe) static let value: ISO.`639`.Alpha2? = { do { return try ISO.`639`.Alpha2.deserialize(JSON.string("en")) } catch { return nil } }()
 
         @Test
         func `ISO.639.Alpha2.deserialize(events:) reads a string`() {

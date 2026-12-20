@@ -19,7 +19,7 @@
 
     extension Allocations {
         // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let arguments: JSON = (try? JSON.parse("2")) ?? JSON.null
+        nonisolated(unsafe) static let arguments: JSON = { do { return try JSON.parse("2") } catch { return JSON.null } }()
 
         @Test
         func `Operation.Return.Value.value(of:) makes the JSON value of a result`() {

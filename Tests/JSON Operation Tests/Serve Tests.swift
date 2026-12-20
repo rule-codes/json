@@ -37,7 +37,7 @@ extension Library {
 
 extension JSON.Service {
     @Suite struct Serve {
-        @Test func `a call that returns a value gives the value as JSON`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a call that returns a value gives the value as JSON`() async throws {
             let arguments = try JSON.parse(#"{"title":"Emma","copies":2}"#)
             guard case .returned(let value?) = await Library.Lend.serve(arguments, on: Library.open) else {
                 Issue.record("the call did not return a value")
@@ -46,7 +46,7 @@ extension JSON.Service {
             #expect(value.serialize() == "2")
         }
 
-        @Test func `a call that returns a coded record gives the record as JSON`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a call that returns a coded record gives the record as JSON`() async throws {
             let arguments = try JSON.parse(#"{"title":"Emma"}"#)
             guard case .returned(let value?) = await Library.Loan.serve(arguments, on: Library.open) else {
                 Issue.record("the call did not return a value")
@@ -55,7 +55,7 @@ extension JSON.Service {
             #expect(value.serialize() == #"{"title":"Emma","copies":1}"#)
         }
 
-        @Test func `a call that returns nothing gives no value`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a call that returns nothing gives no value`() async throws {
             let arguments = try JSON.parse("{}")
             guard case .returned(nil) = await Library.Close.serve(arguments, on: Library.open) else {
                 Issue.record("the call did not return nothing")
@@ -63,7 +63,7 @@ extension JSON.Service {
             }
         }
 
-        @Test func `a failure of the operation is given as its failure`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a failure of the operation is given as its failure`() async throws {
             let arguments = try JSON.parse(#"{"title":"Emma","copies":0}"#)
             guard case .failed(let failure) = await Library.Lend.serve(arguments, on: Library.open) else {
                 Issue.record("the call did not fail")
@@ -72,7 +72,7 @@ extension JSON.Service {
             #expect(failure == .none)
         }
 
-        @Test func `arguments that do not read as the input never reach the operation`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `arguments that do not read as the input never reach the operation`() async throws {
             let arguments = try JSON.parse(#"{"title":"Emma"}"#)
             guard case .invalid = await Library.Lend.serve(arguments, on: Library.open) else {
                 Issue.record("the arguments were read")

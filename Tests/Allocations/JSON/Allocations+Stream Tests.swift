@@ -14,11 +14,11 @@
         static let modeText: [Byte] = [Byte](utf8: #""on""#)
         static let linesText: [Byte] = [Byte](utf8: "1\n2\n")
         // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let trueJSON: JSON = (try? JSON.parse("true")) ?? JSON.null
+        nonisolated(unsafe) static let trueJSON: JSON = { do { return try JSON.parse("true") } catch { return JSON.null } }()
         // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let intJSON: JSON = (try? JSON.parse("2")) ?? JSON.null
+        nonisolated(unsafe) static let intJSON: JSON = { do { return try JSON.parse("2") } catch { return JSON.null } }()
         // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let listJSON: JSON = (try? JSON.parse("[1,2,3]")) ?? JSON.null
+        nonisolated(unsafe) static let listJSON: JSON = { do { return try JSON.parse("[1,2,3]") } catch { return JSON.null } }()
 
         static func reading(
             _ call: Swift.String,
@@ -307,7 +307,7 @@
 
         @Test
         func `Bool.deserialize(_:) reads a JSON value`() {
-            Self.record("Bool.deserialize(_:)", expected: 0) { Benchmark.consume(try? Swift.Bool.deserialize(Self.trueJSON)) }
+            Self.record("Bool.deserialize(_:)", expected: 0) { Benchmark.consume(try Swift.Bool.deserialize(Self.trueJSON)) }
         }
 
         @Test
@@ -364,18 +364,18 @@
 
         @Test
         func `JSON.parse(_:) reads bytes`() {
-            Self.record("JSON.parse(_: Bytes)", expected: 0) { Benchmark.consume(try? JSON.parse(Self.trueText)) }
+            Self.record("JSON.parse(_: Bytes)", expected: 0) { Benchmark.consume(try JSON.parse(Self.trueText)) }
         }
 
         @Test
         func `JSON.Parse.callAsFunction(_:) reads text`() {
-            Self.record("JSON.Parse.callAsFunction(_: Swift::String)", expected: 0) { Benchmark.consume(try? JSON.parse("true")) }
+            Self.record("JSON.Parse.callAsFunction(_: Swift::String)", expected: 0) { Benchmark.consume(try JSON.parse("true")) }
         }
 
         @Test
         func `JSON.Parse.callAsFunction(_:) reads bytes`() {
             let parse = JSON.parse
-            Self.record("JSON.Parse.callAsFunction(_: Bytes)", expected: 0) { Benchmark.consume(try? parse(Self.trueText)) }
+            Self.record("JSON.Parse.callAsFunction(_: Bytes)", expected: 0) { Benchmark.consume(try parse(Self.trueText)) }
         }
 
         @Test
@@ -393,36 +393,36 @@
         @Test
         func `JSON.Prepared.parse(_:) reads text`() {
             let prepared = JSON.parse.prepared()
-            Self.record("JSON.Prepared.parse(_: Swift::String)", expected: 0) { Benchmark.consume(try? prepared.parse("true")) }
+            Self.record("JSON.Prepared.parse(_: Swift::String)", expected: 0) { Benchmark.consume(try prepared.parse("true")) }
         }
 
         @Test
         func `JSON.Prepared.parse(_:) reads bytes`() {
             let prepared = JSON.parse.prepared()
-            Self.record("JSON.Prepared.parse(_: Bytes)", expected: 0) { Benchmark.consume(try? prepared.parse(Self.trueText)) }
+            Self.record("JSON.Prepared.parse(_: Bytes)", expected: 0) { Benchmark.consume(try prepared.parse(Self.trueText)) }
         }
 
         @Test
         func `JSON.Located.parse(_:) reads text`() {
             let located = JSON.parse.located()
-            Self.record("JSON.Located.parse(_: Swift::String)", expected: 0) { Benchmark.consume(try? located.parse("true")) }
+            Self.record("JSON.Located.parse(_: Swift::String)", expected: 0) { Benchmark.consume(try located.parse("true")) }
         }
 
         @Test
         func `JSON.Located.parse(_:) reads bytes`() {
             let located = JSON.parse.located()
-            Self.record("JSON.Located.parse(_: Bytes)", expected: 0) { Benchmark.consume(try? located.parse(Self.trueText)) }
+            Self.record("JSON.Located.parse(_: Bytes)", expected: 0) { Benchmark.consume(try located.parse(Self.trueText)) }
         }
 
         @Test
         func `JSON.Coded.init(jsonBytes:) reads bytes`() {
-            Self.record("JSON.Coded.init(jsonBytes:)", expected: 0) { Benchmark.consume(try? Swift.Int(jsonBytes: Self.numberText)) }
+            Self.record("JSON.Coded.init(jsonBytes:)", expected: 0) { Benchmark.consume(try Swift.Int(jsonBytes: Self.numberText)) }
         }
 
         @Test
         func `JSON.Coded.from(eventDecodingJsonBytes:) reads bytes by events`() {
             Self.record("JSON.Coded.from(eventDecodingJsonBytes:)", expected: 0) {
-                Benchmark.consume(try? Swift.Int.from(eventDecodingJsonBytes: Self.numberText))
+                Benchmark.consume(try Swift.Int.from(eventDecodingJsonBytes: Self.numberText))
             }
         }
 

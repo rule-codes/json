@@ -9,7 +9,7 @@
     extension Allocations {
         static let sample: [Byte] = [Byte](utf8: "\"https://example.com/\"")
         // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let value: IETF.RFC.`3986`.URI? = try? IETF.RFC.`3986`.URI.deserialize(JSON.string("https://example.com/"))
+        nonisolated(unsafe) static let value: IETF.RFC.`3986`.URI? = { do { return try IETF.RFC.`3986`.URI.deserialize(JSON.string("https://example.com/")) } catch { return nil } }()
 
         @Test
         func `IETF.RFC.3986.URI.deserialize(events:) reads a string`() {
