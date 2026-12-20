@@ -29,6 +29,7 @@ let package = Package(
         .library(name: "JSON ISO 8601", targets: ["JSON ISO 8601"]),
         .library(name: "JSON ISO 4217", targets: ["JSON ISO 4217"]),
         .library(name: "JSON Slug", targets: ["JSON Slug"]),
+        .library(name: "JSON CommonMark", targets: ["JSON CommonMark"]),
         .library(name: "JSON Tagged", targets: ["JSON Tagged"]),
         .library(name: "JSON Time", targets: ["JSON Time"]),
         .library(name: "JSON Text", targets: ["JSON Text"]),
@@ -48,6 +49,7 @@ let package = Package(
         .trait(name: "Macros", description: "JSON Macros, which take swift-syntax"),
         .trait(name: "Operation", description: "JSON Operation, which takes operation"),
         .trait(name: "Slug"),
+        .trait(name: "CommonMark", description: "JSON CommonMark, which codes a CommonMark document as its CommonMark text"),
         .trait(name: "Tagged"),
         .trait(name: "Time"),
         .trait(name: "Text", description: "JSON Text, which codes a line number and takes text"),
@@ -101,6 +103,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/operation", branch: "main"),
         .package(url: "https://github.com/rule-codes/slug", branch: "main"),
+        .package(url: "https://github.com/rule-codes/commonmark", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/stream", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
@@ -239,6 +242,14 @@ let package = Package(
                 .target(name: "JSON"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["Slug"])),
                 .product(name: "Slug", package: "slug", condition: .when(traits: ["Slug"])),
+            ]
+        ),
+        .target(
+            name: "JSON CommonMark",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["CommonMark"])),
+                .product(name: "CommonMark", package: "commonmark", condition: .when(traits: ["CommonMark"])),
             ]
         ),
         .target(
@@ -438,6 +449,14 @@ let package = Package(
                 .target(name: "JSON"),
                 .target(name: "JSON Slug"),
                 .product(name: "Slug", package: "slug", condition: .when(traits: ["Slug"])),
+            ]
+        ),
+        .testTarget(
+            name: "JSON CommonMark Tests",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON CommonMark"),
+                .product(name: "CommonMark", package: "commonmark", condition: .when(traits: ["CommonMark"])),
             ]
         ),
         .testTarget(
