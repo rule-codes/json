@@ -25,8 +25,10 @@ let package = Package(
         .library(name: "JSON IETF RFC 5322", targets: ["JSON IETF RFC 5322"]),
         .library(name: "JSON IETF RFC 5646", targets: ["JSON IETF RFC 5646"]),
         .library(name: "JSON ISO 639", targets: ["JSON ISO 639"]),
+        .library(name: "JSON ISO 3166", targets: ["JSON ISO 3166"]),
         .library(name: "JSON ISO 8601", targets: ["JSON ISO 8601"]),
         .library(name: "JSON ISO 4217", targets: ["JSON ISO 4217"]),
+        .library(name: "JSON Slug", targets: ["JSON Slug"]),
         .library(name: "JSON Tagged", targets: ["JSON Tagged"]),
         .library(name: "JSON Time", targets: ["JSON Time"]),
         .library(name: "JSON Domain", targets: ["JSON Domain"]),
@@ -38,10 +40,12 @@ let package = Package(
         .trait(name: "IETF_RFC_5322"),
         .trait(name: "IETF_RFC_5646"),
         .trait(name: "ISO_639"),
+        .trait(name: "ISO_3166"),
         .trait(name: "ISO_4217"),
         .trait(name: "ISO_8601"),
         .trait(name: "Macros", description: "JSON Macros, which take swift-syntax"),
         .trait(name: "Operation", description: "JSON Operation, which takes operation"),
+        .trait(name: "Slug"),
         .trait(name: "Tagged"),
         .trait(name: "Time"),
         .trait(name: "Domain"),
@@ -79,6 +83,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Carrier", "Map", "Macros", "Syntax"]),
         .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["Lock", "Map", "Shared", "Cursor", "MemorySmall", "MemoryAllocatorArena", "MemoryInline"]),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-3166", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-8601", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
@@ -91,6 +96,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/operation", branch: "main"),
+        .package(url: "https://github.com/rule-codes/slug", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/stream", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
@@ -162,6 +168,14 @@ let package = Package(
             ]
         ),
         .target(
+            name: "JSON ISO 3166",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["ISO_3166"])),
+                .product(name: "ISO 3166", package: "iso-3166", condition: .when(traits: ["ISO_3166"])),
+            ]
+        ),
+        .target(
             name: "JSON ISO 4217",
             dependencies: [
                 .target(name: "JSON"),
@@ -211,6 +225,14 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .product(name: "IETF RFC 5646", package: "ietf-rfc-5646"),
+            ]
+        ),
+        .target(
+            name: "JSON Slug",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Slug"])),
+                .product(name: "Slug", package: "slug", condition: .when(traits: ["Slug"])),
             ]
         ),
         .target(
@@ -291,6 +313,14 @@ let package = Package(
             ]
         ),
         .testTarget(
+            name: "JSON ISO 3166 Tests",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON ISO 3166"),
+                .product(name: "ISO 3166", package: "iso-3166", condition: .when(traits: ["ISO_3166"])),
+            ]
+        ),
+        .testTarget(
             name: "JSON ISO 4217 Tests",
             dependencies: [
                 .product(name: "Coder Macros", package: "coder"),
@@ -362,6 +392,14 @@ let package = Package(
                 .target(name: "JSON"),
                 .target(name: "JSON Time"),
                 .product(name: "Time", package: "time"),
+            ]
+        ),
+        .testTarget(
+            name: "JSON Slug Tests",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON Slug"),
+                .product(name: "Slug", package: "slug", condition: .when(traits: ["Slug"])),
             ]
         ),
         .testTarget(
