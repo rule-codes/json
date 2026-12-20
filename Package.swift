@@ -31,6 +31,8 @@ let package = Package(
         .library(name: "JSON Slug", targets: ["JSON Slug"]),
         .library(name: "JSON Tagged", targets: ["JSON Tagged"]),
         .library(name: "JSON Time", targets: ["JSON Time"]),
+        .library(name: "JSON Text", targets: ["JSON Text"]),
+        .library(name: "JSON Version", targets: ["JSON Version"]),
         .library(name: "JSON Domain", targets: ["JSON Domain"]),
         .library(name: "JSON Operation", targets: ["JSON Operation"]),
     ],
@@ -48,6 +50,8 @@ let package = Package(
         .trait(name: "Slug"),
         .trait(name: "Tagged"),
         .trait(name: "Time"),
+        .trait(name: "Text", description: "JSON Text, which codes a line number and takes text"),
+        .trait(name: "Version", description: "JSON Version, which codes a tools version as its text and takes version"),
         .trait(name: "Domain"),
     ],
     dependencies: [
@@ -100,6 +104,8 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/stream", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
+        .package(url: "https://github.com/rule-codes/text", branch: "main"),
+        .package(url: "https://github.com/rule-codes/version", branch: "main", traits: ["Parser"]),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
     ],
     targets: [
@@ -251,6 +257,22 @@ let package = Package(
             ]
         ),
         .target(
+            name: "JSON Text",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Text"])),
+                .product(name: "Text", package: "text", condition: .when(traits: ["Text"])),
+            ]
+        ),
+        .target(
+            name: "JSON Version",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Version"])),
+                .product(name: "Version", package: "version", condition: .when(traits: ["Version"])),
+            ]
+        ),
+        .target(
             name: "JSON Operation",
             dependencies: [
                 .target(name: "JSON"),
@@ -392,6 +414,22 @@ let package = Package(
                 .target(name: "JSON"),
                 .target(name: "JSON Time"),
                 .product(name: "Time", package: "time"),
+            ]
+        ),
+        .testTarget(
+            name: "JSON Text Tests",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON Text"),
+                .product(name: "Text", package: "text", condition: .when(traits: ["Text"])),
+            ]
+        ),
+        .testTarget(
+            name: "JSON Version Tests",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON Version"),
+                .product(name: "Version", package: "version", condition: .when(traits: ["Version"])),
             ]
         ),
         .testTarget(
