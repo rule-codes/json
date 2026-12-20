@@ -232,6 +232,109 @@
                     """#
                 }
             }
+            @Test func `a dictionary keyed by another type codes its keys by that type`() {
+                assertCodedMacro {
+                    """
+                    @Coded
+                    struct Names {
+                      var byLanguage: [Language: String]
+                    }
+                    """
+                } expansion: {
+                    #"""
+                    struct Names {
+                      var byLanguage: [Language: String]
+
+                      struct Coder: JSON.Coding {
+                          let object = JSON.Object(
+                              JSON.Member("byLanguage", JSON.Dictionary(key: Language.coder, value: JSON.String()))
+                          )
+
+                          init() {
+                          }
+
+                          var shape: JSON.Shape {
+                            object.shape
+                          }
+
+                          func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Names {
+                              let output = try object.parse(&input)
+                              return Names(byLanguage: output)
+                          }
+
+                          func serialize(_ output: borrowing Names, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
+                              try object.serialize(output.byLanguage, into: &buffer)
+                          }
+                      }
+
+                      static var coder: Self.Coder {
+                        Self.Coder()
+                      }
+                    }
+
+                    extension Names: JSON.Coded {
+                    }
+                    """#
+                }
+            }
+
+            @Test func `a keyword name is a key and a label without its backticks`() {
+                assertCodedMacro {
+                    """
+                    @Coded
+                    struct Firm {
+                      var `operator`: String
+                      var site: String
+                      init(operator: String, site: String) {
+                        self.operator = `operator`
+                        self.site = site
+                      }
+                    }
+                    """
+                } expansion: {
+                    #"""
+                    struct Firm {
+                      var `operator`: String
+                      var site: String
+                      init(operator: String, site: String) {
+                        self.operator = `operator`
+                        self.site = site
+                      }
+
+                      struct Coder: JSON.Coding {
+                          let object = JSON.Object(
+                              JSON.Member("operator", JSON.String()),
+                              JSON.Member("site", JSON.String())
+                          )
+
+                          init() {
+                          }
+
+                          var shape: JSON.Shape {
+                            object.shape
+                          }
+
+                          func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Firm {
+                              let output = try object.parse(&input)
+                              return Firm(operator: output.0, site: output.1)
+                          }
+
+                          func serialize(_ output: borrowing Firm, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
+                              try object.serialize((output.operator, output.site), into: &buffer)
+                          }
+                      }
+
+                      static var coder: Self.Coder {
+                        Self.Coder()
+                      }
+                    }
+
+                    extension Firm: JSON.Coded {
+                    }
+                    """#
+                }
+            }
+
             @Test func `snake case keys, a named key, a dictionary and omitted nulls`() {
                 assertCodedMacro {
                     """

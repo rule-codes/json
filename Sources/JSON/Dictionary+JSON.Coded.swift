@@ -1,5 +1,5 @@
-extension Dictionary: JSON.Coded where Key == Swift.String, Value: JSON.Coded {
+extension Dictionary: JSON.Coded where Key: JSON.Coded, Value: JSON.Coded {
 
     @inlinable
-    public static var coder: JSON.Dictionary<Value.Codec> { JSON.Dictionary(Value.coder) }
+    public static var coder: JSON.Dictionary<Key.Codec, Value.Codec> { JSON.Dictionary(key: Key.coder, value: Value.coder) }
 }

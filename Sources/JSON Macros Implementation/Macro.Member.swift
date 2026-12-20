@@ -28,10 +28,11 @@
             if let array = type.as(ArrayTypeSyntax.self) {
                 return "JSON.Array(\(coder(for: array.element.trimmed)))"
             }
-            if let dictionary = type.as(DictionaryTypeSyntax.self),
-                ["String", "Swift.String"].contains(dictionary.key.trimmedDescription)
-            {
-                return "JSON.Dictionary(\(coder(for: dictionary.value.trimmed)))"
+            if let dictionary = type.as(DictionaryTypeSyntax.self) {
+                if ["String", "Swift.String"].contains(dictionary.key.trimmedDescription) {
+                    return "JSON.Dictionary(\(coder(for: dictionary.value.trimmed)))"
+                }
+                return "JSON.Dictionary(key: \(coder(for: dictionary.key.trimmed)), value: \(coder(for: dictionary.value.trimmed)))"
             }
             let name = type.trimmedDescription
             switch name {
