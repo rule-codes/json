@@ -85,7 +85,7 @@
                       var shown: Bool { done }
 
                       public struct Coder: JSON.Coding {
-                          public let object = JSON.Object(
+                          let object = JSON.Object(
                               JSON.Member("title", JSON.String()),
                               JSON.Member("count", JSON.Number<Int>()),
                               JSON.Member("tags", JSON.Array(JSON.String())),

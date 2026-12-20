@@ -28,7 +28,7 @@
             return [
                 """
                 \(raw: access)struct Coder: JSON.Coding {
-                    \(raw: access)let object = JSON.Object(
+                    let object = JSON.Object(
                         \(raw: list)
                     )
 
