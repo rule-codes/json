@@ -437,5 +437,55 @@
         func `JSON.number(_:) makes a number`() {
             Self.record("JSON.number(_: some BinaryInteger)", expected: 0) { Benchmark.consume(JSON.number(2)) }
         }
+
+        @Test
+        func `Int.parse(events:) reads an integer`() {
+            Self.reading("Int.parse(events:)", Self.numberText, expected: 0) { Benchmark.consume(try Swift.Int.parse(events: &$0)) }
+        }
+
+        @Test
+        func `Int64.parse(events:) reads an integer`() {
+            Self.reading("Int64.parse(events:)", Self.numberText, expected: 0) { Benchmark.consume(try Swift.Int64.parse(events: &$0)) }
+        }
+
+        @Test
+        func `Double.parse(events:) reads a number`() {
+            Self.reading("Double.parse(events:)", Self.numberText, expected: 0) { Benchmark.consume(try Swift.Double.parse(events: &$0)) }
+        }
+
+        @Test
+        func `JSON.Dictionary.init(key:value:) keeps its codings`() {
+            Self.record("JSON.Dictionary.init(key:value:)", expected: 0) {
+                Benchmark.consume(JSON.Dictionary(key: JSON.String(), value: JSON.Number<Swift.Int>()))
+            }
+        }
+
+        @Test
+        func `JSON.Set.init(_:) keeps its element`() {
+            Self.record("JSON.Set.init(_:)", expected: 0) { Benchmark.consume(JSON.Set(JSON.Number<Swift.Int>())) }
+        }
+
+        @Test
+        func `JSON.Set.shape reads the shape`() {
+            let coding = JSON.Set(JSON.Number<Swift.Int>())
+            Self.record("JSON.Set.shape", expected: 1) { Benchmark.consume(coding.shape) }
+        }
+
+        @Test
+        func `JSON.Set.parse(_:) reads a set`() {
+            let coding = JSON.Set(JSON.Number<Swift.Int>())
+            Self.reading("JSON.Set.parse(_:)", Self.countsText, expected: 2) { Benchmark.consume(try coding.parse(&$0)) }
+        }
+
+        @Test
+        func `JSON.Set.serialize(_:into:) writes a set`() {
+            let coding = JSON.Set(JSON.Number<Swift.Int>())
+            let value: Swift.Set<Swift.Int> = [1, 2]
+            Self.record("JSON.Set.serialize(_:into:)", expected: 4) {
+                var buffer: [Swift.UInt8] = []
+                do { try coding.serialize(value, into: &buffer) } catch {}
+                Benchmark.consume(buffer)
+            }
+        }
     }
 #endif
