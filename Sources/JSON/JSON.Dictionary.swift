@@ -2,7 +2,6 @@ public import Coder
 
 extension JSON {
 
-    /// An object whose keys are read and written by `Key`, a coder of a JSON string, and whose values by `Value`.
     @frozen public struct Dictionary<Key: JSON.Coding, Value: JSON.Coding> where Key.Output: Hashable {
         public let key: Key
         public let value: Value
