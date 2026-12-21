@@ -5,7 +5,7 @@
     import Time
 
     @Suite
-    struct `JSON Time Tests` {
+    struct `Time.Instant Tests` {
         @Test
         func `An instant is written and read as whole seconds since 1970`() throws {
             let instant = Time.Instant(secondsSinceUnixEpoch: 1_766_102_400)
