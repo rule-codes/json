@@ -1,0 +1,35 @@
+#if IETF_RFC_4648
+    import Coder
+    import IETF_RFC_4648
+    import JSON
+    import JSON_IETF_RFC_4648
+    import Testing
+
+    extension IETF.RFC.`4648`.Base64.Bytes {
+        @Suite
+        struct Coding {
+            @Suite
+            struct Unit {}
+        }
+    }
+
+    extension IETF.RFC.`4648`.Base64.Bytes.Coding.Unit {
+        static var coder: Map<Swift::String, IETF.RFC.`4648`.Base64.Bytes, JSON.Error>.Coder<JSON.String> {
+            IETF.RFC.`4648`.Base64.Bytes.coder
+        }
+
+        @Test
+        func `bytes round-trip as their Base64 text`() throws {
+            let value = IETF.RFC.`4648`.Base64.Bytes(bytes: "foob".utf8.map(Byte.init(bitPattern:)))
+            let text = #""Zm9vYg==""#
+            #expect(Swift::String(decoding: try Self.coder.serialize(value), as: UTF8.self) == text)
+            #expect(try Self.coder.parse(text) == value)
+        }
+
+        @Test
+        func `a text that is not padded Base64 is refused`() {
+            #expect(throws: JSON.Error.self) { try Self.coder.parse(#""Zm9vYg=""#) }
+            #expect(throws: JSON.Error.self) { try Self.coder.parse(#""Zm9v!""#) }
+        }
+    }
+#endif

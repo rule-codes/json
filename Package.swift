@@ -22,6 +22,7 @@ let package = Package(
         ),
         .library(name: "JSON IETF RFC 3339", targets: ["JSON IETF RFC 3339"]),
         .library(name: "JSON IETF RFC 3986", targets: ["JSON IETF RFC 3986"]),
+        .library(name: "JSON IETF RFC 4648", targets: ["JSON IETF RFC 4648"]),
         .library(name: "JSON IETF RFC 5322", targets: ["JSON IETF RFC 5322"]),
         .library(name: "JSON IETF RFC 5646", targets: ["JSON IETF RFC 5646"]),
         .library(name: "JSON ISO 639", targets: ["JSON ISO 639"]),
@@ -41,6 +42,7 @@ let package = Package(
     traits: [
         .trait(name: "IETF_RFC_3339"),
         .trait(name: "IETF_RFC_3986"),
+        .trait(name: "IETF_RFC_4648", description: "JSON IETF RFC 4648, which codes Base64 bytes as their text"),
         .trait(name: "IETF_RFC_5322"),
         .trait(name: "IETF_RFC_5646"),
         .trait(name: "ISO_639"),
@@ -97,6 +99,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-9945", branch: "main", traits: ["File"]),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main", traits: ["Coder"]),
         .package(url: "https://github.com/rule-codes/cursor", branch: "main"),
         .package(url: "https://github.com/rule-codes/domain", branch: "main"),
@@ -221,6 +224,14 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .product(name: "Domain", package: "domain"),
+            ]
+        ),
+        .target(
+            name: "JSON IETF RFC 4648",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_4648"])),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648", condition: .when(traits: ["IETF_RFC_4648"])),
             ]
         ),
         .target(
@@ -410,6 +421,15 @@ let package = Package(
                 .target(name: "JSON"),
                 .target(name: "JSON Domain"),
                 .product(name: "Domain", package: "domain"),
+            ]
+        ),
+        .testTarget(
+            name: "JSON IETF RFC 4648 Tests",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON IETF RFC 4648"),
+                .product(name: "Coder", package: "coder"),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
             ]
         ),
         .testTarget(
