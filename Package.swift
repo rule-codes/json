@@ -25,6 +25,7 @@ let package = Package(
         .library(name: "JSON IETF RFC 5322", targets: ["JSON IETF RFC 5322"]),
         .library(name: "JSON IETF RFC 5646", targets: ["JSON IETF RFC 5646"]),
         .library(name: "JSON ISO 639", targets: ["JSON ISO 639"]),
+        .library(name: "JSON ISO 9945", targets: ["JSON ISO 9945"]),
         .library(name: "JSON ISO 3166", targets: ["JSON ISO 3166"]),
         .library(name: "JSON ISO 8601", targets: ["JSON ISO 8601"]),
         .library(name: "JSON ISO 4217", targets: ["JSON ISO 4217"]),
@@ -46,6 +47,7 @@ let package = Package(
         .trait(name: "ISO_3166"),
         .trait(name: "ISO_4217"),
         .trait(name: "ISO_8601"),
+        .trait(name: "ISO_9945", description: "JSON ISO 9945, which codes a file name as its text"),
         .trait(name: "Macros", description: "JSON Macros, which take swift-syntax"),
         .trait(name: "Operation", description: "JSON Operation, which takes operation"),
         .trait(name: "Slug"),
@@ -92,6 +94,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-3166", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-8601", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-9945", branch: "main", traits: ["File"]),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main", traits: ["Coder"]),
@@ -227,6 +230,14 @@ let package = Package(
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cursor", package: "cursor"),
+            ]
+        ),
+        .target(
+            name: "JSON ISO 9945",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["ISO_9945"])),
+                .product(name: "ISO 9945 Kernel File", package: "iso-9945", condition: .when(traits: ["ISO_9945"])),
             ]
         ),
         .target(
@@ -407,6 +418,15 @@ let package = Package(
                 .target(name: "JSON"),
                 .target(name: "JSON IETF RFC 5322"),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
+            ]
+        ),
+        .testTarget(
+            name: "JSON ISO 9945 Tests",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON ISO 9945"),
+                .product(name: "Coder", package: "coder"),
+                .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
             ]
         ),
         .testTarget(

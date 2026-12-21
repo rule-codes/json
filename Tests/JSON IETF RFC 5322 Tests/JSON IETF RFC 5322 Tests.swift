@@ -38,3 +38,38 @@
         }
     }
 #endif
+
+#if IETF_RFC_5322
+    extension IETF.RFC.`5322`.Mailbox {
+        @Suite
+        struct Coding {
+            @Suite
+            struct Unit {}
+        }
+    }
+
+    extension IETF.RFC.`5322`.Mailbox.Coding.Unit {
+        static var coder: Map<String, IETF.RFC.`5322`.Mailbox, JSON.Error>.Coder<JSON.String> {
+            IETF.RFC.`5322`.Mailbox.coder
+        }
+
+        @Test
+        func `a mailbox with a display name round-trips as its text`() throws {
+            let mailbox = try IETF.RFC.`5322`.Mailbox("Jane Doe <jane@example.com>")
+            let written = String(decoding: try Self.coder.serialize(mailbox), as: UTF8.self)
+            #expect(try Self.coder.parse(written) == mailbox)
+        }
+
+        @Test
+        func `a bare address round-trips as its text`() throws {
+            let mailbox = try IETF.RFC.`5322`.Mailbox("jane@example.com")
+            #expect(String(decoding: try Self.coder.serialize(mailbox), as: UTF8.self) == #""jane@example.com""#)
+            #expect(try Self.coder.parse(#""jane@example.com""#) == mailbox)
+        }
+
+        @Test
+        func `a text that is no mailbox is refused`() {
+            #expect(throws: JSON.Error.self) { try Self.coder.parse(#""not a mailbox""#) }
+        }
+    }
+#endif
