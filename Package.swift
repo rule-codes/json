@@ -57,7 +57,7 @@ let package = Package(
         .trait(name: "Tagged"),
         .trait(name: "Time"),
         .trait(name: "Text", description: "JSON Text, which codes a line number and takes text"),
-        .trait(name: "Version", description: "JSON Version, which codes a tools version as its text and takes version"),
+        .trait(name: "Version", description: "JSON Version, which codes a tools version and an opaque version as their text and takes version"),
         .trait(name: "Domain"),
     ],
     dependencies: [
