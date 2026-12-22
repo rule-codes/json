@@ -1,42 +1,210 @@
 # json
 
-Use this package when you read or write JSON text in Swift and want typed errors and strict RFC 8259 parsing. Start from `JSON` to build, parse, navigate and serialize values. To decode your `Decodable` types straight from bytes, add the `JSON Standard Library Integration` product and use `JSON.decode(_:from:)`, and to encode `Encodable` types, `JSON.encode(_:options:)`; the product `JSON` itself holds no `Codable` code. Conform to `JSON.Coded` to map your own types without `Codable`. For a record, write `@Coded` from the JSON Macros product on the struct: it gives the record one coder, `X.Coder`, that reads it from the token stream and writes it as text, and makes it `JSON.Coded`. `@Named("key")` and `@Absent(value)` come from the Coder Macros product of coder, which form's `@Form` reads too, so one record can carry both macros. For newline-delimited JSON, use `JSON.ND`: `JSON.ND.lines(_:)` splits bytes you hold whole, and `JSON.ND.decoder`, a `Stream.Lines<JSON, JSON.Error>` of the package stream, reads one value on each line from a `Stream.Reader` through `Stream.Messages`. If you only need the RFC 8259 value types and the plain reader and writer of JSON text, `IETF.RFC.`8259`.Decode` and `IETF.RFC.`8259`.Encode`, use ietf-rfc-8259, which this package re-exports and reads and writes text with. If you want Foundation's `JSONEncoder` and `JSONDecoder` behind the same coder shape, add the `JSON Foundation Integration` product and use `JSON.Foundation.Coder<Value>`. To read and write an `ISO.`639`.Alpha2` (iso-639) as a JSON string, add the `JSON ISO 639` product and enable the trait `ISO_639` on this package; without the trait the product is empty. To read and write an `IETF.RFC.`3339`.DateTime` (ietf-rfc-3339) as a JSON string, add the `JSON IETF RFC 3339` product and enable the trait `IETF_RFC_3339`; for an `IETF.RFC.`5646`.Tag` (ietf-rfc-5646), a language tag, add the `JSON IETF RFC 5646` product and enable the trait `IETF_RFC_5646`. To read and write an `ISO.`8601`.DateTime` (iso-8601) as a JSON string, add the `JSON ISO 8601` product and enable the trait `ISO_8601`; its reader also takes an offset written without a colon, such as `+0000`. Without its trait each product is empty. To read and write an `ISO.`3166`.Territory` (iso-3166) as its code, add the `JSON ISO 3166` product and enable the trait `ISO_3166`; for a `Slug` (slug) as its text, add the `JSON Slug` product and enable the trait `Slug`. To read and write a `Tagged` value (tagged) as its underlying value, add the `JSON Tagged` product and enable the trait `Tagged`; without the trait the product is empty. An email address as a JSON string is in the package email, behind its trait `JSON`.
+Use this package when you read or write JSON text in Swift and want typed errors and strict RFC 8259 parsing.
 
-## Laws
+Class: composition.
 
-- Parsing follows RFC 8259 strictly. Leading zeros, a plus sign, trailing commas, single quotes, unquoted keys, unescaped control characters in strings, capitalized literals and anything after the value are all refused.
-- Nesting is limited to 512 levels by default. Parsing past the limit fails with a depth error, not a syntax error.
-- Empty or whitespace-only input is reported as `JSON.Error.emptyInput`, not as invalid syntax.
-- `JSON.Error.Located` reports the offset in UTF-8 bytes from the start of the input, not in characters.
-- A parsed number keeps its original text, and serializing writes that text back, so `1.5e10` stays `1.5e10`. An integer is read as `Int64`, then `UInt64`, then `Double`. A number too large for a finite `Double`, such as `1e999`, is refused.
-- Reading a missing key, an index out of range, or a key or index on the wrong kind of value gives `JSON.null`. Navigation never traps.
-- A parsed object keeps its members in order, repeated keys included. Looking up a repeated key, and decoding a `Decodable` type, reads its first value.
-- Encoding an `Encodable` type that writes the same key twice keeps the last value.
-- Output is compact (`layout: .compacted`) unless it is indented (`layout: .indented`). An indented layout puts each member and element on its own line, indents with two spaces by default, and writes a space after each colon. Empty arrays and objects stay on one line.
-- With `keys: .sorted`, keys are ordered by their UTF-8 bytes, not by Unicode collation.
-- Strings are written as UTF-8 without escaping non-ASCII characters. Quote, backslash and control characters are escaped, with the short form where JSON has one and a lowercase hex escape otherwise. A slash is escaped only when `escapeSlashes` is true.
-- `JSON.decode(_:from:)` checks the whole text first, as strictly as the parser. Malformed text fails even inside members the type never reads. Members the type doesn't ask for are skipped and never built.
-- Decoding never converts between strings, booleans and numbers. An integer type accepts a number with no fractional part, however it is written, so `1e2` decodes as 100. A fractional number or one out of the target's range fails as corrupted data. A number too large for `Float` fails, and one too small rounds to zero.
-- When decoding meets null where a value is required, it reports a missing value. Any other wrong kind is a type mismatch.
-- An error thrown by your own `Decodable.init(from:)` or `Encodable.encode(to:)` that isn't a decoding or encoding error is kept as the underlying error, with the coding path where it happened.
-- Encoding refuses infinite and NaN floating-point values.
-- `JSON.ND.decoder` gives one `Result<JSON, JSON.Error>` for each line. A malformed line is a failure and the stream goes on. An empty line gives nothing. A line ends at LF or CRLF; a CR just before the end of the stream is dropped too, and any other CR is part of the line, so a raw CR inside a string is a failure.
-- The last value of `JSON.ND.decoder` needs no line end. A rest at the end of the stream that does not parse throws, whether it is cut or malformed. A source that fails is reported as `Stream.Messages.Failure.below`, never as an end.
-- A number can be cut to another whole number, `12` to `1`, and still parse. Only the source can tell such a cut from a clean end.
-- A record's coder is a `JSON.Object` of one `JSON.Member` per key. It reads keys in any order, skips a key it does not name, and writes its members in the order they are declared. Neither direction builds a `JSON` value. A repeated key keeps its last value.
-- The coders of a string, a boolean, an array, a set, a value-or-null and a dictionary are `JSON.String`, `JSON.Bool`, `JSON.Array`, `JSON.Set`, `JSON.Optional` and `JSON.Dictionary`. Inside an `extension JSON` or a type nested in `JSON`, the bare names `String`, `Bool`, `Array`, `Set`, `Optional` and `Dictionary` therefore mean these coders: write `Swift::String`, `Swift::Bool`, `Swift::Array`, `Swift::Set`, `Swift::Optional` and `Swift::Dictionary` for Swift's own. `[T]`, `T?` and `[K: V]` need no change.
-- A coder states the shape of the text it reads as `shape`, a `JSON.Shape`: `string`, `boolean`, `integer`, `number`, `array` of a shape, `dictionary` of a shape, `optional` of a shape (the value or `null`), or `object` with one `JSON.Shape.Member` per key in declared order, which is required when the member has no `absent:` value. A coder that does not state one, such as one written by hand, has the shape `any`. A `JSON.Coded` type's `shape` is its coder's: the scalars, arrays, dictionaries and optionals state theirs, a `Tagged` value its underlying value's, an enum coded by its raw value the raw value's, and any other type `any` until it states one. The coder `@Coded` writes has its object's shape.
-- A key that is not in the text takes the member's `absent:` value, written `@Absent(value)` on the property; an optional property without one is `nil`. Without either, the read fails with `JSON.Error.missingKey`. Every member is written, a `nil` as `null`, unless the record says `@Coded(nulls: .omitted)`: then a `nil` member is left out, and a key that is absent or `null` reads as `nil`. A number that is not finite is refused on writing.
-- `@Coded` codes `String`, `Bool`, `Int`, `Int64` and `Double`, arrays and optionals of what it codes, dictionaries of what it codes, keyed by what it codes, and any `JSON.Coded` type through that type's own coder. A property of another type is a compile error until its type is `JSON.Coded`.
-- A key is the property's name. `@Coded(keys: .snake)` makes it snake case: an underscore goes before each capital letter that follows a lowercase letter or a digit, and before the last capital of a run of capitals that a lowercase letter follows; then all letters are lowercase. So `successURL` is `success_url`, `lineItems` is `line_items`, `line1` is `line1` and `HTTPStatus` is `http_status`. `@Named("key")` on a property names its key and wins over the record's choice.
-- A set is a JSON array. It reads an array and keeps one of each element. It writes its elements ordered by the UTF-8 bytes of their text, so one set is always written the same way.
-- A dictionary is a JSON object. Its keys are any `JSON.Coded` type written as a JSON string, such as `String` or `ISO.`639`.Alpha2`; a key written otherwise is refused on writing. It reads keys in any order, and a repeated key keeps its last value. It writes its keys ordered by the UTF-8 bytes of their value, and a key that is not a `String` by the bytes of its written text.
-- An enum with a raw value that is `JSON.Coded` is coded by its raw value when it states `JSON.Coded`; it needs no coder of its own. A raw value that names no case is refused with `JSON.Error.typeMismatch`, which names the enum and the value.
-- A `Tagged` value, with the `JSON Tagged` product, is `JSON.Coded` when its underlying value is `JSON.Coded`, and is read and written as that value.
-- A coder writes into a buffer that has room without an allocation, and reads a record of numbers, booleans and strings of up to 15 bytes without one. `JSON.Array` reads an array of up to four elements with one allocation, the array it returns. A string with an escape, a longer string and a number of more than 23 bytes allocate.
-- `@Coded` builds a record with the initializer the record declares that takes one parameter per stored property, in their order, and with the memberwise initializer where it declares none. So it codes the `Input` that `@Interface(inputConformances: ["JSON.Coded"], inputAttributes: "@Coded")` writes for a call, with one key per parameter name; the conformance is stated there because the compiler adds no extension for a type that another macro wrote, and `@Coded` adds none where the record already states it. Inside the coder a record is named by its full path, because the bare names `Input` and `Output` there mean the coder's own.
-- A `JSON.Coded` type has `json`, `init(json:)`, `init(jsonString:)`, `init(jsonBytes:)` and `from(eventDecodingJsonBytes:)`: its `JSON` value is its coder's text, parsed. A coder that throws on writing stops the program there, because `json` cannot throw.
-- `map(to:from:)` does not compile on a `JSON.Object` of two or more members with this toolchain. Write the record's coder as `@Coded` does: a struct that holds the object and calls it from `parse` and `serialize`.
-- `JSON.Foundation.Coder<Value>` uses `JSONEncoder` and `JSONDecoder` with their default settings. Parsing consumes the whole input. The underlying Foundation error is not kept.
-- `ISO.`639`.Alpha2` is a JSON string: the lowercase two-letter code. Decoding validates with the type's own initializer, so `"EN"` decodes as `en`.
-- `ISO.`639`.Alpha2(_:)` from a `JSON` fails with `Either.left` holding the `JSON.Error` when the value is not a string, and with `Either.right` holding `ISO.`639`.Alpha2.Error` when the string is invalid. Through its coder, which throws only `JSON.Error`, an invalid string is a `JSON.Error.typeMismatch` that names the text and the type's error.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/json", branch: "main")`
+- `.product(name: "JSON", package: "json")`
+- `.product(name: "JSON Standard Library Integration", package: "json")`
+- `.product(name: "JSON Macros", package: "json")`
+- `.product(name: "JSON Foundation Integration", package: "json")`
+- `.product(name: "JSON IETF RFC 3339", package: "json")`
+- `.product(name: "JSON IETF RFC 3986", package: "json")`
+- `.product(name: "JSON IETF RFC 6838", package: "json")`
+- `.product(name: "JSON IETF RFC 2183", package: "json")`
+- `.product(name: "JSON IETF RFC 4648", package: "json")`
+- `.product(name: "JSON IETF RFC 5322", package: "json")`
+- `.product(name: "JSON IETF RFC 5646", package: "json")`
+- `.product(name: "JSON ISO 639", package: "json")`
+- `.product(name: "JSON ISO 9945", package: "json")`
+- `.product(name: "JSON ISO 3166", package: "json")`
+- `.product(name: "JSON ISO 8601", package: "json")`
+- `.product(name: "JSON ISO 4217", package: "json")`
+- `.product(name: "JSON Slug", package: "json")`
+- `.product(name: "JSON CommonMark", package: "json")`
+- `.product(name: "JSON Tagged", package: "json")`
+- `.product(name: "JSON Time", package: "json")`
+- `.product(name: "JSON Text", package: "json")`
+- `.product(name: "JSON Version", package: "json")`
+- `.product(name: "JSON Domain", package: "json")`
+- `.product(name: "JSON Operation", package: "json")`
+
+## Products
+
+- `JSON` (library)
+- `JSON Standard Library Integration` (library)
+- `JSON Macros` (library)
+- `JSON Foundation Integration` (library)
+- `JSON IETF RFC 3339` (library)
+- `JSON IETF RFC 3986` (library)
+- `JSON IETF RFC 6838` (library)
+- `JSON IETF RFC 2183` (library)
+- `JSON IETF RFC 4648` (library)
+- `JSON IETF RFC 5322` (library)
+- `JSON IETF RFC 5646` (library)
+- `JSON ISO 639` (library)
+- `JSON ISO 9945` (library)
+- `JSON ISO 3166` (library)
+- `JSON ISO 8601` (library)
+- `JSON ISO 4217` (library)
+- `JSON Slug` (library)
+- `JSON CommonMark` (library)
+- `JSON Tagged` (library)
+- `JSON Time` (library)
+- `JSON Text` (library)
+- `JSON Version` (library)
+- `JSON Domain` (library)
+- `JSON Operation` (library)
+
+## Traits
+
+- `IETF_RFC_2183`
+- `IETF_RFC_6838`
+- `IETF_RFC_3339`
+- `IETF_RFC_3986`
+- `IETF_RFC_4648`
+- `IETF_RFC_5322`
+- `IETF_RFC_5646`
+- `ISO_639`
+- `ISO_3166`
+- `ISO_4217`
+- `ISO_8601`
+- `ISO_9945`
+- `Macros`
+- `Operation`
+- `Slug`
+- `CommonMark`
+- `Tagged`
+- `Time`
+- `Text`
+- `Version`
+- `Domain`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### JSON
+
+- `JSON` (struct)
+- `JSON.Array` (struct)
+- `JSON.Array.Buffer` (typealias)
+- `JSON.Array.Failure` (typealias)
+- `JSON.Array.Input` (typealias)
+- `JSON.Array.Output` (typealias)
+- `JSON.Bool` (struct)
+- `JSON.Bool.Buffer` (typealias)
+- `JSON.Bool.Failure` (typealias)
+- `JSON.Bool.Input` (typealias)
+- `JSON.Bool.Output` (typealias)
+- `JSON.Choice` (struct)
+- `JSON.Choice.Buffer` (typealias)
+- `JSON.Choice.Failure` (typealias)
+- `JSON.Choice.Input` (typealias)
+- `JSON.Choice.Output` (typealias)
+- `JSON.Coded` (protocol)
+- `JSON.Coder` (struct)
+- `JSON.Coder.Buffer` (typealias)
+- `JSON.Coder.Failure` (typealias)
+- `JSON.Coder.Input` (typealias)
+- `JSON.Coder.Output` (typealias)
+- `JSON.Coding` (protocol)
+- `JSON.Count` (struct)
+- `JSON.Count.Buffer` (typealias)
+- `JSON.Count.Failure` (typealias)
+- `JSON.Count.Input` (typealias)
+- `JSON.Count.Output` (typealias)
+- `JSON.Decode` (enum)
+- `JSON.Dictionary` (struct)
+- `JSON.Dictionary.Buffer` (typealias)
+- `JSON.Dictionary.Failure` (typealias)
+- `JSON.Dictionary.Input` (typealias)
+- `JSON.Dictionary.Output` (typealias)
+- `JSON.Encode` (enum)
+- `JSON.Error` (enum)
+- `JSON.Error.Located` (struct)
+- `JSON.Layout` (enum)
+- `JSON.Located` (struct)
+- `JSON.Member` (struct)
+- `JSON.ND` (enum)
+- `JSON.Number` (struct)
+- `JSON.Number.Buffer` (typealias)
+- `JSON.Number.Failure` (typealias)
+- `JSON.Number.Input` (typealias)
+- `JSON.Number.Output` (typealias)
+- `JSON.Numeric` (protocol)
+- `JSON.Object` (struct)
+- `JSON.Object.Buffer` (typealias)
+- `JSON.Object.Failure` (typealias)
+- `JSON.Object.Input` (typealias)
+- `JSON.Object.Output` (typealias)
+- `JSON.Optional` (struct)
+- `JSON.Optional.Buffer` (typealias)
+- `JSON.Optional.Failure` (typealias)
+- `JSON.Optional.Input` (typealias)
+- `JSON.Optional.Output` (typealias)
+- `JSON.Order` (enum)
+- `JSON.Parse` (struct)
+- `JSON.Path` (struct)
+- `JSON.Path.Step` (enum)
+- `JSON.Prepared` (struct)
+- `JSON.Raw` (struct)
+- `JSON.Raw.Buffer` (typealias)
+- `JSON.Raw.Failure` (typealias)
+- `JSON.Raw.Input` (typealias)
+- `JSON.Raw.Output` (typealias)
+- `JSON.Set` (struct)
+- `JSON.Set.Buffer` (typealias)
+- `JSON.Set.Failure` (typealias)
+- `JSON.Set.Input` (typealias)
+- `JSON.Set.Output` (typealias)
+- `JSON.Shape` (enum)
+- `JSON.Shape.Member` (struct)
+- `JSON.Span` (enum)
+- `JSON.Span.Stream` (struct)
+- `JSON.Span.Stream.Token` (typealias)
+- `JSON.String` (struct)
+- `JSON.String.Buffer` (typealias)
+- `JSON.String.Failure` (typealias)
+- `JSON.String.Input` (typealias)
+- `JSON.String.Output` (typealias)
+- `JSON.Tree` (struct)
+- `JSON.Tree.Buffer` (typealias)
+- `JSON.Tree.Failure` (typealias)
+- `JSON.Tree.Input` (typealias)
+- `JSON.Tree.Output` (typealias)
+
+### JSON_Foundation_Integration
+
+- `JSON.Foundation` (enum)
+- `JSON.Foundation.Coder` (struct)
+- `JSON.Foundation.Coder.Buffer` (typealias)
+- `JSON.Foundation.Coder.Failure` (typealias)
+- `JSON.Foundation.Coder.Input` (typealias)
+- `JSON.Foundation.Coder.Output` (typealias)
+- `JSON.Foundation.Error` (enum)
+
+### JSON_Macros
+
+- `Coded(keys:nulls:)` (macro)
+
+### JSON_Macros_Implementation
+
+- `Macro` (enum)
+
+### JSON_Operation
+
+- `JSON.Service` (enum)
+- `JSON.Service.Outcome` (enum)
+- `JSON.Service.Returning` (protocol)
