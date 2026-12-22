@@ -169,7 +169,6 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
-                .product(name: "Byte", package: "byte"),
             ]
         ),
         .target(
