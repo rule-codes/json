@@ -13,7 +13,7 @@
             do throws(IETF.RFC.`5322`.DateTime.Error) {
                 try IETF.RFC.`5322`.DateTime.Coder<ArraySlice<Byte>, [Byte]>().serialize(copy value, into: &bytes)
             } catch {
-                preconditionFailure("an RFC 5322 date-time did not serialize: \(error)")
+                preconditionFailure()
             }
             return String(decoding: bytes.map { $0.bitPattern }, as: UTF8.self)
         }

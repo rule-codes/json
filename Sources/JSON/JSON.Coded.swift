@@ -16,7 +16,7 @@ extension JSON.Coded {
         do throws(JSON.Error) {
             return try Self.coder.json(value)
         } catch {
-            preconditionFailure("\(Self.self).coder wrote no JSON value: \(error)")
+            preconditionFailure()
         }
     }
 

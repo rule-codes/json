@@ -2,7 +2,7 @@ public import IETF_RFC_8259
 
 extension JSON.Error {
 
-    @frozen public struct Located: Swift.Error, Sendable, Hashable {
+    @frozen public struct Located: Swift.Error, Hashable {
 
         public let error: JSON.Error
 

@@ -50,3 +50,6 @@ extension JSON.Choice: JSON.Coding {
         .string((copy output).description)
     }
 }
+
+extension JSON.Choice: Swift.Equatable where Value: Swift.Equatable {}
+extension JSON.Choice: Swift.Hashable where Value: Swift.Hashable {}

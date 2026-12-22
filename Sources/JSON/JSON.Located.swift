@@ -12,3 +12,6 @@ extension JSON {
         }
     }
 }
+
+extension JSON.Located: Swift.Equatable {}
+extension JSON.Located: Swift.Hashable {}

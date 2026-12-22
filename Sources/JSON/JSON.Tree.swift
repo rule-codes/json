@@ -2,7 +2,7 @@ import Coder
 
 extension JSON {
 
-    @frozen public struct Tree: Sendable {
+    @frozen public struct Tree {
         @inlinable
         public init() {}
     }
@@ -40,3 +40,6 @@ extension JSON: JSON.Coded {
     @inlinable
     public static var coder: JSON.Tree { JSON.Tree() }
 }
+
+extension JSON.Tree: Swift.Equatable {}
+extension JSON.Tree: Swift.Hashable {}

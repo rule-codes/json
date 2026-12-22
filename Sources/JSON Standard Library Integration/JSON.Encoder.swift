@@ -60,7 +60,8 @@ extension JSON.Encoder {
             )
         }
         let text = Swift::String(value)
-        return .number(IETF.RFC.`8259`.Number(Double(text) ?? Double(value), original: .init(utf8: text)))
+        let number = if let parsed = Double(text) { parsed } else { Double(value) }
+        return .number(IETF.RFC.`8259`.Number(number, original: .init(utf8: text)))
     }
 }
 

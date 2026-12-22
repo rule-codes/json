@@ -363,11 +363,6 @@
         }
 
         @Test
-        func `JSON.parse(_:) reads bytes`() {
-            Self.record("JSON.parse(_: Bytes)", expected: 0) { do { Benchmark.consume(try JSON.parse(Self.trueText)) } catch {} }
-        }
-
-        @Test
         func `JSON.Parse.callAsFunction(_:) reads text`() {
             Self.record("JSON.Parse.callAsFunction(_: Swift::String)", expected: 0) { do { Benchmark.consume(try JSON.parse("true")) } catch {} }
         }

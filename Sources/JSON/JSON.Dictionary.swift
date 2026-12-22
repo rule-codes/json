@@ -59,7 +59,7 @@ extension JSON.Dictionary: JSON.Coding {
         var separator = UInt8(ascii: "{")
         if Key.Output.self == Swift::String.self {
             let sorted = (copy output).sorted {
-                ($0.key as? Swift::String ?? "").utf8.lexicographicallyPrecedes(($1.key as? Swift::String ?? "").utf8)
+                String(describing: $0.key).utf8.lexicographicallyPrecedes(String(describing: $1.key).utf8)
             }
             for (name, element) in sorted {
                 buffer.append(separator)

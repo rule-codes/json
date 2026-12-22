@@ -114,3 +114,6 @@ internal func _offset(of error: IETF.RFC.`8259`.Error) -> Text.Position {
     case .trailingContent(let pos): return pos.offset
     }
 }
+
+extension JSON.Parse: Swift.Equatable {}
+extension JSON.Parse: Swift.Hashable {}

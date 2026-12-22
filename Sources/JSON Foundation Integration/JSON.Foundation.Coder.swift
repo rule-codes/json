@@ -38,3 +38,6 @@ extension JSON.Foundation.Coder: Coder::Coding {
         }
     }
 }
+
+extension JSON.Foundation.Coder: Swift.Equatable where Value: Swift.Equatable {}
+extension JSON.Foundation.Coder: Swift.Hashable where Value: Swift.Hashable {}

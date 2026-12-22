@@ -2,7 +2,7 @@ import Coder
 
 extension JSON {
 
-    @frozen public struct Count: Sendable {
+    @frozen public struct Count {
         @inlinable
         public init() {}
     }
@@ -44,3 +44,6 @@ extension Cardinal: JSON.Coded {
     @inlinable
     public static var coder: JSON.Count { JSON.Count() }
 }
+
+extension JSON.Count: Swift.Equatable {}
+extension JSON.Count: Swift.Hashable {}

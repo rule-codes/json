@@ -63,3 +63,6 @@ extension IETF.RFC.`8259`.Value {
     @inlinable
     public static var coder: JSON.Coder { JSON.Coder() }
 }
+
+extension JSON.Coder: Swift.Equatable {}
+extension JSON.Coder: Swift.Hashable {}

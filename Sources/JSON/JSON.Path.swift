@@ -1,5 +1,5 @@
 extension JSON {
-    @frozen public struct Path: Hashable, Sendable {
+    @frozen public struct Path: Hashable {
         public var steps: [Step]
 
         @inlinable

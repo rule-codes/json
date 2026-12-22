@@ -1,7 +1,7 @@
 import IETF_RFC_8259
 
 @dynamicMemberLookup
-@frozen public struct JSON: Sendable, Hashable {
+@frozen public struct JSON: Hashable {
 
     @usableFromInline
     internal var raw: IETF.RFC.`8259`.Value
@@ -162,17 +162,6 @@ extension JSON {
             throw JSON.Error(error)
         }
     }
-
-    @inlinable
-    public static func parse<Bytes>(_ bytes: Bytes) throws(JSON.Error) -> JSON
-    where Bytes: Swift.Collection<Byte>, Bytes: Sendable, Bytes.Index: Sendable {
-        do throws(IETF.RFC.`8259`.Error) {
-            let value = try JSON.Decode.parse(bytes)
-            return JSON(value)
-        } catch {
-            throw JSON.Error(error)
-        }
-    }
 }
 
 extension JSON {
@@ -185,9 +174,7 @@ extension JSON {
         do throws(IETF.RFC.`8259`.Encode.Error) {
             try encoder.encode(raw, into: &bytes)
         } catch {
-            preconditionFailure(
-                "JSON encoding exceeded maximum depth despite non-throwing contract: \(error)"
-            )
+            preconditionFailure()
         }
         return Swift::String(decoding: bytes, as: UTF8.self)
     }
@@ -200,9 +187,7 @@ extension JSON {
         do throws(IETF.RFC.`8259`.Encode.Error) {
             try encoder.encode(raw, into: &bytes)
         } catch {
-            preconditionFailure(
-                "JSON encoding exceeded maximum depth despite non-throwing contract: \(error)"
-            )
+            preconditionFailure()
         }
         return bytes
     }

@@ -3,7 +3,7 @@ public import IETF_RFC_8259
 
 extension JSON {
 
-    @frozen public struct Number<Value: JSON.Numeric>: Sendable {
+    @frozen public struct Number<Value: JSON.Numeric> {
         @inlinable
         public init() {}
     }
@@ -126,3 +126,6 @@ extension Double: JSON.Numeric {
         number.double
     }
 }
+
+extension JSON.Number: Swift.Equatable where Value: Swift.Equatable {}
+extension JSON.Number: Swift.Hashable where Value: Swift.Hashable {}

@@ -2,7 +2,7 @@ import Coder
 
 extension JSON {
 
-    @frozen public struct String: Sendable {
+    @frozen public struct String {
         @inlinable
         public init() {}
     }
@@ -44,3 +44,6 @@ extension JSON.String: JSON.Coding {
         return value
     }
 }
+
+extension JSON.String: Swift.Equatable {}
+extension JSON.String: Swift.Hashable {}
