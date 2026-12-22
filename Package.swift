@@ -29,6 +29,7 @@ let package = Package(
         .library(name: "JSON IETF RFC 5646", targets: ["JSON IETF RFC 5646"]),
         .library(name: "JSON ISO 639", targets: ["JSON ISO 639"]),
         .library(name: "JSON ISO 9945", targets: ["JSON ISO 9945"]),
+        .library(name: "JSON Microsoft Windows 32", targets: ["JSON Microsoft Windows 32"]),
         .library(name: "JSON ISO 3166", targets: ["JSON ISO 3166"]),
         .library(name: "JSON ISO 8601", targets: ["JSON ISO 8601"]),
         .library(name: "JSON ISO 4217", targets: ["JSON ISO 4217"]),
@@ -54,6 +55,7 @@ let package = Package(
         .trait(name: "ISO_4217"),
         .trait(name: "ISO_8601"),
         .trait(name: "ISO_9945", description: "JSON ISO 9945, which codes a file name as its text"),
+        .trait(name: "Microsoft_Windows_32", description: "JSON Microsoft Windows 32, which codes a Windows file name as its text"),
         .trait(name: "Macros", description: "JSON Macros, which take swift-syntax"),
         .trait(name: "Operation", description: "JSON Operation, which takes operation"),
         .trait(name: "Slug"),
@@ -102,6 +104,11 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-8601", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-9945", branch: "main", traits: ["File"]),
+        .package(
+            url: "https://github.com/rule-codes/microsoft-windows-32",
+            branch: "main",
+            traits: [.trait(name: "File", condition: .when(traits: ["Microsoft_Windows_32"]))]
+        ),
         .package(url: "https://github.com/rule-codes/ietf-rfc-2183", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6838", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
@@ -277,6 +284,14 @@ let package = Package(
                 .target(name: "JSON"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["ISO_9945"])),
                 .product(name: "ISO 9945 Kernel File", package: "iso-9945", condition: .when(traits: ["ISO_9945"])),
+            ]
+        ),
+        .target(
+            name: "JSON Microsoft Windows 32",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Microsoft_Windows_32"])),
+                .product(name: "Microsoft Windows 32 Kernel File", package: "microsoft-windows-32", condition: .when(traits: ["Microsoft_Windows_32"])),
             ]
         ),
         .target(
@@ -500,6 +515,15 @@ let package = Package(
                 .target(name: "JSON ISO 9945"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["ISO_9945"])),
                 .product(name: "ISO 9945 Kernel File", package: "iso-9945", condition: .when(traits: ["ISO_9945"])),
+            ]
+        ),
+        .testTarget(
+            name: "JSON Microsoft Windows 32 Tests",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON Microsoft Windows 32"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Microsoft_Windows_32"])),
+                .product(name: "Microsoft Windows 32 Kernel File", package: "microsoft-windows-32", condition: .when(traits: ["Microsoft_Windows_32"])),
             ]
         ),
         .testTarget(

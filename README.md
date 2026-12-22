@@ -22,6 +22,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "JSON IETF RFC 5646", package: "json")`
 - `.product(name: "JSON ISO 639", package: "json")`
 - `.product(name: "JSON ISO 9945", package: "json")`
+- `.product(name: "JSON Microsoft Windows 32", package: "json")`
 - `.product(name: "JSON ISO 3166", package: "json")`
 - `.product(name: "JSON ISO 8601", package: "json")`
 - `.product(name: "JSON ISO 4217", package: "json")`
@@ -49,6 +50,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `JSON IETF RFC 5646` (library)
 - `JSON ISO 639` (library)
 - `JSON ISO 9945` (library)
+- `JSON Microsoft Windows 32` (library)
 - `JSON ISO 3166` (library)
 - `JSON ISO 8601` (library)
 - `JSON ISO 4217` (library)
@@ -75,6 +77,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ISO_4217`
 - `ISO_8601`
 - `ISO_9945`
+- `Microsoft_Windows_32`
 - `Macros`
 - `Operation`
 - `Slug`
