@@ -23,7 +23,10 @@ extension JSON.Object: JSON.Coding {
 
     @inlinable
     public var shape: JSON.Shape {
+        var count = 0
+        for _ in repeat each self.members { count += 1 }
         var members: [JSON.Shape.Member] = []
+        members.reserveCapacity(count)
         for member in repeat each self.members {
             members.append(JSON.Shape.Member(key: member.key, shape: member.value.shape, isRequired: member.absent == nil, description: member.description))
         }
