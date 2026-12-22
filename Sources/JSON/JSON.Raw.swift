@@ -26,7 +26,11 @@ extension JSON.Raw: JSON.Coding {
 
     @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Value {
-        let raw = try underlying.parse(&input)
+        try value(underlying.parse(&input))
+    }
+
+    @inlinable
+    internal func value(_ raw: Value.RawValue) throws(JSON.Error) -> Value {
         guard let value = Value(rawValue: raw) else {
             throw .typeMismatch(expected: "\(Value.self)", got: "\(raw)")
         }
@@ -36,6 +40,16 @@ extension JSON.Raw: JSON.Coding {
     @inlinable
     public func serialize(_ output: borrowing Value, into buffer: inout [UInt8]) throws(JSON.Error) {
         try underlying.serialize(Value.raw(copy output), into: &buffer)
+    }
+
+    @inlinable
+    public func json(_ output: borrowing Value) throws(JSON.Error) -> JSON {
+        try underlying.json(Value.raw(copy output))
+    }
+
+    @inlinable
+    public func parse(json: JSON) throws(JSON.Error) -> Value {
+        try value(underlying.parse(json: json))
     }
 }
 

@@ -198,6 +198,7 @@
                 let nested = Nested(inner: Single(value: "one"), items: [], last: Single(value: "z"))
                 #expect(Nested.serialize(nested)["inner"]["value"] == "one")
                 #expect(try Nested.deserialize(Nested.serialize(nested)) == nested)
+                #expect(Nested.serialize(nested) == (try JSON.parse(String(decoding: try Nested.coder.serialize(nested), as: UTF8.self))))
             }
 
             @Test

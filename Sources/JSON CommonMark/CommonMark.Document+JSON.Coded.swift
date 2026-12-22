@@ -6,7 +6,7 @@
     extension CommonMark.Document: JSON.Coded {
 
         @usableFromInline
-        internal static func parsed(_ text: String) throws(JSON.Error) -> CommonMark.Document {
+        internal static func parsed(_ text: consuming String) throws(JSON.Error) -> CommonMark.Document {
             CommonMark.Document(CommonMark.Parser().parse(text))
         }
 

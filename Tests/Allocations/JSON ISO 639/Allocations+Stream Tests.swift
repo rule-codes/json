@@ -25,7 +25,7 @@
 
         @Test
         func `ISO.639.Alpha2.coder makes the JSON coder`() {
-            Self.record("ISO.`639`.Alpha2.coder", expected: 1) { Benchmark.consume(ISO.`639`.Alpha2.coder) }
+            Self.record("ISO.`639`.Alpha2.coder", expected: 0) { Benchmark.consume(ISO.`639`.Alpha2.coder) }
         }
     }
 #endif

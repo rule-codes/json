@@ -30,9 +30,12 @@ extension JSON.Count: JSON.Coding {
 
     @inlinable
     public func serialize(_ output: borrowing Cardinal, into buffer: inout [UInt8]) throws(JSON.Error) {
-        let value = copy output
-        let number = IETF.RFC.`8259`.Number(UInt64(value.rawValue), original: .init(utf8: value.description))
-        JSON.Encode.encode(.number(number), into: &buffer)
+        JSON.Encode.encode(try json(output).value, into: &buffer)
+    }
+
+    @inlinable
+    public func json(_ output: borrowing Cardinal) throws(JSON.Error) -> JSON {
+        .number(UInt(copy output))
     }
 }
 

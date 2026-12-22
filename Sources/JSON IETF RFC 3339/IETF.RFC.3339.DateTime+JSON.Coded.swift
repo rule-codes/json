@@ -6,9 +6,9 @@
     extension IETF.RFC.`3339`.DateTime: JSON.Coded {
 
         @usableFromInline
-        internal static func validated(_ text: String) throws(JSON.Error) -> IETF.RFC.`3339`.DateTime {
+        internal static func validated(_ text: consuming String) throws(JSON.Error) -> IETF.RFC.`3339`.DateTime {
             do throws(IETF.RFC.`3339`.DateTime.Error) {
-                return try IETF.RFC.`3339`.DateTime(text)
+                return try IETF.RFC.`3339`.DateTime(copy text)
             } catch {
                 throw .typeMismatch(expected: "RFC 3339 date-time", got: "\"\(text)\" (\(error))")
             }

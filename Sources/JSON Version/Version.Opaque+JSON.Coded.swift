@@ -6,7 +6,7 @@
     extension Version.Opaque: JSON.Coded {
 
         @usableFromInline
-        internal static func opaque(_ text: String) throws(JSON.Error) -> Version.Opaque {
+        internal static func opaque(_ text: consuming String) throws(JSON.Error) -> Version.Opaque {
             Version.Opaque(text)
         }
 

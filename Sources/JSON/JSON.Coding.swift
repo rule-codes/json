@@ -1,4 +1,5 @@
 public import Coder
+public import IETF_RFC_8259
 
 extension JSON {
 
@@ -12,6 +13,10 @@ extension JSON {
         func omits(_ output: borrowing Output) -> Swift::Bool
 
         var shape: JSON.Shape { get }
+
+        func json(_ output: borrowing Output) throws(JSON.Error) -> JSON
+
+        func parse(json: JSON) throws(JSON.Error) -> Output
     }
 }
 
@@ -40,5 +45,31 @@ extension JSON.Coding {
     public func parse(_ text: Swift::String) throws(JSON.Error) -> Output {
         let bytes = text.utf8.map { Byte($0) }
         return try parse(bytes.span)
+    }
+}
+
+extension JSON.Coding {
+
+    @inlinable
+    public func json(_ output: borrowing Output) throws(JSON.Error) -> JSON {
+        var text: [UInt8] = []
+        try serialize(output, into: &text)
+        do throws(IETF.RFC.`8259`.Error) {
+            return JSON(
+                try text.span.bytes { (bytes: borrowing Swift::Span<Byte>) throws(IETF.RFC.`8259`.Error) in
+                    try JSON.Decode.Implementation.parse(bytes, depth: 512)
+                }
+            )
+        } catch {
+            throw JSON.Error(error)
+        }
+    }
+
+    @inlinable
+    public func parse(json: JSON) throws(JSON.Error) -> Output {
+        let text = JSON.Encode.encode(json.value)
+        return try text.span.bytes { (bytes: borrowing Swift::Span<Byte>) throws(JSON.Error) in
+            try parse(bytes)
+        }
     }
 }

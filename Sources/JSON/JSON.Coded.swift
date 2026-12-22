@@ -14,18 +14,15 @@ extension JSON.Coded {
     @inlinable
     public static func serialize(_ value: Self) -> JSON {
         do throws(JSON.Error) {
-            var bytes: [UInt8] = []
-            try Self.coder.serialize(value, into: &bytes)
-            return try JSON.parse(bytes.map { Byte($0) })
+            return try Self.coder.json(value)
         } catch {
-            preconditionFailure("\(Self.self).coder wrote text that is not JSON: \(error)")
+            preconditionFailure("\(Self.self).coder wrote no JSON value: \(error)")
         }
     }
 
     @inlinable
     public static func deserialize(_ json: JSON) throws(JSON.Error) -> Self {
-        let bytes = json.serialize(as: [UInt8].self).map { Byte($0) }
-        return try Self.coder.parse(bytes.span)
+        try Self.coder.parse(json: json)
     }
 
     @inlinable

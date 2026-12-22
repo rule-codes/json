@@ -109,6 +109,10 @@
                           public func serialize(_ output: borrowing Entry, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
                               try object.serialize((output.title, output.count, output.tags, output.note, output.done, output.owner), into: &buffer)
                           }
+
+                          public func json(_ output: borrowing Entry) throws(JSON.Error) -> JSON {
+                              try object.json((output.title, output.count, output.tags, output.note, output.done, output.owner))
+                          }
                       }
 
                       public static var coder: Self.Coder {
@@ -167,6 +171,10 @@
                               func serialize(_ output: borrowing Library.Find.Input, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
                                   try object.serialize(output.title, into: &buffer)
                               }
+
+                              func json(_ output: borrowing Library.Find.Input) throws(JSON.Error) -> JSON {
+                                  try object.json(output.title)
+                              }
                           }
 
                           static var coder: Self.Coder {
@@ -220,6 +228,10 @@
                           func serialize(_ output: borrowing Part, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
                               try object.serialize((output.body, output.size, output.extra), into: &buffer)
                           }
+
+                          func json(_ output: borrowing Part) throws(JSON.Error) -> JSON {
+                              try object.json((output.body, output.size, output.extra))
+                          }
                       }
 
                       static var coder: Self.Coder {
@@ -264,6 +276,10 @@
 
                           func serialize(_ output: borrowing Names, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
                               try object.serialize(output.byLanguage, into: &buffer)
+                          }
+
+                          func json(_ output: borrowing Names) throws(JSON.Error) -> JSON {
+                              try object.json(output.byLanguage)
                           }
                       }
 
@@ -321,6 +337,10 @@
 
                           func serialize(_ output: borrowing Firm, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
                               try object.serialize((output.operator, output.site), into: &buffer)
+                          }
+
+                          func json(_ output: borrowing Firm) throws(JSON.Error) -> JSON {
+                              try object.json((output.operator, output.site))
                           }
                       }
 
@@ -382,6 +402,10 @@
 
                           func serialize(_ output: borrowing Session, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
                               try object.serialize((output.successURL, output.lineItems, output.line1, output.metadata, output.customerEmail, output.link), into: &buffer)
+                          }
+
+                          func json(_ output: borrowing Session) throws(JSON.Error) -> JSON {
+                              try object.json((output.successURL, output.lineItems, output.line1, output.metadata, output.customerEmail, output.link))
                           }
                       }
 

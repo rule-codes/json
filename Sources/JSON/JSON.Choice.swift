@@ -44,4 +44,9 @@ extension JSON.Choice: JSON.Coding {
     public func serialize(_ output: borrowing Value, into buffer: inout [UInt8]) throws(JSON.Error) {
         JSON.Encode.encode(.string((copy output).description), into: &buffer)
     }
+
+    @inlinable
+    public func json(_ output: borrowing Value) throws(JSON.Error) -> JSON {
+        .string((copy output).description)
+    }
 }

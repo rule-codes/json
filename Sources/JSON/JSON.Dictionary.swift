@@ -1,4 +1,5 @@
 public import Coder
+public import IETF_RFC_8259
 
 extension JSON {
 
@@ -89,5 +90,20 @@ extension JSON.Dictionary: JSON.Coding {
         }
         if separator == UInt8(ascii: "{") { buffer.append(separator) }
         buffer.append(UInt8(ascii: "}"))
+    }
+
+    @inlinable
+    public func json(_ output: borrowing [Key.Output: Value.Output]) throws(JSON.Error) -> JSON {
+        var members: [(key: Swift::String, value: IETF.RFC.`8259`.Value)] = []
+        members.reserveCapacity(output.count)
+        for (name, element) in copy output {
+            let name = try key.json(name)
+            guard let text = name.value.string else {
+                throw .typeMismatch(expected: "a key written as a string", got: name.typeName)
+            }
+            members.append((key: text, value: try value.json(element).value))
+        }
+        members.sort { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }
+        return JSON(.object(IETF.RFC.`8259`.Object(members)))
     }
 }

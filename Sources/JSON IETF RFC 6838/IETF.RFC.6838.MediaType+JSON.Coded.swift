@@ -6,9 +6,9 @@
     extension IETF.RFC.`6838`.MediaType: JSON.Coded {
 
         @usableFromInline
-        internal static func validated(_ text: String) throws(JSON.Error) -> IETF.RFC.`6838`.MediaType {
+        internal static func validated(_ text: consuming String) throws(JSON.Error) -> IETF.RFC.`6838`.MediaType {
             do throws(IETF.RFC.`6838`.MediaType.Error) {
-                return try IETF.RFC.`6838`.MediaType(text)
+                return try IETF.RFC.`6838`.MediaType(copy text)
             } catch {
                 throw .typeMismatch(expected: "RFC 6838 media type", got: "\"\(text)\" (\(error))")
             }

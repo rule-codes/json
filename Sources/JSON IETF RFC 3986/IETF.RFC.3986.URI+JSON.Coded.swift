@@ -6,9 +6,9 @@
     extension IETF.RFC.`3986`.URI: JSON.Coded {
 
         @usableFromInline
-        internal static func validated(_ text: String) throws(JSON.Error) -> IETF.RFC.`3986`.URI {
+        internal static func validated(_ text: consuming String) throws(JSON.Error) -> IETF.RFC.`3986`.URI {
             do throws(IETF.RFC.`3986`.Error) {
-                return try IETF.RFC.`3986`.URI(text)
+                return try IETF.RFC.`3986`.URI(copy text)
             } catch {
                 throw .typeMismatch(expected: "RFC 3986 URI", got: "\"\(text)\" (\(error))")
             }

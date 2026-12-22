@@ -6,9 +6,9 @@
     extension IETF.RFC.`5646`.Tag: JSON.Coded {
 
         @usableFromInline
-        internal static func validated(_ text: String) throws(JSON.Error) -> IETF.RFC.`5646`.Tag {
+        internal static func validated(_ text: consuming String) throws(JSON.Error) -> IETF.RFC.`5646`.Tag {
             do throws(IETF.RFC.`5646`.Error) {
-                return try IETF.RFC.`5646`.Tag(text)
+                return try IETF.RFC.`5646`.Tag(copy text)
             } catch {
                 throw .typeMismatch(expected: "RFC 5646 language tag", got: "\"\(text)\" (\(error))")
             }

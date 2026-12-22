@@ -1,4 +1,5 @@
 public import Coder
+public import IETF_RFC_8259
 
 extension JSON {
 
@@ -60,5 +61,14 @@ extension JSON.Member {
         JSON.Encode.encode(.string(key), into: &buffer)
         buffer.append(UInt8(ascii: ":"))
         try value.serialize(output, into: &buffer)
+    }
+
+    @inlinable
+    internal func write(
+        _ output: borrowing Value.Output,
+        into members: inout [(key: Swift::String, value: IETF.RFC.`8259`.Value)]
+    ) throws(JSON.Error) {
+        guard !value.omits(output) else { return }
+        members.append((key: key, value: try value.json(output).value))
     }
 }

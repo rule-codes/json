@@ -6,9 +6,9 @@
     extension ISO.`4217`.Code: JSON.Coded {
 
         @usableFromInline
-        internal static func validated(_ text: String) throws(JSON.Error) -> ISO.`4217`.Code {
+        internal static func validated(_ text: consuming String) throws(JSON.Error) -> ISO.`4217`.Code {
             do throws(ISO.`4217`.Code.Error) {
-                return try ISO.`4217`.Code(text)
+                return try ISO.`4217`.Code(copy text)
             } catch {
                 throw .typeMismatch(expected: "ISO 4217 currency code", got: "\"\(text)\" (\(error))")
             }

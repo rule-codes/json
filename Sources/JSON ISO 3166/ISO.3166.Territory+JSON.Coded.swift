@@ -6,9 +6,9 @@
     extension ISO.`3166`.Territory: JSON.Coded {
 
         @usableFromInline
-        internal static func validated(_ text: String) throws(JSON.Error) -> ISO.`3166`.Territory {
+        internal static func validated(_ text: consuming String) throws(JSON.Error) -> ISO.`3166`.Territory {
             do throws(ISO.`3166`.Territory.Error) {
-                return try ISO.`3166`.Territory(text)
+                return try ISO.`3166`.Territory(copy text)
             } catch {
                 throw .typeMismatch(expected: "ISO 3166 territory", got: "\"\(text)\" (\(error))")
             }

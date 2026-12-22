@@ -24,9 +24,9 @@
     extension ISO.`639`.Alpha2: JSON.Coded {
 
         @usableFromInline
-        internal static func validated(_ text: String) throws(JSON.Error) -> ISO.`639`.Alpha2 {
+        internal static func validated(_ text: consuming String) throws(JSON.Error) -> ISO.`639`.Alpha2 {
             do throws(ISO.`639`.Alpha2.Error) {
-                return try ISO.`639`.Alpha2(text)
+                return try ISO.`639`.Alpha2(copy text)
             } catch {
                 throw .typeMismatch(expected: "ISO 639-1 language code", got: "\"\(text)\" (\(error))")
             }

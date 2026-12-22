@@ -6,9 +6,9 @@
     extension Domain: JSON.Coded {
 
         @usableFromInline
-        internal static func validated(_ text: String) throws(JSON.Error) -> Domain {
+        internal static func validated(_ text: consuming String) throws(JSON.Error) -> Domain {
             do throws(Domain.Error) {
-                return try Domain(text)
+                return try Domain(copy text)
             } catch {
                 throw .typeMismatch(expected: "domain name", got: "\"\(text)\"")
             }

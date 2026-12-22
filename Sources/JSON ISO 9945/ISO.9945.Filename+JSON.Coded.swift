@@ -6,9 +6,9 @@
     extension ISO.`9945`.Filename {
 
         @usableFromInline
-        internal static func validated(_ text: Swift::String) throws(JSON.Error) -> ISO.`9945`.Filename {
+        internal static func validated(_ text: consuming Swift::String) throws(JSON.Error) -> ISO.`9945`.Filename {
             do throws(ISO.`9945`.Filename.Error) {
-                return try ISO.`9945`.Filename(text)
+                return try ISO.`9945`.Filename(copy text)
             } catch {
                 throw .typeMismatch(expected: "file name", got: "\"\(text)\" (\(error))")
             }

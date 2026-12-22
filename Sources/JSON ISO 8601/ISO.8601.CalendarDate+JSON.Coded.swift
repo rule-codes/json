@@ -6,8 +6,8 @@
     extension ISO.`8601`.CalendarDate: JSON.Coded {
 
         @usableFromInline
-        internal static func validated(_ text: String) throws(JSON.Error) -> ISO.`8601`.CalendarDate {
-            guard let date = ISO.`8601`.CalendarDate(extended: text) else {
+        internal static func validated(_ text: consuming String) throws(JSON.Error) -> ISO.`8601`.CalendarDate {
+            guard let date = ISO.`8601`.CalendarDate(extended: copy text) else {
                 throw .typeMismatch(expected: "ISO 8601 calendar date (yyyy-mm-dd)", got: "\"\(text)\"")
             }
             return date

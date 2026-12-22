@@ -6,9 +6,9 @@
     extension Microsoft.Windows32.Component {
 
         @usableFromInline
-        internal static func validated(_ text: Swift::String) throws(JSON.Error) -> Microsoft.Windows32.Component {
+        internal static func validated(_ text: consuming Swift::String) throws(JSON.Error) -> Microsoft.Windows32.Component {
             do throws(Microsoft.Windows32.Component.Error) {
-                return try Microsoft.Windows32.Component(text)
+                return try Microsoft.Windows32.Component(copy text)
             } catch {
                 throw .typeMismatch(expected: "file name", got: "\"\(text)\" (\(error))")
             }

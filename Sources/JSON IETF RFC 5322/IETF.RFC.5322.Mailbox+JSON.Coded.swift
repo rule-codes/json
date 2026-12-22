@@ -6,9 +6,9 @@
     extension IETF.RFC.`5322`.Mailbox {
 
         @usableFromInline
-        internal static func validated(_ text: String) throws(JSON.Error) -> IETF.RFC.`5322`.Mailbox {
+        internal static func validated(_ text: consuming String) throws(JSON.Error) -> IETF.RFC.`5322`.Mailbox {
             do throws(IETF.RFC.`5322`.Mailbox.Error) {
-                return try IETF.RFC.`5322`.Mailbox(text)
+                return try IETF.RFC.`5322`.Mailbox(copy text)
             } catch {
                 throw .typeMismatch(expected: "RFC 5322 mailbox", got: "\"\(text)\" (\(error))")
             }

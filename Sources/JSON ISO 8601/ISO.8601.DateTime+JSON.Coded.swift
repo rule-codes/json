@@ -6,9 +6,9 @@
     extension ISO.`8601`.DateTime: JSON.Coded {
 
         @usableFromInline
-        internal static func validated(_ text: String) throws(JSON.Error) -> ISO.`8601`.DateTime {
+        internal static func validated(_ text: consuming String) throws(JSON.Error) -> ISO.`8601`.DateTime {
             do throws(ISO.`8601`.DateTime.Parser.Error) {
-                return try ISO.`8601`.DateTime(text)
+                return try ISO.`8601`.DateTime(copy text)
             } catch {
                 throw .typeMismatch(expected: "ISO 8601 date and time", got: "\"\(text)\" (\(error))")
             }

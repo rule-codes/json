@@ -32,4 +32,15 @@ extension JSON.String: JSON.Coding {
     public func serialize(_ output: borrowing Swift::String, into buffer: inout [UInt8]) throws(JSON.Error) {
         JSON.Encode.encode(.string(copy output), into: &buffer)
     }
+
+    @inlinable
+    public func json(_ output: borrowing Swift::String) throws(JSON.Error) -> JSON {
+        .string(copy output)
+    }
+
+    @inlinable
+    public func parse(json: JSON) throws(JSON.Error) -> Swift::String {
+        guard let value = json.value.string else { throw .typeMismatch(expected: "string", got: json.typeName) }
+        return value
+    }
 }

@@ -6,8 +6,8 @@
     extension Slug: JSON.Coded {
 
         @usableFromInline
-        internal static func validated(_ text: String) throws(JSON.Error) -> Slug {
-            guard let slug = Slug(text) else { throw .typeMismatch(expected: "slug", got: "\"\(text)\"") }
+        internal static func validated(_ text: consuming String) throws(JSON.Error) -> Slug {
+            guard let slug = Slug(copy text) else { throw .typeMismatch(expected: "slug", got: "\"\(text)\"") }
             return slug
         }
 

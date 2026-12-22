@@ -23,6 +23,16 @@ extension JSON.Tree: JSON.Coding {
     public func serialize(_ output: borrowing JSON, into buffer: inout [UInt8]) throws(JSON.Error) {
         JSON.Encode.encode(output.value, into: &buffer)
     }
+
+    @inlinable
+    public func json(_ output: borrowing JSON) throws(JSON.Error) -> JSON {
+        copy output
+    }
+
+    @inlinable
+    public func parse(json: JSON) throws(JSON.Error) -> JSON {
+        json
+    }
 }
 
 extension JSON: JSON.Coded {

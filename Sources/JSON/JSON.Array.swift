@@ -1,4 +1,5 @@
 public import Coder
+public import IETF_RFC_8259
 
 extension JSON {
 
@@ -56,5 +57,13 @@ extension JSON.Array: JSON.Coding {
             try element.serialize(value, into: &buffer)
         }
         buffer.append(UInt8(ascii: "]"))
+    }
+
+    @inlinable
+    public func json(_ output: borrowing [Element.Output]) throws(JSON.Error) -> JSON {
+        var elements: [IETF.RFC.`8259`.Value] = []
+        elements.reserveCapacity(output.count)
+        for value in copy output { elements.append(try element.json(value).value) }
+        return JSON(.array(IETF.RFC.`8259`.Array(elements)))
     }
 }

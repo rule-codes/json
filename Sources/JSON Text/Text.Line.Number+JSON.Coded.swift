@@ -6,8 +6,8 @@
     extension Text.Line.Number: JSON.Coded {
 
         @usableFromInline
-        internal static func validated(_ value: Int) throws(JSON.Error) -> Text.Line.Number {
-            guard let number = Text.Line.Number(exactly: value) else { throw .typeMismatch(expected: "line number", got: "\(value)") }
+        internal static func validated(_ value: consuming Int) throws(JSON.Error) -> Text.Line.Number {
+            guard let number = Text.Line.Number(exactly: copy value) else { throw .typeMismatch(expected: "line number", got: "\(value)") }
             return number
         }
 

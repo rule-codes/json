@@ -6,9 +6,9 @@
     extension IETF.RFC.`2183`.Filename: JSON.Coded {
 
         @usableFromInline
-        internal static func validated(_ text: String) throws(JSON.Error) -> IETF.RFC.`2183`.Filename {
+        internal static func validated(_ text: consuming String) throws(JSON.Error) -> IETF.RFC.`2183`.Filename {
             do throws(IETF.RFC.`2183`.Filename.Error) {
-                return try IETF.RFC.`2183`.Filename(text)
+                return try IETF.RFC.`2183`.Filename(copy text)
             } catch {
                 throw .typeMismatch(expected: "RFC 2183 file name", got: "\"\(text)\" (\(error))")
             }

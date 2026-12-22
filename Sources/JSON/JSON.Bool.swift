@@ -35,4 +35,15 @@ extension JSON.Bool: JSON.Coding {
     public func serialize(_ output: borrowing Output, into buffer: inout [UInt8]) throws(JSON.Error) {
         JSON.Encode.encode(.bool(copy output), into: &buffer)
     }
+
+    @inlinable
+    public func json(_ output: borrowing Swift::Bool) throws(JSON.Error) -> JSON {
+        .bool(copy output)
+    }
+
+    @inlinable
+    public func parse(json: JSON) throws(JSON.Error) -> Swift::Bool {
+        guard let value = json.value.bool else { throw .typeMismatch(expected: "bool", got: json.typeName) }
+        return value
+    }
 }

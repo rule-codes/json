@@ -1,4 +1,5 @@
 import Coder
+public import IETF_RFC_8259
 
 extension JSON {
 
@@ -24,11 +25,22 @@ extension JSON.Number: JSON.Coding {
 
     @inlinable
     public func serialize(_ output: borrowing Value, into buffer: inout [UInt8]) throws(JSON.Error) {
+        JSON.Encode.encode(try json(output).value, into: &buffer)
+    }
+
+    @inlinable
+    public func json(_ output: borrowing Value) throws(JSON.Error) -> JSON {
         let value = Value.value(copy output)
         if case .number(let number) = value, case .float(let float) = number.parsed, !float.isFinite {
             throw .typeMismatch(expected: "a finite number", got: number.description)
         }
-        JSON.Encode.encode(value, into: &buffer)
+        return JSON(value)
+    }
+
+    @inlinable
+    public func parse(json: JSON) throws(JSON.Error) -> Value {
+        guard let number = json.value.number else { throw .typeMismatch(expected: "number", got: json.typeName) }
+        return try Value.parse(number: number)
     }
 }
 
@@ -48,7 +60,11 @@ extension Int: JSON.Numeric {
         guard token == .number else {
             throw .typeMismatch(expected: "int", got: token.description)
         }
-        let number = try events.number()
+        return try parse(number: try events.number())
+    }
+
+    @inlinable
+    public static func parse(number: IETF.RFC.`8259`.Number) throws(JSON.Error) -> Int {
         guard let int64 = number.int64, let value = Int(exactly: int64) else {
             throw .typeMismatch(expected: "int", got: "number out of range")
         }
@@ -74,7 +90,11 @@ extension Int64: JSON.Numeric {
         guard token == .number else {
             throw .typeMismatch(expected: "int64", got: token.description)
         }
-        let number = try events.number()
+        return try parse(number: try events.number())
+    }
+
+    @inlinable
+    public static func parse(number: IETF.RFC.`8259`.Number) throws(JSON.Error) -> Int64 {
         guard let value = number.int64 else {
             throw .typeMismatch(expected: "int64", got: "number out of range")
         }
@@ -98,7 +118,11 @@ extension Double: JSON.Numeric {
         guard token == .number else {
             throw .typeMismatch(expected: "double", got: token.description)
         }
-        let number = try events.number()
-        return number.double
+        return try parse(number: try events.number())
+    }
+
+    @inlinable
+    public static func parse(number: IETF.RFC.`8259`.Number) throws(JSON.Error) -> Double {
+        number.double
     }
 }

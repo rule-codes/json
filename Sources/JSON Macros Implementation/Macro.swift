@@ -44,6 +44,10 @@
                     \(raw: access)func serialize(_ output: borrowing \(raw: name), into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
                         try object.serialize(\(raw: tuple), into: &buffer)
                     }
+
+                    \(raw: access)func json(_ output: borrowing \(raw: name)) throws(JSON.Error) -> JSON {
+                        try object.json(\(raw: tuple))
+                    }
                 }
                 """,
                 "\(raw: access)static var coder: Self.Coder { Self.Coder() }",

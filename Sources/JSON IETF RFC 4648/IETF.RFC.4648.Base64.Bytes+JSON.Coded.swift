@@ -6,9 +6,9 @@
     extension IETF.RFC.`4648`.Base64.Bytes {
 
         @usableFromInline
-        internal static func validated(_ text: Swift::String) throws(JSON.Error) -> IETF.RFC.`4648`.Base64.Bytes {
+        internal static func validated(_ text: consuming Swift::String) throws(JSON.Error) -> IETF.RFC.`4648`.Base64.Bytes {
             do throws(IETF.RFC.`4648`.Base64.Bytes.Error) {
-                return try IETF.RFC.`4648`.Base64.Bytes(text)
+                return try IETF.RFC.`4648`.Base64.Bytes(copy text)
             } catch {
                 throw .typeMismatch(expected: "padded Base64 text", got: "\"\(text)\"")
             }

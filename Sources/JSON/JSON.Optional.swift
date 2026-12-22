@@ -43,6 +43,17 @@ extension JSON.Optional: JSON.Coding {
     }
 
     @inlinable
+    public func json(_ output: borrowing Wrapped.Output?) throws(JSON.Error) -> JSON {
+        guard let value = copy output else { return .null }
+        return try wrapped.json(value)
+    }
+
+    @inlinable
+    public func parse(json: JSON) throws(JSON.Error) -> Wrapped.Output? {
+        json.isNull ? nil : try wrapped.parse(json: json)
+    }
+
+    @inlinable
     public func omits(_ output: borrowing Wrapped.Output?) -> Swift::Bool {
         guard nulls == .omitted else { return false }
         let value = copy output

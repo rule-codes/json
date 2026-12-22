@@ -6,8 +6,8 @@
     extension Version.Tools: JSON.Coded {
 
         @usableFromInline
-        internal static func validated(_ text: String) throws(JSON.Error) -> Version.Tools {
-            guard let tools = Version.Tools(parsing: text) else { throw .typeMismatch(expected: "tools version", got: "\"\(text)\"") }
+        internal static func validated(_ text: consuming String) throws(JSON.Error) -> Version.Tools {
+            guard let tools = Version.Tools(parsing: copy text) else { throw .typeMismatch(expected: "tools version", got: "\"\(text)\"") }
             return tools
         }
 
