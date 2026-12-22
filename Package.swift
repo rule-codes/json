@@ -22,6 +22,8 @@ let package = Package(
         ),
         .library(name: "JSON IETF RFC 3339", targets: ["JSON IETF RFC 3339"]),
         .library(name: "JSON IETF RFC 3986", targets: ["JSON IETF RFC 3986"]),
+        .library(name: "JSON IETF RFC 6838", targets: ["JSON IETF RFC 6838"]),
+        .library(name: "JSON IETF RFC 2183", targets: ["JSON IETF RFC 2183"]),
         .library(name: "JSON IETF RFC 4648", targets: ["JSON IETF RFC 4648"]),
         .library(name: "JSON IETF RFC 5322", targets: ["JSON IETF RFC 5322"]),
         .library(name: "JSON IETF RFC 5646", targets: ["JSON IETF RFC 5646"]),
@@ -40,6 +42,8 @@ let package = Package(
         .library(name: "JSON Operation", targets: ["JSON Operation"]),
     ],
     traits: [
+        .trait(name: "IETF_RFC_2183", description: "JSON IETF RFC 2183, which codes a MIME file name as its text"),
+        .trait(name: "IETF_RFC_6838", description: "JSON IETF RFC 6838, which codes a media type as its text"),
         .trait(name: "IETF_RFC_3339"),
         .trait(name: "IETF_RFC_3986"),
         .trait(name: "IETF_RFC_4648", description: "JSON IETF RFC 4648, which codes Base64 bytes as their text"),
@@ -97,6 +101,8 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-8601", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-9945", branch: "main", traits: ["File"]),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-2183", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-6838", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
@@ -217,6 +223,22 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+            ]
+        ),
+        .target(
+            name: "JSON IETF RFC 2183",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_2183"])),
+                .product(name: "IETF RFC 2183", package: "ietf-rfc-2183", condition: .when(traits: ["IETF_RFC_2183"])),
+            ]
+        ),
+        .target(
+            name: "JSON IETF RFC 6838",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_6838"])),
+                .product(name: "IETF RFC 6838", package: "ietf-rfc-6838", condition: .when(traits: ["IETF_RFC_6838"])),
             ]
         ),
         .target(
@@ -413,6 +435,26 @@ let package = Package(
                 .target(name: "JSON Macros"),
                 .target(name: "JSON IETF RFC 3986"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+            ]
+        ),
+        .testTarget(
+            name: "JSON IETF RFC 2183 Tests",
+            dependencies: [
+                .product(name: "Coder Macros", package: "coder"),
+                .target(name: "JSON"),
+                .target(name: "JSON Macros"),
+                .target(name: "JSON IETF RFC 2183"),
+                .product(name: "IETF RFC 2183", package: "ietf-rfc-2183", condition: .when(traits: ["IETF_RFC_2183"])),
+            ]
+        ),
+        .testTarget(
+            name: "JSON IETF RFC 6838 Tests",
+            dependencies: [
+                .product(name: "Coder Macros", package: "coder"),
+                .target(name: "JSON"),
+                .target(name: "JSON Macros"),
+                .target(name: "JSON IETF RFC 6838"),
+                .product(name: "IETF RFC 6838", package: "ietf-rfc-6838", condition: .when(traits: ["IETF_RFC_6838"])),
             ]
         ),
         .testTarget(
