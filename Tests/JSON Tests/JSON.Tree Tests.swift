@@ -1,17 +1,22 @@
-import Coder_Macros
 import JSON
-import JSON_Macros
 import Testing
+
+#if Macros
+    import Coder_Macros
+    import JSON_Macros
+#endif
 
 enum `JSON.Tree Tests` {}
 
 extension `JSON.Tree Tests` {
-    @Coded
-    struct Part: Equatable, Sendable {
-        var name: String
-        var body: JSON
-        var size: Cardinal
-    }
+    #if Macros
+        @Coded
+        struct Part: Equatable, Sendable {
+            var name: String
+            var body: JSON
+            var size: Cardinal
+        }
+    #endif
 
     @Suite
     struct Test {
@@ -47,12 +52,14 @@ extension `JSON.Tree Tests` {
             #expect(throws: JSON.Error.self) { try Cardinal.coder.parse(#""1""#) }
         }
 
-        @Test
-        func `A coded record with a JSON member and a count round-trips`() throws {
-            let text = #"{"name":"p","body":{"k":[1,"two",null]},"size":3}"#
-            let part = try Part.coder.parse(text)
-            #expect(part == Part(name: "p", body: try JSON.parse(#"{"k":[1,"two",null]}"#), size: 3))
-            #expect(String(decoding: try Part.coder.serialize(part), as: UTF8.self) == text)
-        }
+        #if Macros
+            @Test
+            func `A coded record with a JSON member and a count round-trips`() throws {
+                let text = #"{"name":"p","body":{"k":[1,"two",null]},"size":3}"#
+                let part = try Part.coder.parse(text)
+                #expect(part == Part(name: "p", body: try JSON.parse(#"{"k":[1,"two",null]}"#), size: 3))
+                #expect(String(decoding: try Part.coder.serialize(part), as: UTF8.self) == text)
+            }
+        #endif
     }
 }

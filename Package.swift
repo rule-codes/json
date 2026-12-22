@@ -148,19 +148,19 @@ let package = Package(
         .macro(
             name: "JSON Macros Implementation",
             dependencies: [
-                .product(name: "Coder Macro Support", package: "coder"),
-                .product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
-                .product(name: "SwiftDiagnostics", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
+                .product(name: "Coder Macro Support", package: "coder", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftCompilerPlugin", package: "swift-syntax", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftDiagnostics", package: "swift-syntax", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax", condition: .when(traits: ["Macros"])),
             ]
         ),
         .target(
             name: "JSON Macros",
             dependencies: [
                 .target(name: "JSON"),
-                .product(name: "Coder", package: "coder"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Macros"])),
                 .target(name: "JSON Macros Implementation"),
             ]
         ),
@@ -182,9 +182,9 @@ let package = Package(
             name: "JSON ISO 639",
             dependencies: [
                 .target(name: "JSON"),
-                .product(name: "Coder", package: "coder"),
-                .product(name: "Either", package: "either"),
-                .product(name: "ISO 639", package: "iso-639"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["ISO_639"])),
+                .product(name: "Either", package: "either", condition: .when(traits: ["ISO_639"])),
+                .product(name: "ISO 639", package: "iso-639", condition: .when(traits: ["ISO_639"])),
             ]
         ),
         .target(
@@ -199,7 +199,7 @@ let package = Package(
             name: "JSON ISO 4217",
             dependencies: [
                 .target(name: "JSON"),
-                .product(name: "ISO 4217", package: "iso-4217"),
+                .product(name: "ISO 4217", package: "iso-4217", condition: .when(traits: ["ISO_4217"])),
             ]
         ),
         .target(
@@ -214,14 +214,14 @@ let package = Package(
             name: "JSON IETF RFC 3339",
             dependencies: [
                 .target(name: "JSON"),
-                .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
+                .product(name: "IETF RFC 3339", package: "ietf-rfc-3339", condition: .when(traits: ["IETF_RFC_3339"])),
             ]
         ),
         .target(
             name: "JSON IETF RFC 3986",
             dependencies: [
                 .target(name: "JSON"),
-                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["IETF_RFC_3986"])),
             ]
         ),
         .target(
@@ -244,7 +244,7 @@ let package = Package(
             name: "JSON Domain",
             dependencies: [
                 .target(name: "JSON"),
-                .product(name: "Domain", package: "domain"),
+                .product(name: "Domain", package: "domain", condition: .when(traits: ["Domain"])),
             ]
         ),
         .target(
@@ -259,9 +259,9 @@ let package = Package(
             name: "JSON IETF RFC 5322",
             dependencies: [
                 .target(name: "JSON"),
-                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
-                .product(name: "Byte", package: "byte"),
-                .product(name: "Cursor", package: "cursor"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322", condition: .when(traits: ["IETF_RFC_5322"])),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["IETF_RFC_5322"])),
+                .product(name: "Cursor", package: "cursor", condition: .when(traits: ["IETF_RFC_5322"])),
             ]
         ),
         .target(
@@ -276,7 +276,7 @@ let package = Package(
             name: "JSON IETF RFC 5646",
             dependencies: [
                 .target(name: "JSON"),
-                .product(name: "IETF RFC 5646", package: "ietf-rfc-5646"),
+                .product(name: "IETF RFC 5646", package: "ietf-rfc-5646", condition: .when(traits: ["IETF_RFC_5646"])),
             ]
         ),
         .target(
@@ -299,14 +299,14 @@ let package = Package(
             name: "JSON Tagged",
             dependencies: [
                 .target(name: "JSON"),
-                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Tagged"])),
             ]
         ),
         .target(
             name: "JSON Time",
             dependencies: [
                 .target(name: "JSON"),
-                .product(name: "Coder", package: "coder"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Time"])),
                 .product(name: "Time", package: "time", condition: .when(traits: ["Time"])),
             ]
         ),
@@ -330,7 +330,7 @@ let package = Package(
             name: "JSON Operation",
             dependencies: [
                 .target(name: "JSON"),
-                .product(name: "Operation", package: "operation"),
+                .product(name: "Operation", package: "operation", condition: .when(traits: ["Operation"])),
             ]
         ),
         .testTarget(
@@ -340,18 +340,18 @@ let package = Package(
                 .target(name: "JSON Macros"),
                 .target(name: "JSON Operation"),
                 .target(name: "JSON Standard Library Integration"),
-                .product(name: "Interface", package: "interface"),
+                .product(name: "Interface", package: "interface", condition: .when(traits: ["Operation"])),
             ]
         ),
         .testTarget(
             name: "JSON Tests",
             dependencies: [
                 .target(name: "JSON Standard Library Integration"),
-                .product(name: "Coder Macros", package: "coder"),
+                .product(name: "Coder Macros", package: "coder", condition: .when(traits: ["Macros"])),
                 .target(name: "JSON"),
                 .target(name: "JSON Macros"),
                 .product(name: "Stream Test Support", package: "stream"),
-                .product(name: "Interface", package: "interface"),
+                .product(name: "Interface", package: "interface", condition: .when(traits: ["Macros"])),
             ]
         ),
         .testTarget(
@@ -365,11 +365,11 @@ let package = Package(
             name: "JSON Macros Tests",
             dependencies: [
                 .target(name: "JSON Macros Implementation"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftSyntaxMacros", package: "swift-syntax", condition: .when(traits: ["Macros"])),
+                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax", condition: .when(traits: ["Macros"])),
             ]
         ),
         .testTarget(
@@ -384,8 +384,8 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .target(name: "JSON ISO 639"),
-                .product(name: "Either", package: "either"),
-                .product(name: "ISO 639", package: "iso-639"),
+                .product(name: "Either", package: "either", condition: .when(traits: ["ISO_639"])),
+                .product(name: "ISO 639", package: "iso-639", condition: .when(traits: ["ISO_639"])),
             ]
         ),
         .testTarget(
@@ -399,47 +399,47 @@ let package = Package(
         .testTarget(
             name: "JSON ISO 4217 Tests",
             dependencies: [
-                .product(name: "Coder Macros", package: "coder"),
+                .product(name: "Coder Macros", package: "coder", condition: .when(traits: ["ISO_4217"])),
                 .target(name: "JSON"),
                 .target(name: "JSON Macros"),
                 .target(name: "JSON ISO 4217"),
-                .product(name: "ISO 4217", package: "iso-4217"),
+                .product(name: "ISO 4217", package: "iso-4217", condition: .when(traits: ["ISO_4217"])),
             ]
         ),
         .testTarget(
             name: "JSON ISO 8601 Tests",
             dependencies: [
-                .product(name: "Coder Macros", package: "coder"),
+                .product(name: "Coder Macros", package: "coder", condition: .when(traits: ["ISO_8601"])),
                 .target(name: "JSON"),
                 .target(name: "JSON Macros"),
                 .target(name: "JSON ISO 8601"),
-                .product(name: "ISO 8601", package: "iso-8601"),
+                .product(name: "ISO 8601", package: "iso-8601", condition: .when(traits: ["ISO_8601"])),
             ]
         ),
         .testTarget(
             name: "JSON IETF RFC 3339 Tests",
             dependencies: [
-                .product(name: "Coder Macros", package: "coder"),
+                .product(name: "Coder Macros", package: "coder", condition: .when(traits: ["IETF_RFC_3339"])),
                 .target(name: "JSON"),
                 .target(name: "JSON Macros"),
                 .target(name: "JSON IETF RFC 3339"),
-                .product(name: "IETF RFC 3339", package: "ietf-rfc-3339"),
+                .product(name: "IETF RFC 3339", package: "ietf-rfc-3339", condition: .when(traits: ["IETF_RFC_3339"])),
             ]
         ),
         .testTarget(
             name: "JSON IETF RFC 3986 Tests",
             dependencies: [
-                .product(name: "Coder Macros", package: "coder"),
+                .product(name: "Coder Macros", package: "coder", condition: .when(traits: ["IETF_RFC_3986"])),
                 .target(name: "JSON"),
                 .target(name: "JSON Macros"),
                 .target(name: "JSON IETF RFC 3986"),
-                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["IETF_RFC_3986"])),
             ]
         ),
         .testTarget(
             name: "JSON IETF RFC 2183 Tests",
             dependencies: [
-                .product(name: "Coder Macros", package: "coder"),
+                .product(name: "Coder Macros", package: "coder", condition: .when(traits: ["IETF_RFC_2183"])),
                 .target(name: "JSON"),
                 .target(name: "JSON Macros"),
                 .target(name: "JSON IETF RFC 2183"),
@@ -449,7 +449,7 @@ let package = Package(
         .testTarget(
             name: "JSON IETF RFC 6838 Tests",
             dependencies: [
-                .product(name: "Coder Macros", package: "coder"),
+                .product(name: "Coder Macros", package: "coder", condition: .when(traits: ["IETF_RFC_6838"])),
                 .target(name: "JSON"),
                 .target(name: "JSON Macros"),
                 .target(name: "JSON IETF RFC 6838"),
@@ -461,7 +461,7 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .target(name: "JSON Domain"),
-                .product(name: "Domain", package: "domain"),
+                .product(name: "Domain", package: "domain", condition: .when(traits: ["Domain"])),
             ]
         ),
         .testTarget(
@@ -469,8 +469,8 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .target(name: "JSON IETF RFC 4648"),
-                .product(name: "Coder", package: "coder"),
-                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_4648"])),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648", condition: .when(traits: ["IETF_RFC_4648"])),
             ]
         ),
         .testTarget(
@@ -478,7 +478,7 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .target(name: "JSON IETF RFC 5322"),
-                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322", condition: .when(traits: ["IETF_RFC_5322"])),
             ]
         ),
         .testTarget(
@@ -486,18 +486,18 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .target(name: "JSON ISO 9945"),
-                .product(name: "Coder", package: "coder"),
-                .product(name: "ISO 9945 Kernel File", package: "iso-9945"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["ISO_9945"])),
+                .product(name: "ISO 9945 Kernel File", package: "iso-9945", condition: .when(traits: ["ISO_9945"])),
             ]
         ),
         .testTarget(
             name: "JSON IETF RFC 5646 Tests",
             dependencies: [
-                .product(name: "Coder Macros", package: "coder"),
+                .product(name: "Coder Macros", package: "coder", condition: .when(traits: ["IETF_RFC_5646"])),
                 .target(name: "JSON"),
                 .target(name: "JSON Macros"),
                 .target(name: "JSON IETF RFC 5646"),
-                .product(name: "IETF RFC 5646", package: "ietf-rfc-5646"),
+                .product(name: "IETF RFC 5646", package: "ietf-rfc-5646", condition: .when(traits: ["IETF_RFC_5646"])),
             ]
         ),
         .testTarget(
@@ -505,7 +505,7 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .target(name: "JSON Time"),
-                .product(name: "Time", package: "time"),
+                .product(name: "Time", package: "time", condition: .when(traits: ["Time"])),
             ]
         ),
         .testTarget(
@@ -543,11 +543,11 @@ let package = Package(
         .testTarget(
             name: "JSON Tagged Tests",
             dependencies: [
-                .product(name: "Coder Macros", package: "coder"),
+                .product(name: "Coder Macros", package: "coder", condition: .when(traits: ["Tagged"])),
                 .target(name: "JSON"),
                 .target(name: "JSON Macros"),
                 .target(name: "JSON Tagged"),
-                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Tagged"])),
             ]
         ),
     ],
