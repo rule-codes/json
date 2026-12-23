@@ -48,9 +48,14 @@
             }
         }
 
+        static func changes(_ type: TypeSyntax) -> Bool {
+            guard let member = type.as(MemberTypeSyntax.self), member.name.text == "Change" else { return false }
+            return ["JSON", "JSON.JSON", "JSON::JSON"].contains(member.baseType.trimmedDescription)
+        }
+
         var expression: String {
             let coder = Self.coder(for: type, nulls: nulls)
-            let fallback = absent ?? (type.is(OptionalTypeSyntax.self) ? ".some(nil)" : nil)
+            let fallback = absent ?? (type.is(OptionalTypeSyntax.self) ? ".some(nil)" : Self.changes(type) ? ".kept" : nil)
             return "JSON.Member(\(key), \(coder)\(fallback.map { ", absent: \($0)" } ?? ""))"
         }
     }
