@@ -2,6 +2,7 @@
     public import CommonMark
     public import Coder
     public import JSON
+    import Markdown
 
     extension CommonMark.Document: JSON.Coded {
 

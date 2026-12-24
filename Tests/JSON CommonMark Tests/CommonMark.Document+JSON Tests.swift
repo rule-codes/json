@@ -2,6 +2,7 @@
     import CommonMark
     import JSON
     import JSON_CommonMark
+    import Markdown
     import Testing
 
     enum `CommonMark Document JSON Tests` {}

@@ -124,6 +124,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/operation", branch: "main"),
         .package(url: "https://github.com/rule-codes/slug", branch: "main"),
         .package(url: "https://github.com/rule-codes/commonmark", branch: "main"),
+        .package(url: "https://github.com/rule-codes/markdown", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/stream", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
@@ -316,6 +317,7 @@ let package = Package(
                 .target(name: "JSON"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["CommonMark"])),
                 .product(name: "CommonMark", package: "commonmark", condition: .when(traits: ["CommonMark"])),
+                .product(name: "Markdown", package: "markdown", condition: .when(traits: ["CommonMark"])),
             ]
         ),
         .target(
@@ -574,6 +576,7 @@ let package = Package(
                 .target(name: "JSON"),
                 .target(name: "JSON CommonMark"),
                 .product(name: "CommonMark", package: "commonmark", condition: .when(traits: ["CommonMark"])),
+                .product(name: "Markdown", package: "markdown", condition: .when(traits: ["CommonMark"])),
             ]
         ),
         .testTarget(
