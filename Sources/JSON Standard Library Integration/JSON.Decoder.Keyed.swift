@@ -5,19 +5,21 @@ extension JSON.Decoder {
 
     internal struct Keyed<Key: CodingKey> {
 
-        internal let index: [Swift::String: JSON.Decoder.Source]
+        internal let index: [IETF.RFC.`8259`.Object.Name: JSON.Decoder.Source]
 
         internal let names: [Swift::String]
 
         internal let codingPath: [any CodingKey]
 
         internal init(members: [(key: Swift::String, source: JSON.Decoder.Source)], in decoder: JSON.Decoder) {
-            var index: [Swift::String: JSON.Decoder.Source] = [:]
+            var index: [IETF.RFC.`8259`.Object.Name: JSON.Decoder.Source] = [:]
             var names: [Swift::String] = []
             index.reserveCapacity(members.count)
             names.reserveCapacity(members.count)
-            for member in members where index[member.key] == nil {
-                index[member.key] = member.source
+            for member in members {
+                let name = IETF.RFC.`8259`.Object.Name(member.key)
+                guard index[name] == nil else { continue }
+                index[name] = member.source
                 names.append(member.key)
             }
             self.index = index
@@ -31,7 +33,7 @@ extension JSON.Decoder {
 extension JSON.Decoder.Keyed {
 
     internal func decoder(for key: Key) throws(DecodingError) -> JSON.Decoder {
-        guard let found = index[key.stringValue] else {
+        guard let found = index[IETF.RFC.`8259`.Object.Name(key.stringValue)] else {
             throw .keyNotFound(
                 key,
                 DecodingError.Context(
@@ -52,7 +54,7 @@ extension JSON.Decoder.Keyed: KeyedDecodingContainerProtocol {
     }
 
     internal func contains(_ key: Key) -> Swift::Bool {
-        index[key.stringValue] != nil
+        index[IETF.RFC.`8259`.Object.Name(key.stringValue)] != nil
     }
 
     internal func decodeNil(forKey key: Key) throws(DecodingError) -> Swift::Bool {
@@ -137,7 +139,7 @@ extension JSON.Decoder.Keyed: KeyedDecodingContainerProtocol {
 
     internal func superDecoder() throws(DecodingError) -> any Swift.Decoder {
         let key = JSON.Decoder.Key.super
-        guard let found = index[key.stringValue] else {
+        guard let found = index[IETF.RFC.`8259`.Object.Name(key.stringValue)] else {
             throw DecodingError.keyNotFound(
                 key,
                 DecodingError.Context(

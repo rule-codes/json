@@ -386,6 +386,13 @@ extension `JSON.Decoder Tests` {
         struct `Edge Case` {
 
             @Test
+            func `a key is found under its own code units only`() throws {
+                let text = [Byte](utf8: #"{"e\u0301": 1, "\u00e9": 2}"#)
+                #expect(try JSON.decode(Composed.self, from: text).name == 2)
+                #expect(try JSON(JSON.Decode.parse(text)).decode(Composed.self).name == 2)
+            }
+
+            @Test
             func `missing key reports keyNotFound naming the key`() throws {
                 let json = try JSON.parse(#"{"first":1}"#)
                 #expect(throws: DecodingError.self) {
@@ -854,5 +861,13 @@ extension Foreign {
 
     fileprivate init(from decoder: any Decoder) throws {
         throw Failure()
+    }
+}
+
+private struct Composed: Decodable {
+    let name: Int
+
+    enum CodingKeys: String, CodingKey {
+        case name = "\u{e9}"
     }
 }

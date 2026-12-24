@@ -34,7 +34,7 @@ extension JSON.Member {
         into slot: consuming Value.Output?,
         found: inout Swift::Bool
     ) throws(JSON.Error) -> Value.Output? {
-        guard !found, key == self.key else { return slot }
+        guard !found, IETF.RFC.`8259`.Object.Name(key) == IETF.RFC.`8259`.Object.Name(self.key) else { return slot }
         found = true
         do throws(JSON.Error) {
             return try value.parse(&input)

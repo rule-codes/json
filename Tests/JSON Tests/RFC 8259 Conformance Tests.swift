@@ -273,7 +273,7 @@ extension `IETF.RFC.8259 Tests` {
         }
 
         @Test
-        func `Object handles duplicate keys (last wins)`() throws {
+        func `a repeated name gives its first value`() throws {
             let json = "{\"key\":1,\"key\":2}"
             let value = try JSON.Decode.parse(json)
 
@@ -290,6 +290,50 @@ extension `IETF.RFC.8259 Tests` {
         func `Parse very large number as double`() throws {
             let value = try JSON.Decode.parse("1e308")
             #expect(value.number?.double != nil)
+        }
+    }
+}
+
+extension `IETF.RFC.8259 Tests` {
+    @Suite
+    struct `Strings and names` {
+
+        @Test(arguments: [[0x22, 0xFF, 0x22], [0x22, 0xC0, 0xAF, 0x22], [0x22, 0xED, 0xBA, 0xAD, 0x22], [0x7B, 0x22, 0xFF, 0x22, 0x3A, 0x31, 0x7D]] as [[UInt8]])
+        func `bytes that are not UTF-8 are refused`(_ octets: [UInt8]) {
+            #expect {
+                try JSON.Decode.parse(octets.map(Byte.init(bitPattern:)))
+            } throws: { error in
+                guard case .invalidUTF8 = error as? IETF.RFC.`8259`.Error else { return false }
+                return true
+            }
+        }
+
+        @Test
+        func `a member is read under its own code units only`() throws {
+            let coder = JSON.Object(JSON.Member("\u{e9}", JSON.String()))
+            let text = [UInt8](#"{"e\u0301": "decomposed", "\u00e9": "composed"}"#.utf8).map(Byte.init(bitPattern:))
+            #expect(try Self.read(coder, from: text.span) == "composed")
+        }
+
+        static func read(
+            _ coder: JSON.Object<JSON.String>,
+            from bytes: borrowing Swift.Span<Byte>
+        ) throws(JSON.Error) -> String {
+            var input = JSON.Span.Stream(bytes)
+            return try coder.parse(&input)
+        }
+
+        @Test
+        func `an escaped and an unescaped spelling of one name are one member`() throws {
+            let value = try JSON.Decode.parse(#"{"a\u005Cb": 1}"#)
+            #expect(value[#"a\b"#]?.number?.int64 == 1)
+        }
+
+        @Test
+        func `a choice is not a canonically equivalent text`() throws {
+            let coder = JSON.Choice(["\u{e9}"])
+            #expect(try coder.parse(json: JSON.string("\u{e9}")) == "\u{e9}")
+            #expect(throws: JSON.Error.self) { try coder.parse(json: JSON.string("e\u{301}")) }
         }
     }
 }
