@@ -1,6 +1,6 @@
 #if ISO_8601
     import Coder_Macros
-    import ISO_8601
+    import ISO_8601_1
     import JSON
     import JSON_ISO_8601
     import JSON_Macros
@@ -11,20 +11,20 @@
     extension `JSON ISO 8601 Tests` {
         @Coded
         struct Post: Equatable, Sendable {
-            var published: ISO.`8601`.DateTime
-            var edited: ISO.`8601`.DateTime?
+            var published: ISO.`8601`.`1`.DateTime
+            var edited: ISO.`8601`.`1`.DateTime?
         }
 
         @Coded
         struct Entry: Equatable, Sendable {
-            var day: ISO.`8601`.CalendarDate
+            var day: ISO.`8601`.`1`.CalendarDate
         }
 
         @Suite
         struct Test {
             @Test
             func `a date and time is coded as its text`() throws {
-                let post = Post(published: try ISO.`8601`.DateTime("2026-12-12T08:30:00Z"), edited: nil)
+                let post = Post(published: try ISO.`8601`.`1`.DateTime("2026-12-12T08:30:00Z"), edited: nil)
                 let text = #"{"published":"2026-12-12T08:30:00Z","edited":null}"#
                 #expect(String(decoding: try Post.coder.serialize(post), as: UTF8.self) == text)
                 #expect(try Post.coder.parse(text) == post)
@@ -32,7 +32,7 @@
 
             @Test(arguments: ["Z", "+0000", "+00:00"])
             func `a zero offset is decoded and encoded`(offset: String) throws {
-                let expected = try ISO.`8601`.DateTime(year: 2026, month: 12, day: 12, hour: 8, minute: 30)
+                let expected = try ISO.`8601`.`1`.DateTime(year: 2026, month: 12, day: 12, hour: 8, minute: 30)
                 let post = try Post.coder.parse(#"{"published":"2026-12-12T08:30:00\#(offset)"}"#)
                 #expect(post.published == expected)
                 #expect(String(decoding: try Post.coder.serialize(post), as: UTF8.self).contains("2026-12-12T08:30:00Z"))

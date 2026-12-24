@@ -100,9 +100,9 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Carrier", "Map", "Macros", "Syntax"]),
         .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["Lock", "Map", "Shared", "Cursor", "MemorySmall", "MemoryAllocatorArena", "MemoryInline"]),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
-        .package(url: "https://github.com/rule-codes/iso-3166", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-3166-2", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
-        .package(url: "https://github.com/rule-codes/iso-8601", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-8601-1", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-9945", branch: "main", traits: ["File"]),
         .package(
             url: "https://github.com/rule-codes/microsoft-windows-32",
@@ -201,7 +201,7 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["ISO_3166"])),
-                .product(name: "ISO 3166", package: "iso-3166", condition: .when(traits: ["ISO_3166"])),
+                .product(name: "ISO 3166-2", package: "iso-3166-2", condition: .when(traits: ["ISO_3166"])),
             ]
         ),
         .target(
@@ -217,7 +217,7 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["ISO_8601"])),
-                .product(name: "ISO 8601", package: "iso-8601", condition: .when(traits: ["ISO_8601"])),
+                .product(name: "ISO 8601-1", package: "iso-8601-1", condition: .when(traits: ["ISO_8601"])),
             ]
         ),
         .target(
@@ -419,7 +419,7 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .target(name: "JSON ISO 3166"),
-                .product(name: "ISO 3166", package: "iso-3166", condition: .when(traits: ["ISO_3166"])),
+                .product(name: "ISO 3166-2", package: "iso-3166-2", condition: .when(traits: ["ISO_3166"])),
             ]
         ),
         .testTarget(
@@ -439,7 +439,7 @@ let package = Package(
                 .target(name: "JSON"),
                 .target(name: "JSON Macros"),
                 .target(name: "JSON ISO 8601"),
-                .product(name: "ISO 8601", package: "iso-8601", condition: .when(traits: ["ISO_8601"])),
+                .product(name: "ISO 8601-1", package: "iso-8601-1", condition: .when(traits: ["ISO_8601"])),
             ]
         ),
         .testTarget(
