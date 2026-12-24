@@ -32,7 +32,7 @@ private func decodeNumber(_ text: String) throws(IETF.RFC.`8259`.Error) -> IETF.
     let value = try JSON.Decode.parse(bytes)
     guard case .number(let number) = value else {
         Issue.record("expected a number, got \(value)")
-        return IETF.RFC.`8259`.Number(Int64(0), original: .init([Byte]()))
+        return IETF.RFC.`8259`.Number(0)
     }
     return number
 }

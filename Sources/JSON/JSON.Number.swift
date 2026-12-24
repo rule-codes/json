@@ -30,9 +30,8 @@ extension JSON.Number: JSON.Coding {
 
     @inlinable
     public func json(_ output: borrowing Value) throws(JSON.Error) -> JSON {
-        let value = Value.value(copy output)
-        if case .number(let number) = value, case .float(let float) = number.parsed, !float.isFinite {
-            throw .typeMismatch(expected: "a finite number", got: number.description)
+        guard let value = Value.value(copy output) else {
+            throw .typeMismatch(expected: "a finite number", got: "\(copy output)")
         }
         return JSON(value)
     }
@@ -50,7 +49,7 @@ extension Int: JSON.Numeric {
     public static var shape: JSON.Shape { .integer }
 
     @inlinable
-    public static func value(_ value: Int) -> IETF.RFC.`8259`.Value { JSON.number(value).value }
+    public static func value(_ value: Int) -> IETF.RFC.`8259`.Value? { JSON.number(value).value }
 
     @inlinable
     public static func parse(events: inout JSON.Span.Stream) throws(JSON.Error) -> Int {
@@ -78,8 +77,8 @@ extension Int64: JSON.Numeric {
     public static var shape: JSON.Shape { .integer }
 
     @inlinable
-    public static func value(_ value: Int64) -> IETF.RFC.`8259`.Value {
-        .number(IETF.RFC.`8259`.Number(value, original: .init(utf8: Swift::String(value))))
+    public static func value(_ value: Int64) -> IETF.RFC.`8259`.Value? {
+        .number(IETF.RFC.`8259`.Number(value))
     }
 
     @inlinable
@@ -108,7 +107,7 @@ extension Double: JSON.Numeric {
     public static var shape: JSON.Shape { .number }
 
     @inlinable
-    public static func value(_ value: Double) -> IETF.RFC.`8259`.Value { JSON.number(value).value }
+    public static func value(_ value: Double) -> IETF.RFC.`8259`.Value? { JSON.number(value)?.value }
 
     @inlinable
     public static func parse(events: inout JSON.Span.Stream) throws(JSON.Error) -> Double {

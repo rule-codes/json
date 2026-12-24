@@ -31,19 +31,12 @@ extension JSON {
 
     @inlinable
     public static func number(_ value: some BinaryInteger) -> JSON {
-        let original = IETF.RFC.`8259`.Number.Original(utf8: Swift::String(value))
-        if let signed = Int64(exactly: value) {
-            return JSON(.number(IETF.RFC.`8259`.Number(signed, original: original)))
-        }
-        if let unsigned = UInt64(exactly: value) {
-            return JSON(.number(IETF.RFC.`8259`.Number(unsigned, original: original)))
-        }
-        return JSON(.number(IETF.RFC.`8259`.Number(Double(value), original: original)))
+        JSON(.number(IETF.RFC.`8259`.Number(value)))
     }
 
     @inlinable
-    public static func number(_ value: Double) -> JSON {
-        JSON(.number(IETF.RFC.`8259`.Number(value)))
+    public static func number(_ value: Double) -> JSON? {
+        IETF.RFC.`8259`.Number(value).map { JSON(.number($0)) }
     }
 
     @inlinable
@@ -169,27 +162,14 @@ extension JSON {
     @inlinable
     public func serialize(layout: JSON.Layout = .compacted, keys: JSON.Order = .preserved) -> Swift::String {
         let options = IETF.RFC.`8259`.Encode.Options(prettyPrint: layout == .indented, sortKeys: keys == .sorted)
-        var bytes: [UInt8] = []
-        var encoder = IETF.RFC.`8259`.Encode.Encoder(options: options)
-        do throws(IETF.RFC.`8259`.Encode.Error) {
-            try encoder.encode(raw, into: &bytes)
-        } catch {
-            preconditionFailure()
-        }
+        let bytes = IETF.RFC.`8259`.Encode.encode(raw, options: options)
         return Swift::String(decoding: bytes, as: UTF8.self)
     }
 
     @inlinable
     public func serialize(layout: JSON.Layout = .compacted, keys: JSON.Order = .preserved, as: [UInt8].Type) -> [UInt8] {
         let options = IETF.RFC.`8259`.Encode.Options(prettyPrint: layout == .indented, sortKeys: keys == .sorted)
-        var bytes: [UInt8] = []
-        var encoder = IETF.RFC.`8259`.Encode.Encoder(options: options)
-        do throws(IETF.RFC.`8259`.Encode.Error) {
-            try encoder.encode(raw, into: &bytes)
-        } catch {
-            preconditionFailure()
-        }
-        return bytes
+        return IETF.RFC.`8259`.Encode.encode(raw, options: options)
     }
 }
 
@@ -238,7 +218,7 @@ extension JSON: ExpressibleByIntegerLiteral {
 extension JSON: ExpressibleByFloatLiteral {
     @inlinable
     public init(floatLiteral value: Double) {
-        self.raw = .number(IETF.RFC.`8259`.Number(value))
+        self.raw = IETF.RFC.`8259`.Value(floatLiteral: value)
     }
 }
 

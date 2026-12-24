@@ -385,7 +385,7 @@ extension JSON.Decode.Implementation {
         }
 
         let span: Swift.Span<Byte> = bytes.span
-        let original = IETF.RFC.`8259`.Number.Original(span)
+        let original = IETF.RFC.`8259`.Number.Original(unchecked: span)
 
         if isFloat {
             let value: Double
@@ -403,16 +403,16 @@ extension JSON.Decode.Implementation {
                     reason: .overflow
                 )
             }
-            return IETF.RFC.`8259`.Number(value, original: original)
+            return IETF.RFC.`8259`.Number(unchecked: .float(value), original: original)
         } else {
 
             let numStr = original.string
             if let value = Int64(numStr) {
-                return IETF.RFC.`8259`.Number(value, original: original)
+                return IETF.RFC.`8259`.Number(unchecked: .integer(value), original: original)
             } else if let value = UInt64(numStr) {
-                return IETF.RFC.`8259`.Number(value, original: original)
+                return IETF.RFC.`8259`.Number(unchecked: .unsigned(value), original: original)
             } else if let value = Double(numStr), value.isFinite {
-                return IETF.RFC.`8259`.Number(value, original: original)
+                return IETF.RFC.`8259`.Number(unchecked: .float(value), original: original)
             } else {
                 throw .invalidNumber(
                     at: position(at: startCursor),

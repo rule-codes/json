@@ -229,3 +229,19 @@ extension `JSON.Encode Tests` {
         }
     }
 }
+
+extension `JSON.Encode Tests` {
+    @Suite struct `Non-finite numbers` {
+        @Test(arguments: [Double.nan, .infinity, -.infinity])
+        func `a Double that is not finite makes no JSON and is refused by the coder`(_ value: Double) {
+            #expect(JSON.number(value) == nil)
+            #expect(throws: JSON.Error.self) { try JSON.Number<Double>().json(value) }
+        }
+
+        @Test func `a value nested past 512 is serialized`() {
+            var value = JSON.number(1)
+            for _ in 0..<600 { value = JSON.array([value]) }
+            #expect(value.serialize() == String(repeating: "[", count: 600) + "1" + String(repeating: "]", count: 600))
+        }
+    }
+}

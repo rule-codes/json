@@ -10,6 +10,6 @@ extension JSON {
 
         static func parse(number: IETF.RFC.`8259`.Number) throws(JSON.Error) -> Self
 
-        static func value(_ value: Self) -> IETF.RFC.`8259`.Value
+        static func value(_ value: Self) -> IETF.RFC.`8259`.Value?
     }
 }
