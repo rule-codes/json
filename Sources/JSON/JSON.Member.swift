@@ -34,23 +34,42 @@ extension JSON.Member {
         into slot: consuming Value.Output?,
         found: inout Swift::Bool
     ) throws(JSON.Error) -> Value.Output? {
-        guard !found, IETF.RFC.`8259`.Object.Name(key) == IETF.RFC.`8259`.Object.Name(self.key) else { return slot }
-        found = true
-        do throws(JSON.Error) {
-            return try value.parse(&input)
-        } catch {
-            throw JSON.Error(error, under: .member(key), at: input.position())
-        }
+        guard !found else { return slot }
+        found = try read(key, from: &input, into: &slot)
+        return slot
     }
 
     @inlinable
-    internal func resolve(_ slot: consuming Value.Output?) throws(JSON.Error) -> Value.Output {
-        guard let output = slot ?? absent else { throw .missingKey(key) }
+    public func read(
+        _ key: Swift::String,
+        from input: inout JSON.Span.Stream,
+        into slot: inout Value.Output?
+    ) throws(JSON.Error) -> Swift::Bool {
+        guard IETF.RFC.`8259`.Object.Name(key) == IETF.RFC.`8259`.Object.Name(self.key) else { return false }
+        do throws(JSON.Error) {
+            slot = try value.parse(&input)
+        } catch {
+            throw JSON.Error(error, under: .member(key), at: input.position())
+        }
+        return true
+    }
+
+    @inlinable
+    public func resolve(
+        _ slot: consuming Value.Output?,
+        at input: borrowing JSON.Span.Stream
+    ) throws(JSON.Error) -> Value.Output {
+        guard let output = slot ?? absent else { throw JSON.Error(.missingKey(key), under: nil, at: input.position()) }
         return output
     }
 
     @inlinable
-    internal func write(
+    public var shape: JSON.Shape.Member {
+        JSON.Shape.Member(key: key, shape: value.shape, isRequired: absent == nil, description: description)
+    }
+
+    @inlinable
+    public func write(
         _ output: borrowing Value.Output,
         into buffer: inout [UInt8],
         separator: inout UInt8
@@ -64,11 +83,11 @@ extension JSON.Member {
     }
 
     @inlinable
-    internal func write(
+    public func write(
         _ output: borrowing Value.Output,
-        into members: inout [(key: Swift::String, value: IETF.RFC.`8259`.Value)]
+        into members: inout [(Swift::String, JSON)]
     ) throws(JSON.Error) {
         guard !value.omits(output) else { return }
-        members.append((key: key, value: try value.json(output).value))
+        members.append((key, try value.json(output)))
     }
 }

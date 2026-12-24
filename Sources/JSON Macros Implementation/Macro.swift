@@ -6,7 +6,6 @@
     import SwiftSyntaxMacros
 
     public enum Macro {
-        public static var formatMode: FormatMode { .disabled }
     }
 
     extension Macro: MemberMacro {
@@ -22,35 +21,48 @@
             let name = (["Coder", "Input", "Output", "Buffer", "Failure"].contains(bare) ? context.owners : []).map { $0 + "." }.joined() + bare + arguments
             let access = record.modifiers.map(\.name.text).first { $0 == "public" || $0 == "package" }.map { "\($0) " } ?? ""
             let members = Member.all(of: record, keys: Self.keys(in: node, context: context), nulls: Self.nulls(in: node, context: context))
-            let list = members.map(\.expression).joined(separator: ",\n        ")
             let labels = record.labels(for: members.map(\.name))
-            let parts = members.count == 1 ? ["output"] : members.indices.map { "output\($0)" }
-            let pattern = members.isEmpty ? "_" : members.count == 1 ? "let output" : "let (\(parts.joined(separator: ", ")))"
-            let values = members.indices.map { "\(labels[$0].map { "\($0): " } ?? "")\(parts[$0])" }
-            let outputs = members.map { "output.\($0.name)" }
-            let tuple = outputs.count == 1 ? outputs[0] : "(\(outputs.joined(separator: ", ")))"
+            let lines = { (indent: Int, line: (Int, Member) -> String) in
+                members.enumerated().map { line($0, $1) }.joined(separator: "\n" + String(repeating: " ", count: indent))
+            }
+            let properties = lines(4) { "private var member\($0): JSON.Member<\(Member.coding(for: $1.type))> { \($1.expression) }" }
+            let slots = lines(8) { "var output\($0): (\($1.type.trimmedDescription))? = nil" }
+            let reads = lines(12) { index, _ in "if try member\(index).read(key, from: &input, into: &output\(index)) { continue }" }
+            let writes = lines(8) { "try member\($0).write(output.\($1.name), into: &buffer, separator: &separator)" }
+            let trees = lines(8) { "try member\($0).write(output.\($1.name), into: &members)" }
+            let keyword = members.isEmpty ? "let" : "var"
+            let shapes = members.indices.map { "member\($0).shape" }.joined(separator: ", ")
+            let values = members.indices.map { "\(labels[$0].map { "\($0): " } ?? "")try member\($0).resolve(output\($0), at: input)" }
             return [
                 """
                 \(raw: access)struct Coder: JSON.Coding {
-                    let object = JSON.Object(
-                        \(raw: list)
-                    )
+                    \(raw: properties)
 
                     \(raw: access)init() {}
 
-                    \(raw: access)var shape: JSON.Shape { object.shape }
+                    \(raw: access)var shape: JSON.Shape { .object([\(raw: shapes)]) }
 
                     \(raw: access)func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> \(raw: name) {
-                        \(raw: pattern) = try object.parse(&input)
+                        \(raw: slots)
+                        var isFirst = true
+                        while let \(raw: members.isEmpty ? "_" : "key") = try input.member(isFirst: &isFirst) {
+                            \(raw: reads)
+                            try input.skip()
+                        }
                         return \(raw: name)(\(raw: values.joined(separator: ", ")))
                     }
 
                     \(raw: access)func serialize(_ output: borrowing \(raw: name), into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
-                        try object.serialize(\(raw: tuple), into: &buffer)
+                        \(raw: keyword) separator = Swift.UInt8(ascii: "{")
+                        \(raw: writes)
+                        if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
+                        buffer.append(Swift.UInt8(ascii: "}"))
                     }
 
                     \(raw: access)func json(_ output: borrowing \(raw: name)) throws(JSON.Error) -> JSON {
-                        try object.json(\(raw: tuple))
+                        \(raw: keyword) members: [(Swift.String, JSON)] = []
+                        \(raw: trees)
+                        return JSON.object(members)
                     }
                 }
                 """,
@@ -94,5 +106,9 @@
             guard declaration.is(StructDeclSyntax.self), !protocols.isEmpty else { return [] }
             return [try ExtensionDeclSyntax("extension \(type.trimmed): JSON.Coded {}")]
         }
+    }
+
+    extension Macro {
+        public static var formatMode: FormatMode { .disabled }
     }
 #endif

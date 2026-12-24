@@ -158,3 +158,29 @@ extension JSON {
         self = try JSON.Assemble.from(&events)
     }
 }
+
+extension JSON.Span.Stream {
+
+    @inlinable
+    @_lifetime(self: copy self)
+    public mutating func member(isFirst: inout Swift::Bool) throws(JSON.Error) -> Swift::String? {
+        if isFirst {
+            isFirst = false
+            try expect(.objectStart)
+            guard peek() != UInt8(ascii: "}") else {
+                try expect(.objectEnd)
+                return nil
+            }
+        } else {
+            switch try next() {
+            case .comma: break
+            case .objectEnd: return nil
+            default: throw .invalidSyntax(message: "expected ',' or '}' in an object", location: position().location)
+            }
+        }
+        try expect(.string)
+        let key = try string()
+        try expect(.colon)
+        return key
+    }
+}
