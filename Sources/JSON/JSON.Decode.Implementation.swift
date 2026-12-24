@@ -412,7 +412,7 @@ extension JSON.Decode.Implementation {
             scanner.advance()
         }
 
-        guard let codePoint = self.hex(hex) else {
+        guard let codePoint = _parseHex(hex) else {
             throw .invalidString(at: self.position(), reason: .invalidUnicodeEscape)
         }
 
@@ -436,7 +436,7 @@ extension JSON.Decode.Implementation {
                 scanner.advance()
             }
 
-            guard let lowCodePoint = self.hex(lowHex),
+            guard let lowCodePoint = _parseHex(lowHex),
                 lowCodePoint >= 0xDC00 && lowCodePoint <= 0xDFFF
             else {
                 throw .invalidString(at: self.position(), reason: .invalidUnicodeEscape)
@@ -453,17 +453,6 @@ extension JSON.Decode.Implementation {
             throw .invalidString(at: self.position(), reason: .invalidUnicodeEscape)
         }
         return Swift.Array(Swift::String(scalar).utf8)
-    }
-
-    @inlinable
-    package func hex(_ codes: [ASCII.Code]) -> UInt32? {
-        guard codes.count == 4 else { return nil }
-        var result: UInt32 = 0
-        for code in codes {
-            guard let digit = ASCII.Hexadecimal.value(code) else { return nil }
-            result = result * 16 + UInt32(digit)
-        }
-        return result
     }
 }
 
