@@ -94,16 +94,13 @@
                               JSON.Member("owner", Owner.coder)
                           )
 
-                          public init() {
-                          }
+                          public init() {}
 
-                          public var shape: JSON.Shape {
-                            object.shape
-                          }
+                          public var shape: JSON.Shape { object.shape }
 
                           public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Entry {
-                              let output = try object.parse(&input)
-                              return Entry(title: output.0, count: output.1, tags: output.2, note: output.3, done: output.4, owner: output.5)
+                              let (output0, output1, output2, output3, output4, output5) = try object.parse(&input)
+                              return Entry(title: output0, count: output1, tags: output2, note: output3, done: output4, owner: output5)
                           }
 
                           public func serialize(_ output: borrowing Entry, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
@@ -115,13 +112,10 @@
                           }
                       }
 
-                      public static var coder: Self.Coder {
-                        Self.Coder()
-                      }
+                      public static var coder: Self.Coder { Self.Coder() }
                     }
 
-                    extension Entry: JSON.Coded {
-                    }
+                    extension Entry: JSON.Coded {}
                     """#
                 }
             }
@@ -156,12 +150,9 @@
                                   JSON.Member("title", JSON.String())
                               )
 
-                              init() {
-                              }
+                              init() {}
 
-                              var shape: JSON.Shape {
-                                object.shape
-                              }
+                              var shape: JSON.Shape { object.shape }
 
                               func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Library.Find.Input {
                                   let output = try object.parse(&input)
@@ -177,15 +168,12 @@
                               }
                           }
 
-                          static var coder: Self.Coder {
-                            Self.Coder()
-                          }
+                          static var coder: Self.Coder { Self.Coder() }
                         }
                       }
                     }
 
-                    extension Library.Find.Input: JSON.Coded {
-                    }
+                    extension Library.Find.Input: JSON.Coded {}
                     """#
                 }
             }
@@ -213,16 +201,13 @@
                               JSON.Member("extra", JSON.Optional(JSON.Tree()), absent: .some(nil))
                           )
 
-                          init() {
-                          }
+                          init() {}
 
-                          var shape: JSON.Shape {
-                            object.shape
-                          }
+                          var shape: JSON.Shape { object.shape }
 
                           func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Part {
-                              let output = try object.parse(&input)
-                              return Part(body: output.0, size: output.1, extra: output.2)
+                              let (output0, output1, output2) = try object.parse(&input)
+                              return Part(body: output0, size: output1, extra: output2)
                           }
 
                           func serialize(_ output: borrowing Part, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
@@ -234,13 +219,10 @@
                           }
                       }
 
-                      static var coder: Self.Coder {
-                        Self.Coder()
-                      }
+                      static var coder: Self.Coder { Self.Coder() }
                     }
 
-                    extension Part: JSON.Coded {
-                    }
+                    extension Part: JSON.Coded {}
                     """#
                 }
             }
@@ -262,12 +244,9 @@
                               JSON.Member("byLanguage", JSON.Dictionary(key: Language.coder, value: JSON.String()))
                           )
 
-                          init() {
-                          }
+                          init() {}
 
-                          var shape: JSON.Shape {
-                            object.shape
-                          }
+                          var shape: JSON.Shape { object.shape }
 
                           func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Names {
                               let output = try object.parse(&input)
@@ -283,13 +262,10 @@
                           }
                       }
 
-                      static var coder: Self.Coder {
-                        Self.Coder()
-                      }
+                      static var coder: Self.Coder { Self.Coder() }
                     }
 
-                    extension Names: JSON.Coded {
-                    }
+                    extension Names: JSON.Coded {}
                     """#
                 }
             }
@@ -323,16 +299,13 @@
                               JSON.Member("site", JSON.String())
                           )
 
-                          init() {
-                          }
+                          init() {}
 
-                          var shape: JSON.Shape {
-                            object.shape
-                          }
+                          var shape: JSON.Shape { object.shape }
 
                           func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Firm {
-                              let output = try object.parse(&input)
-                              return Firm(operator: output.0, site: output.1)
+                              let (output0, output1) = try object.parse(&input)
+                              return Firm(operator: output0, site: output1)
                           }
 
                           func serialize(_ output: borrowing Firm, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
@@ -344,13 +317,10 @@
                           }
                       }
 
-                      static var coder: Self.Coder {
-                        Self.Coder()
-                      }
+                      static var coder: Self.Coder { Self.Coder() }
                     }
 
-                    extension Firm: JSON.Coded {
-                    }
+                    extension Firm: JSON.Coded {}
                     """#
                 }
             }
@@ -388,16 +358,13 @@
                               JSON.Member("url", JSON.Optional(JSON.String(), nulls: .omitted), absent: .some(nil))
                           )
 
-                          init() {
-                          }
+                          init() {}
 
-                          var shape: JSON.Shape {
-                            object.shape
-                          }
+                          var shape: JSON.Shape { object.shape }
 
                           func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Session {
-                              let output = try object.parse(&input)
-                              return Session(successURL: output.0, lineItems: output.1, line1: output.2, metadata: output.3, customerEmail: output.4, link: output.5)
+                              let (output0, output1, output2, output3, output4, output5) = try object.parse(&input)
+                              return Session(successURL: output0, lineItems: output1, line1: output2, metadata: output3, customerEmail: output4, link: output5)
                           }
 
                           func serialize(_ output: borrowing Session, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
@@ -409,13 +376,10 @@
                           }
                       }
 
-                      static var coder: Self.Coder {
-                        Self.Coder()
-                      }
+                      static var coder: Self.Coder { Self.Coder() }
                     }
 
-                    extension Session: JSON.Coded {
-                    }
+                    extension Session: JSON.Coded {}
                     """#
                 }
             }

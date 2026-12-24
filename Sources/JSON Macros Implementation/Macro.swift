@@ -5,7 +5,9 @@
     import SwiftSyntaxBuilder
     import SwiftSyntaxMacros
 
-    public enum Macro {}
+    public enum Macro {
+        public static var formatMode: FormatMode { .disabled }
+    }
 
     extension Macro: MemberMacro {
         public static func expansion(
@@ -20,9 +22,11 @@
             let name = (["Coder", "Input", "Output", "Buffer", "Failure"].contains(bare) ? context.owners : []).map { $0 + "." }.joined() + bare + arguments
             let access = record.modifiers.map(\.name.text).first { $0 == "public" || $0 == "package" }.map { "\($0) " } ?? ""
             let members = Member.all(of: record, keys: Self.keys(in: node, context: context), nulls: Self.nulls(in: node, context: context))
-            let list = members.map(\.expression).joined(separator: ",\n")
+            let list = members.map(\.expression).joined(separator: ",\n        ")
             let labels = record.labels(for: members.map(\.name))
-            let values = members.indices.map { "\(labels[$0].map { "\($0): " } ?? "")output\(members.count == 1 ? "" : ".\($0)")" }
+            let parts = members.count == 1 ? ["output"] : members.indices.map { "output\($0)" }
+            let pattern = members.isEmpty ? "_" : members.count == 1 ? "let output" : "let (\(parts.joined(separator: ", ")))"
+            let values = members.indices.map { "\(labels[$0].map { "\($0): " } ?? "")\(parts[$0])" }
             let outputs = members.map { "output.\($0.name)" }
             let tuple = outputs.count == 1 ? outputs[0] : "(\(outputs.joined(separator: ", ")))"
             return [
@@ -37,7 +41,7 @@
                     \(raw: access)var shape: JSON.Shape { object.shape }
 
                     \(raw: access)func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> \(raw: name) {
-                        \(raw: members.isEmpty ? "_" : "let output") = try object.parse(&input)
+                        \(raw: pattern) = try object.parse(&input)
                         return \(raw: name)(\(raw: values.joined(separator: ", ")))
                     }
 
