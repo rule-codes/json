@@ -18,4 +18,47 @@ struct `JSON.Span.Stream Tests` {
         }
         #expect(elements == whole.array)
     }
+
+    @Test
+    func `the offset around a skipped value cuts that value out of the text`() throws {
+        let bytes: [Byte] = Array(#"{"a": [1, [2]], "b": 3}"#.utf8).map { Byte($0) }
+        let span = bytes.span
+        var events = JSON.Span.Stream(span)
+        try events.expect(.objectStart)
+        try events.expect(.string)
+        _ = try events.string()
+        try events.expect(.colon)
+        #expect(events.peek() == UInt8(ascii: "["))
+        #expect(events.offset == events.position().offset)
+        let start = Int(bitPattern: events.offset)
+        try events.skip()
+        #expect(Array(bytes[start..<Int(bitPattern: events.offset)]) == Array("[1, [2]]".utf8).map { Byte($0) })
+    }
+
+    static func walked(_ text: String) throws -> [String: [JSON]] {
+        let bytes: [Byte] = Array(text.utf8).map { Byte($0) }
+        let span = bytes.span
+        var events = JSON.Span.Stream(span)
+        var members: [String: [JSON]] = [:]
+        var place = 0
+        while let key = try events.key(place) {
+            var elements: [JSON] = []
+            while try events.element(elements.count) { elements.append(try JSON(events: &events)) }
+            members[key] = elements
+            place += 1
+        }
+        #expect(try events.next() == nil)
+        return members
+    }
+
+    @Test
+    func `the keys of an object and the elements of its arrays are walked, empty ones too`() throws {
+        #expect(try Self.walked("{}") == [:])
+        #expect(try Self.walked(#"{"a": [1, {"b": 2}], "c": []}"#) == ["a": [1, ["b": 2]], "c": []])
+    }
+
+    @Test(arguments: [#"{"a": [1 2]}"#, #"{"a": [1,]}"#, #"{"a": [1] "b": [2]}"#, #"{"a": [1],}"#, #"{"a" [1]}"#, #"{"a": [1"#, "[]"])
+    func `a walk refuses text that is not well formed`(_ text: String) {
+        #expect(throws: JSON.Error.self) { try Self.walked(text) }
+    }
 }

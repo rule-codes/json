@@ -175,6 +175,21 @@
         }
 
         @Test
+        func `JSON.Span.Stream.element(_:) finds an element`() {
+            Self.reading("JSON.Span.Stream.element(_:)", Self.countsText, expected: 0) { Benchmark.consume(try $0.element(0)) }
+        }
+
+        @Test
+        func `JSON.Span.Stream.key(_:) reads a key`() {
+            Self.reading("JSON.Span.Stream.key(_:)", Self.membersText, expected: 0) { Benchmark.consume(try $0.key(0)) }
+        }
+
+        @Test
+        func `JSON.Span.Stream.offset reads the offset`() {
+            Self.reading("JSON.Span.Stream.offset", Self.trueText, expected: 0) { Benchmark.consume($0.offset) }
+        }
+
+        @Test
         func `JSON.Span.Stream.position() reads the position`() {
             Self.reading("JSON.Span.Stream.position()", Self.trueText, expected: 0) { Benchmark.consume($0.position()) }
         }

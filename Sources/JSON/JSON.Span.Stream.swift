@@ -59,6 +59,9 @@ extension JSON.Span.Stream {
     }
 
     @inlinable
+    public var offset: Text.Position { inner.position }
+
+    @inlinable
     public func position() -> IETF.RFC.`8259`.Position {
         inner.position(at: inner.position)
     }
@@ -104,6 +107,47 @@ extension JSON.Span.Stream {
                 location: position().location
             )
         }
+    }
+}
+
+extension JSON.Span.Stream {
+
+    @inlinable
+    @_lifetime(self: copy self)
+    public mutating func element(_ index: Int) throws(JSON.Error) -> Swift::Bool {
+        if index == 0 {
+            try expect(.arrayStart)
+            guard peek() == UInt8(ascii: "]") else { return true }
+            try expect(.arrayEnd)
+            return false
+        }
+        switch try next() {
+        case .comma: return true
+        case .arrayEnd: return false
+        default: throw .invalidSyntax(message: "expected ',' or ']' in an array", location: position().location)
+        }
+    }
+
+    @inlinable
+    @_lifetime(self: copy self)
+    public mutating func key(_ index: Int) throws(JSON.Error) -> Swift::String? {
+        if index == 0 {
+            try expect(.objectStart)
+            if peek() == UInt8(ascii: "}") {
+                try expect(.objectEnd)
+                return nil
+            }
+        } else {
+            switch try next() {
+            case .comma: break
+            case .objectEnd: return nil
+            default: throw .invalidSyntax(message: "expected ',' or '}' in an object", location: position().location)
+            }
+        }
+        try expect(.string)
+        let key = try string()
+        try expect(.colon)
+        return key
     }
 }
 
