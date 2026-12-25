@@ -9,4 +9,11 @@
             module: "JSON_Macros_Implementation",
             type: "Macro"
         )
+
+    @attached(peer)
+    public macro Rest() =
+        #externalMacro(
+            module: "JSON_Macros_Implementation",
+            type: "Macro.Rest"
+        )
 #endif

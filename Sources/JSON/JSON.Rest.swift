@@ -1,0 +1,71 @@
+public import Coder
+public import IETF_RFC_8259
+
+extension JSON {
+
+    @frozen public struct Rest<Value: JSON.Coding> {
+        public let value: Value
+
+        @inlinable
+        public init(_ value: Value) {
+            self.value = value
+        }
+    }
+}
+
+extension JSON.Rest: Sendable where Value: Sendable {}
+
+extension JSON.Rest {
+
+    @inlinable
+    public func read(
+        _ key: Swift::String,
+        from input: inout JSON.Span.Stream,
+        into members: inout [Swift::String: Value.Output]
+    ) throws(JSON.Error) {
+        do throws(JSON.Error) {
+            members[key] = try value.parse(&input)
+        } catch {
+            throw JSON.Error(error, under: .member(key), at: input.position())
+        }
+    }
+
+    @inlinable
+    public func write(
+        _ output: borrowing [Swift::String: Value.Output],
+        into buffer: inout [UInt8],
+        separator: inout UInt8,
+        except named: [Swift::String]
+    ) throws(JSON.Error) {
+        for (key, element) in Self.sorted(output, except: named) {
+            buffer.append(separator)
+            separator = UInt8(ascii: ",")
+            JSON.Encode.encode(.string(key), into: &buffer)
+            buffer.append(UInt8(ascii: ":"))
+            try value.serialize(element, into: &buffer)
+        }
+    }
+
+    @inlinable
+    public func write(
+        _ output: borrowing [Swift::String: Value.Output],
+        into members: inout [(Swift::String, JSON)],
+        except named: [Swift::String]
+    ) throws(JSON.Error) {
+        for (key, element) in Self.sorted(output, except: named) {
+            members.append((key, try value.json(element)))
+        }
+    }
+
+    @usableFromInline
+    internal static func sorted(
+        _ output: borrowing [Swift::String: Value.Output],
+        except named: [Swift::String]
+    ) -> [(Swift::String, Value.Output)] {
+        let names = named.map(IETF.RFC.`8259`.Object.Name.init)
+        return (copy output)
+            .filter { !names.contains(IETF.RFC.`8259`.Object.Name($0.key)) }
+            .sorted { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }
+            .map { ($0.key, $0.value) }
+    }
+}

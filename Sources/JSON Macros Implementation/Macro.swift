@@ -25,14 +25,42 @@
             let lines = { (indent: Int, line: (Int, Member) -> String) in
                 members.enumerated().map { line($0, $1) }.joined(separator: "\n" + String(repeating: " ", count: indent))
             }
-            let properties = lines(4) { "private var member\($0): JSON.Member<\(Member.coding(for: $1.type))> { \($1.expression) }" }
-            let slots = lines(8) { "var output\($0): (\($1.type.trimmedDescription))? = nil" }
-            let reads = lines(12) { index, _ in "if try member\(index).read(key, from: &input, into: &output\(index)) { continue }" }
-            let writes = lines(8) { "try member\($0).write(output.\($1.name), into: &buffer, separator: &separator)" }
-            let trees = lines(8) { "try member\($0).write(output.\($1.name), into: &members)" }
+            let rests = members.enumerated().filter { $0.element.isRest }
+            for (index, member) in rests where member.restValue == nil || index != rests.first?.offset {
+                context.diagnose(Diagnostic(node: node, message: Message(text: "@Coded reads `@Rest` on one property of type `[String: Value]`, not on `\(member.name)`")))
+                return []
+            }
+            let rest = rests.first
+            let restType = rest.flatMap(\.element.restValue)
+            let named = members.enumerated().filter { !$0.element.isRest }
+            let each = { (indent: Int, line: (Int, Member) -> String) in
+                named.map { line($0.offset, $0.element) }.joined(separator: "\n" + String(repeating: " ", count: indent))
+            }
+            let held = restType.map { "private var rest: JSON.Rest<\(Member.coding(for: $0))> { JSON.Rest(\(Member.coder(for: $0))) }" }
+            let properties = (named.map { "private var member\($0.offset): JSON.Member<\(Member.coding(for: $0.element.type))> { \($0.element.expression) }" } + [held].compactMap { $0 })
+                .joined(separator: "\n    ")
+            let slots = lines(8) { index, member in
+                member.isRest ? "var output\(index): \(member.type.trimmedDescription) = [:]" : "var output\(index): (\(member.type.trimmedDescription))? = nil"
+            }
+            let reads = each(12) { index, _ in "if try member\(index).read(key, from: &input, into: &output\(index)) { continue }" }
+            let unmatched = rest.map { "try rest.read(key, from: &input, into: &output\($0.offset))" } ?? "try input.skip()"
+            let keys = named.map { "member\($0.offset).key" }.joined(separator: ", ")
+            let writes = lines(8) { index, member in
+                member.isRest
+                    ? "try rest.write(output.\(member.name), into: &buffer, separator: &separator, except: [\(keys)])"
+                    : "try member\(index).write(output.\(member.name), into: &buffer, separator: &separator)"
+            }
+            let trees = lines(8) { index, member in
+                member.isRest
+                    ? "try rest.write(output.\(member.name), into: &members, except: [\(keys)])"
+                    : "try member\(index).write(output.\(member.name), into: &members)"
+            }
             let keyword = members.isEmpty ? "let" : "var"
-            let shapes = members.indices.map { "member\($0).shape" }.joined(separator: ", ")
-            let values = members.indices.map { "\(labels[$0].map { "\($0): " } ?? "")try member\($0).resolve(output\($0), at: input)" }
+            let shapes = named.map { "member\($0.offset).shape" }.joined(separator: ", ")
+            let values = members.indices.map { index in
+                let label = labels[index].map { "\($0): " } ?? ""
+                return members[index].isRest ? "\(label)output\(index)" : "\(label)try member\(index).resolve(output\(index), at: input)"
+            }
             return [
                 """
                 \(raw: access)struct Coder: JSON.Coding {
@@ -47,7 +75,7 @@
                         var isFirst = true
                         while let \(raw: members.isEmpty ? "_" : "key") = try input.member(isFirst: &isFirst) {
                             \(raw: reads)
-                            try input.skip()
+                            \(raw: unmatched)
                         }
                         return \(raw: name)(\(raw: values.joined(separator: ", ")))
                     }
