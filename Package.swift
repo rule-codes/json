@@ -41,6 +41,11 @@ let package = Package(
         .library(name: "JSON Version", targets: ["JSON Version"]),
         .library(name: "JSON Domain", targets: ["JSON Domain"]),
         .library(name: "JSON Operation", targets: ["JSON Operation"]),
+        .library(name: "JSON Decimal", targets: ["JSON Decimal"]),
+        .library(name: "JSON IETF RFC 4291", targets: ["JSON IETF RFC 4291"]),
+        .library(name: "JSON IETF RFC 6570", targets: ["JSON IETF RFC 6570"]),
+        .library(name: "JSON IETF RFC 791", targets: ["JSON IETF RFC 791"]),
+        .library(name: "JSON IETF RFC 9562", targets: ["JSON IETF RFC 9562"]),
     ],
     traits: [
         .trait(name: "IETF_RFC_2183", description: "JSON IETF RFC 2183, which codes a MIME file name as its text"),
@@ -66,6 +71,11 @@ let package = Package(
         .trait(name: "Version", description: "JSON Version, which codes a tools version and an opaque version as their text and takes version"),
         .trait(name: "Domain"),
         .trait(name: "Foundation", description: "JSON Foundation Integration, which reads and writes what Foundation's JSON coders write"),
+        .trait(name: "Decimal", description: "JSON Decimal, which codes a decimal number as its text"),
+        .trait(name: "IETF_RFC_4291", description: "JSON IETF RFC 4291, which codes an IPv6 address as its text"),
+        .trait(name: "IETF_RFC_6570", description: "JSON IETF RFC 6570, which codes a URI template as its text"),
+        .trait(name: "IETF_RFC_791", description: "JSON IETF RFC 791, which codes an IPv4 address as its text"),
+        .trait(name: "IETF_RFC_9562", description: "JSON IETF RFC 9562, which codes a UUID as its text"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
@@ -132,6 +142,11 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/text", branch: "main"),
         .package(url: "https://github.com/rule-codes/version", branch: "main", traits: ["Parser"]),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
+        .package(url: "https://github.com/rule-codes/decimal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-4291", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-6570", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-791", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-9562", branch: "main"),
     ],
     targets: [
         .target(
@@ -365,6 +380,47 @@ let package = Package(
                 .product(name: "Operation", package: "operation", condition: .when(traits: ["Operation"])),
             ]
         ),
+        .target(
+            name: "JSON Decimal",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Decimal"])),
+                .product(name: "Decimal", package: "decimal", condition: .when(traits: ["Decimal"])),
+            ]
+        ),
+        .target(
+            name: "JSON IETF RFC 4291",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_4291"])),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["IETF_RFC_4291"])),
+                .product(name: "IETF RFC 4291", package: "ietf-rfc-4291", condition: .when(traits: ["IETF_RFC_4291"])),
+            ]
+        ),
+        .target(
+            name: "JSON IETF RFC 6570",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_6570"])),
+                .product(name: "IETF RFC 6570", package: "ietf-rfc-6570", condition: .when(traits: ["IETF_RFC_6570"])),
+            ]
+        ),
+        .target(
+            name: "JSON IETF RFC 791",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_791"])),
+                .product(name: "IETF RFC 791", package: "ietf-rfc-791", condition: .when(traits: ["IETF_RFC_791"])),
+            ]
+        ),
+        .target(
+            name: "JSON IETF RFC 9562",
+            dependencies: [
+                .target(name: "JSON"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_9562"])),
+                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562", condition: .when(traits: ["IETF_RFC_9562"])),
+            ]
+        ),
         .testTarget(
             name: "JSON Operation Tests",
             dependencies: [
@@ -593,6 +649,51 @@ let package = Package(
                 .target(name: "JSON Macros"),
                 .target(name: "JSON Tagged"),
                 .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Tagged"])),
+            ]
+        ),
+        .testTarget(
+            name: "JSON Decimal Tests",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON Decimal"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Decimal"])),
+                .product(name: "Decimal", package: "decimal", condition: .when(traits: ["Decimal"])),
+            ]
+        ),
+        .testTarget(
+            name: "JSON IETF RFC 4291 Tests",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON IETF RFC 4291"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_4291"])),
+                .product(name: "IETF RFC 4291", package: "ietf-rfc-4291", condition: .when(traits: ["IETF_RFC_4291"])),
+            ]
+        ),
+        .testTarget(
+            name: "JSON IETF RFC 6570 Tests",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON IETF RFC 6570"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_6570"])),
+                .product(name: "IETF RFC 6570", package: "ietf-rfc-6570", condition: .when(traits: ["IETF_RFC_6570"])),
+            ]
+        ),
+        .testTarget(
+            name: "JSON IETF RFC 791 Tests",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON IETF RFC 791"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_791"])),
+                .product(name: "IETF RFC 791", package: "ietf-rfc-791", condition: .when(traits: ["IETF_RFC_791"])),
+            ]
+        ),
+        .testTarget(
+            name: "JSON IETF RFC 9562 Tests",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON IETF RFC 9562"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["IETF_RFC_9562"])),
+                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562", condition: .when(traits: ["IETF_RFC_9562"])),
             ]
         ),
     ],

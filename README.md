@@ -34,6 +34,11 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "JSON Version", package: "json")`
 - `.product(name: "JSON Domain", package: "json")`
 - `.product(name: "JSON Operation", package: "json")`
+- `.product(name: "JSON Decimal", package: "json")`
+- `.product(name: "JSON IETF RFC 4291", package: "json")`
+- `.product(name: "JSON IETF RFC 6570", package: "json")`
+- `.product(name: "JSON IETF RFC 791", package: "json")`
+- `.product(name: "JSON IETF RFC 9562", package: "json")`
 
 ## Products
 
@@ -62,6 +67,11 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `JSON Version` (library)
 - `JSON Domain` (library)
 - `JSON Operation` (library)
+- `JSON Decimal` (library)
+- `JSON IETF RFC 4291` (library)
+- `JSON IETF RFC 6570` (library)
+- `JSON IETF RFC 791` (library)
+- `JSON IETF RFC 9562` (library)
 
 ## Traits
 
@@ -88,6 +98,11 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Text`
 - `Version`
 - `Domain`
+- `Decimal`
+- `IETF_RFC_4291`
+- `IETF_RFC_6570`
+- `IETF_RFC_791`
+- `IETF_RFC_9562`
 
 ## Platforms
 
