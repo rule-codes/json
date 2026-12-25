@@ -148,6 +148,7 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Index", package: "index"),
                 .product(name: "ASCII", package: "ascii"),
+                .product(name: "ASCII Grammar", package: "ascii"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Either", package: "either"),
                 .product(name: "Memory Small", package: "memory"),
