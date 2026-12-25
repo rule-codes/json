@@ -58,10 +58,17 @@ extension JSON.Dictionary: JSON.Coding {
     public func serialize(_ output: borrowing [Key.Output: Value.Output], into buffer: inout [UInt8]) throws(JSON.Error) {
         var separator = UInt8(ascii: "{")
         if Key.Output.self == Swift::String.self {
-            let sorted = (copy output).sorted {
-                String(describing: $0.key).utf8.lexicographicallyPrecedes(String(describing: $1.key).utf8)
+            var members: [(text: Swift::String, name: Key.Output, element: Value.Output)] = []
+            members.reserveCapacity(output.count)
+            for (name, element) in copy output {
+                let written = try key.json(name)
+                guard let text = written.value.string else {
+                    throw .typeMismatch(expected: "a key written as a string", got: written.typeName)
+                }
+                members.append((text, name, element))
             }
-            for (name, element) in sorted {
+            members.sort { $0.text.utf8.lexicographicallyPrecedes($1.text.utf8) }
+            for (_, name, element) in members {
                 buffer.append(separator)
                 separator = UInt8(ascii: ",")
                 try key.serialize(name, into: &buffer)
