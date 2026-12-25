@@ -8,6 +8,8 @@ extension JSON.Encoder {
         internal let elements: JSON.Encoder.Node.Elements
 
         internal let codingPath: [any CodingKey]
+
+        internal let form: JSON.Form
     }
 }
 
@@ -15,9 +17,9 @@ extension JSON.Encoder.Unkeyed {
 
     internal func next() -> JSON.Encoder {
         let node = JSON.Encoder.Node()
-        let key = JSON.Decoder.Key.index(elements.nodes.count)
+        let key = JSON.Decoder.Key.index(elements.nodes.count, form: form)
         elements.nodes.append(node)
-        return JSON.Encoder(node: node, codingPath: codingPath + [key])
+        return JSON.Encoder(node: node, codingPath: codingPath + [key], form: form)
     }
 }
 
@@ -93,6 +95,16 @@ extension JSON.Encoder.Unkeyed: UnkeyedEncodingContainer {
     }
 
     internal mutating func encode(_ value: UInt64) {
+        let encoder = next()
+        encoder.set(encoder.integer(value))
+    }
+
+    internal mutating func encode(_ value: Int128) {
+        let encoder = next()
+        encoder.set(encoder.integer(value))
+    }
+
+    internal mutating func encode(_ value: UInt128) {
         let encoder = next()
         encoder.set(encoder.integer(value))
     }

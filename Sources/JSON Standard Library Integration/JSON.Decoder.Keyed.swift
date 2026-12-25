@@ -11,6 +11,8 @@ extension JSON.Decoder {
 
         internal let codingPath: [any CodingKey]
 
+        internal let form: JSON.Form
+
         internal init(members: [(key: Swift::String, source: JSON.Decoder.Source)], in decoder: JSON.Decoder) {
             var index: [IETF.RFC.`8259`.Object.Name: JSON.Decoder.Source] = [:]
             var names: [Swift::String] = []
@@ -25,6 +27,7 @@ extension JSON.Decoder {
             self.index = index
             self.names = names
             self.codingPath = decoder.codingPath
+            self.form = decoder.form
         }
 
     }
@@ -43,7 +46,7 @@ extension JSON.Decoder.Keyed {
                 )
             )
         }
-        return JSON.Decoder(source: found, codingPath: codingPath + [key])
+        return JSON.Decoder(source: found, codingPath: codingPath + [key], form: form)
     }
 }
 
@@ -117,6 +120,14 @@ extension JSON.Decoder.Keyed: KeyedDecodingContainerProtocol {
         try decoder(for: key).integer(type)
     }
 
+    internal func decode(_ type: Int128.Type, forKey key: Key) throws(DecodingError) -> Int128 {
+        try decoder(for: key).integer(type)
+    }
+
+    internal func decode(_ type: UInt128.Type, forKey key: Key) throws(DecodingError) -> UInt128 {
+        try decoder(for: key).integer(type)
+    }
+
     internal func decode<T: Swift.Decodable>(
         _ type: T.Type,
         forKey key: Key
@@ -149,7 +160,7 @@ extension JSON.Decoder.Keyed: KeyedDecodingContainerProtocol {
                 )
             )
         }
-        return JSON.Decoder(source: found, codingPath: codingPath + [key])
+        return JSON.Decoder(source: found, codingPath: codingPath + [key], form: form)
     }
 
     internal func superDecoder(forKey key: Key) throws(DecodingError) -> any Swift.Decoder {

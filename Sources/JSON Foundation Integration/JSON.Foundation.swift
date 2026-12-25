@@ -1,6 +1,8 @@
-public import JSON
+#if Foundation
+    public import JSON
 
-extension JSON {
+    extension JSON {
 
-    public enum Foundation {}
-}
+        public enum Foundation {}
+    }
+#endif

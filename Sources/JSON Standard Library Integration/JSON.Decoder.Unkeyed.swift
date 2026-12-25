@@ -9,6 +9,8 @@ extension JSON.Decoder {
 
         internal let codingPath: [any CodingKey]
 
+        internal let form: JSON.Form
+
         internal var currentIndex: Int = 0
 
     }
@@ -20,7 +22,8 @@ extension JSON.Decoder.Unkeyed {
         guard !isAtEnd else { throw exhausted(type) }
         return JSON.Decoder(
             source: elements[currentIndex],
-            codingPath: codingPath + [JSON.Decoder.Key.index(currentIndex)]
+            codingPath: codingPath + [JSON.Decoder.Key.index(currentIndex, form: form)],
+            form: form
         )
     }
 
@@ -32,7 +35,7 @@ extension JSON.Decoder.Unkeyed {
         .valueNotFound(
             type,
             DecodingError.Context(
-                codingPath: codingPath + [JSON.Decoder.Key.index(currentIndex)],
+                codingPath: codingPath + [JSON.Decoder.Key.index(currentIndex, form: form)],
                 debugDescription:
                     "Unkeyed container is at end: \(elements.count) element(s) available."
             )
@@ -131,6 +134,18 @@ extension JSON.Decoder.Unkeyed: UnkeyedDecodingContainer {
     }
 
     internal mutating func decode(_ type: UInt64.Type) throws(DecodingError) -> UInt64 {
+        let decoded = try peek(type).integer(type)
+        advance()
+        return decoded
+    }
+
+    internal mutating func decode(_ type: Int128.Type) throws(DecodingError) -> Int128 {
+        let decoded = try peek(type).integer(type)
+        advance()
+        return decoded
+    }
+
+    internal mutating func decode(_ type: UInt128.Type) throws(DecodingError) -> UInt128 {
         let decoded = try peek(type).integer(type)
         advance()
         return decoded

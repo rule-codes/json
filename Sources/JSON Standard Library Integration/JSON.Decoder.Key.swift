@@ -27,7 +27,10 @@ extension JSON.Decoder.Key {
         intValue: nil
     )
 
-    internal static func index(_ index: Int) -> JSON.Decoder.Key {
-        JSON.Decoder.Key(stringValue: "\(index)", intValue: index)
+    internal static func index(_ index: Int, form: JSON.Form) -> JSON.Decoder.Key {
+        switch form {
+        case .codable: JSON.Decoder.Key(stringValue: "\(index)", intValue: index)
+        case .represented: JSON.Decoder.Key(stringValue: "Index \(index)", intValue: index)
+        }
     }
 }

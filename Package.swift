@@ -65,6 +65,7 @@ let package = Package(
         .trait(name: "Text", description: "JSON Text, which codes a line number and takes text"),
         .trait(name: "Version", description: "JSON Version, which codes a tools version and an opaque version as their text and takes version"),
         .trait(name: "Domain"),
+        .trait(name: "Foundation", description: "JSON Foundation Integration, which reads and writes what Foundation's JSON coders write"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
@@ -185,7 +186,11 @@ let package = Package(
             name: "JSON Foundation Integration",
             dependencies: [
                 .target(name: "JSON"),
-                .product(name: "Coder", package: "coder"),
+                .target(name: "JSON Standard Library Integration", condition: .when(traits: ["Foundation"])),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Foundation"])),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259", condition: .when(traits: ["Foundation"])),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648", condition: .when(traits: ["Foundation"])),
+                .product(name: "Byte", package: "byte", condition: .when(traits: ["Foundation"])),
             ]
         ),
         .target(

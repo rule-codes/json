@@ -78,6 +78,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ISO_8601`
 - `ISO_9945`
 - `Microsoft_Windows_32`
+- `Foundation`
 - `Macros`
 - `Operation`
 - `Slug`
@@ -196,6 +197,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `JSON.Foundation.Coder.Failure` (typealias)
 - `JSON.Foundation.Coder.Input` (typealias)
 - `JSON.Foundation.Coder.Output` (typealias)
+- `JSON.Foundation.decode(_:from:)` (static method)
+- `JSON.Foundation.encode(_:)` (static method)
 - `JSON.Foundation.Error` (enum)
 
 ### JSON_Macros

@@ -8,13 +8,15 @@ extension JSON.Encoder {
         internal let members: JSON.Encoder.Node.Members
 
         internal let codingPath: [any CodingKey]
+
+        internal let form: JSON.Form
     }
 }
 
 extension JSON.Encoder.Keyed {
 
     internal func encoder(for key: some CodingKey) -> JSON.Encoder {
-        JSON.Encoder(node: members.node(for: key.stringValue), codingPath: codingPath + [key])
+        JSON.Encoder(node: members.node(for: key.stringValue), codingPath: codingPath + [key], form: form)
     }
 }
 
@@ -88,6 +90,16 @@ extension JSON.Encoder.Keyed: KeyedEncodingContainerProtocol {
     }
 
     internal mutating func encode(_ value: UInt64, forKey key: Key) {
+        let target = encoder(for: key)
+        target.set(target.integer(value))
+    }
+
+    internal mutating func encode(_ value: Int128, forKey key: Key) {
+        let target = encoder(for: key)
+        target.set(target.integer(value))
+    }
+
+    internal mutating func encode(_ value: UInt128, forKey key: Key) {
         let target = encoder(for: key)
         target.set(target.integer(value))
     }

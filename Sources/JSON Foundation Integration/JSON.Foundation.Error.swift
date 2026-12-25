@@ -1,11 +1,13 @@
-public import JSON
+#if Foundation
+    public import JSON
 
-extension JSON.Foundation {
+    extension JSON.Foundation {
 
-    @frozen public enum Error: Swift.Error, Hashable {
+        @frozen public enum Error: Swift.Error {
 
-        case decoding
+            case decoding(Swift.DecodingError)
 
-        case encoding
+            case encoding(Swift.EncodingError)
+        }
     }
-}
+#endif

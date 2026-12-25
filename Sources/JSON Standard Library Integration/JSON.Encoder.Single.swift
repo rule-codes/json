@@ -71,6 +71,14 @@ extension JSON.Encoder.Single: SingleValueEncodingContainer {
         encoder.set(encoder.integer(value))
     }
 
+    internal mutating func encode(_ value: Int128) {
+        encoder.set(encoder.integer(value))
+    }
+
+    internal mutating func encode(_ value: UInt128) {
+        encoder.set(encoder.integer(value))
+    }
+
     internal mutating func encode<T: Swift.Encodable>(_ value: T) throws(EncodingError) {
         try encoder.encoded(value)
     }

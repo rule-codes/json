@@ -9,6 +9,8 @@ extension JSON {
 
         internal let codingPath: [any CodingKey]
 
+        internal let form: JSON.Form
+
     }
 }
 
@@ -20,12 +22,12 @@ extension JSON.Encoder: Swift.Encoder {
         keyedBy type: Key.Type
     ) -> KeyedEncodingContainer<Key> {
         KeyedEncodingContainer(
-            JSON.Encoder.Keyed<Key>(members: node.object(), codingPath: codingPath)
+            JSON.Encoder.Keyed<Key>(members: node.object(), codingPath: codingPath, form: form)
         )
     }
 
     internal func unkeyedContainer() -> any UnkeyedEncodingContainer {
-        JSON.Encoder.Unkeyed(elements: node.array(), codingPath: codingPath)
+        JSON.Encoder.Unkeyed(elements: node.array(), codingPath: codingPath, form: form)
     }
 
     internal func singleValueContainer() -> any SingleValueEncodingContainer {
@@ -40,13 +42,18 @@ extension JSON.Encoder {
     }
 
     internal func integer<T: FixedWidthInteger>(_ value: T) -> IETF.RFC.`8259`.Value {
-        .number(IETF.RFC.`8259`.Number(value))
+        let text = Swift::String(value)
+        guard value.bitWidth > 64, let number = IETF.RFC.`8259`.Number.Original(utf8: text).flatMap(IETF.RFC.`8259`.Number.init)
+        else { return .number(IETF.RFC.`8259`.Number(value)) }
+        return .number(number)
     }
 
     internal func floating<T: BinaryFloatingPoint & LosslessStringConvertible>(
         _ value: T
     ) throws(EncodingError) -> IETF.RFC.`8259`.Value {
-        guard let number = IETF.RFC.`8259`.Number.Original(utf8: Swift::String(value)).flatMap(IETF.RFC.`8259`.Number.init) else {
+        var text = Swift::String(value)
+        if form == .represented, text.hasSuffix(".0") { text.removeLast(2) }
+        guard let number = IETF.RFC.`8259`.Number.Original(utf8: text).flatMap(IETF.RFC.`8259`.Number.init) else {
             throw .invalidValue(
                 value,
                 EncodingError.Context(
@@ -62,6 +69,10 @@ extension JSON.Encoder {
 extension JSON.Encoder {
 
     internal func encoded<T: Swift.Encodable>(_ value: T) throws(EncodingError) {
+        if form == .represented, let represented = value as? any JSON.Represented {
+            set(try represented.represented(codingPath: codingPath))
+            return
+        }
         do {
             try value.encode(to: self)
         } catch let error as EncodingError {

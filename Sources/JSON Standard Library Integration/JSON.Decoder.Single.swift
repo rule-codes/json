@@ -69,6 +69,14 @@ extension JSON.Decoder.Single: SingleValueDecodingContainer {
         try decoder.integer(type)
     }
 
+    internal func decode(_ type: Int128.Type) throws(DecodingError) -> Int128 {
+        try decoder.integer(type)
+    }
+
+    internal func decode(_ type: UInt128.Type) throws(DecodingError) -> UInt128 {
+        try decoder.integer(type)
+    }
+
     internal func decode<T: Swift.Decodable>(_ type: T.Type) throws(DecodingError) -> T {
         try decoder.decoded(type)
     }

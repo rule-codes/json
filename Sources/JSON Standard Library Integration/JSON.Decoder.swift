@@ -8,6 +8,8 @@ extension JSON {
         internal let source: Source
 
         internal let codingPath: [any CodingKey]
+
+        internal let form: JSON.Form
     }
 }
 
@@ -19,16 +21,16 @@ extension JSON.Decoder: Swift.Decoder {
         keyedBy type: Key.Type
     ) throws(DecodingError) -> KeyedDecodingContainer<Key> {
         guard let members = try members() else {
-            throw mismatch(KeyedDecodingContainer<Key>.self)
+            throw form == .represented ? mismatch([Swift::String: Any].self) : mismatch(KeyedDecodingContainer<Key>.self)
         }
         return KeyedDecodingContainer(JSON.Decoder.Keyed<Key>(members: members, in: self))
     }
 
     internal func unkeyedContainer() throws(DecodingError) -> any UnkeyedDecodingContainer {
         guard let elements = try elements() else {
-            throw mismatch((any UnkeyedDecodingContainer).self)
+            throw form == .represented ? mismatch([Any].self) : mismatch((any UnkeyedDecodingContainer).self)
         }
-        return JSON.Decoder.Unkeyed(elements: elements, codingPath: codingPath)
+        return JSON.Decoder.Unkeyed(elements: elements, codingPath: codingPath, form: form)
     }
 
     internal func singleValueContainer() throws(DecodingError) -> any SingleValueDecodingContainer {
@@ -98,12 +100,21 @@ extension JSON {
         _ type: T.Type = T.self,
         from bytes: Bytes
     ) throws(Swift.DecodingError) -> T {
-        try decode(type, from: bytes, tally: nil)
+        try decode(type, from: bytes, form: .codable, tally: nil)
+    }
+
+    package static func decode<T: Swift.Decodable, Bytes: Swift.Collection<Byte>>(
+        _ type: T.Type,
+        from bytes: Bytes,
+        form: JSON.Form
+    ) throws(Swift.DecodingError) -> T {
+        try decode(type, from: bytes, form: form, tally: nil)
     }
 
     internal static func decode<T: Swift.Decodable, Bytes: Swift.Collection<Byte>>(
         _ type: T.Type,
         from bytes: Bytes,
+        form: JSON.Form = .codable,
         tally: JSON.Decoder.Document.Tally?
     ) throws(Swift.DecodingError) -> T {
         let document: JSON.Decoder.Document
@@ -114,7 +125,7 @@ extension JSON {
                 DecodingError.Context(codingPath: [], debugDescription: "The given data was not valid JSON.", underlyingError: error)
             )
         }
-        return try JSON.Decoder(source: .text(document, document.all), codingPath: []).decoded(type)
+        return try JSON.Decoder(source: .text(document, document.all), codingPath: [], form: form).decoded(type)
     }
 }
 
@@ -180,6 +191,7 @@ extension JSON.Decoder {
         _ type: T.Type
     ) throws(DecodingError) -> T {
         guard case .number(let number) = try value() else { throw mismatch(type) }
+        if number.isFloatingPoint, let exact = T(number.original.string) { return exact }
         switch number.parsed {
         case .integer(let signed):
             guard let exact = T(exactly: signed) else { throw overflow(number, type) }
@@ -212,6 +224,7 @@ extension JSON.Decoder {
         case .float(let float): converted = T(float)
         }
         guard converted.isFinite else { throw overflow(number, type) }
+        if form == .represented, converted == 0, number.underflows { throw overflow(number, type) }
         return converted
     }
 
@@ -229,6 +242,10 @@ extension JSON.Decoder {
         _ type: T.Type
     ) throws(DecodingError) -> T {
 
+        if form == .represented, let represented = type as? any JSON.Represented.Type {
+            let decoded = try represented.represented(by: try value(), codingPath: codingPath)
+            if let exact = decoded as? T { return exact }
+        }
         do {
             return try T(from: self)
         } catch let error as DecodingError {
@@ -244,5 +261,12 @@ extension JSON.Decoder {
                 )
             )
         }
+    }
+}
+
+extension IETF.RFC.`8259`.Number {
+
+    internal var underflows: Swift::Bool {
+        original.string.prefix { $0 != "e" && $0 != "E" }.contains { $0 != "0" && $0.isNumber }
     }
 }
