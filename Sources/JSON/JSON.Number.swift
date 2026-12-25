@@ -47,57 +47,61 @@ extension Int: JSON.Numeric {
 
     @inlinable
     public static var shape: JSON.Shape { .integer }
+}
+
+extension Int32: JSON.Numeric {
 
     @inlinable
-    public static func value(_ value: Int) -> IETF.RFC.`8259`.Value? { JSON.number(value).value }
-
-    @inlinable
-    public static func parse(events: inout JSON.Span.Stream) throws(JSON.Error) -> Int {
-        guard let token = try events.next() else {
-            throw .typeMismatch(expected: "int", got: "end of input")
-        }
-        guard token == .number else {
-            throw .typeMismatch(expected: "int", got: token.description)
-        }
-        return try parse(number: try events.number())
-    }
-
-    @inlinable
-    public static func parse(number: IETF.RFC.`8259`.Number) throws(JSON.Error) -> Int {
-        guard let int64 = number.int64, let value = Int(exactly: int64) else {
-            throw .typeMismatch(expected: "int", got: "number out of range")
-        }
-        return value
-    }
+    public static var shape: JSON.Shape { .integer }
 }
 
 extension Int64: JSON.Numeric {
 
     @inlinable
     public static var shape: JSON.Shape { .integer }
+}
+
+extension UInt: JSON.Numeric {
 
     @inlinable
-    public static func value(_ value: Int64) -> IETF.RFC.`8259`.Value? {
+    public static var shape: JSON.Shape { .integer }
+}
+
+extension UInt32: JSON.Numeric {
+
+    @inlinable
+    public static var shape: JSON.Shape { .integer }
+}
+
+extension UInt64: JSON.Numeric {
+
+    @inlinable
+    public static var shape: JSON.Shape { .integer }
+}
+
+extension JSON.Numeric where Self: Swift.FixedWidthInteger {
+
+    @inlinable
+    public static func value(_ value: Self) -> IETF.RFC.`8259`.Value? {
         .number(IETF.RFC.`8259`.Number(value))
     }
 
     @inlinable
-    public static func parse(events: inout JSON.Span.Stream) throws(JSON.Error) -> Int64 {
+    public static func parse(events: inout JSON.Span.Stream) throws(JSON.Error) -> Self {
         guard let token = try events.next() else {
-            throw .typeMismatch(expected: "int64", got: "end of input")
+            throw .typeMismatch(expected: "\(Self.isSigned ? "int" : "uint")\(Self.bitWidth)", got: "end of input")
         }
         guard token == .number else {
-            throw .typeMismatch(expected: "int64", got: token.description)
+            throw .typeMismatch(expected: "\(Self.isSigned ? "int" : "uint")\(Self.bitWidth)", got: token.description)
         }
         return try parse(number: try events.number())
     }
 
     @inlinable
-    public static func parse(number: IETF.RFC.`8259`.Number) throws(JSON.Error) -> Int64 {
-        guard let value = number.int64 else {
-            throw .typeMismatch(expected: "int64", got: "number out of range")
-        }
-        return value
+    public static func parse(number: IETF.RFC.`8259`.Number) throws(JSON.Error) -> Self {
+        if let signed = number.int64, let value = Self(exactly: signed) { return value }
+        if let unsigned = number.uint64, let value = Self(exactly: unsigned) { return value }
+        throw .typeMismatch(expected: "\(Self.isSigned ? "int" : "uint")\(Self.bitWidth)", got: "number out of range")
     }
 }
 
