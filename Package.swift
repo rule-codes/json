@@ -290,7 +290,7 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["ISO_9945"])),
-                .product(name: "ISO 9945 Kernel File", package: "iso-9945", condition: .when(traits: ["ISO_9945"])),
+                .product(name: "ISO 9945 Kernel File", package: "iso-9945", condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux], traits: ["ISO_9945"])),
             ]
         ),
         .target(
@@ -298,7 +298,7 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["Microsoft_Windows_32"])),
-                .product(name: "Microsoft Windows 32 Kernel File", package: "microsoft-windows-32", condition: .when(traits: ["Microsoft_Windows_32"])),
+                .product(name: "Microsoft Windows 32 Kernel File", package: "microsoft-windows-32", condition: .when(platforms: [.windows], traits: ["Microsoft_Windows_32"])),
             ]
         ),
         .target(
@@ -522,7 +522,7 @@ let package = Package(
                 .target(name: "JSON"),
                 .target(name: "JSON ISO 9945"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["ISO_9945"])),
-                .product(name: "ISO 9945 Kernel File", package: "iso-9945", condition: .when(traits: ["ISO_9945"])),
+                .product(name: "ISO 9945 Kernel File", package: "iso-9945", condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux], traits: ["ISO_9945"])),
             ]
         ),
         .testTarget(
@@ -531,7 +531,7 @@ let package = Package(
                 .target(name: "JSON"),
                 .target(name: "JSON Microsoft Windows 32"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["Microsoft_Windows_32"])),
-                .product(name: "Microsoft Windows 32 Kernel File", package: "microsoft-windows-32", condition: .when(traits: ["Microsoft_Windows_32"])),
+                .product(name: "Microsoft Windows 32 Kernel File", package: "microsoft-windows-32", condition: .when(platforms: [.windows], traits: ["Microsoft_Windows_32"])),
             ]
         ),
         .testTarget(
