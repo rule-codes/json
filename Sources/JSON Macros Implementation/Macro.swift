@@ -18,7 +18,7 @@
             guard let record = declaration.as(StructDeclSyntax.self) else { return [] }
             let arguments = record.genericParameterClause.map { "<" + $0.parameters.map(\.name.text).joined(separator: ", ") + ">" } ?? ""
             let bare = record.name.trimmedDescription
-            let name = (["Coder", "Input", "Output", "Buffer", "Failure"].contains(bare) ? context.owners : []).map { $0 + "." }.joined() + bare + arguments
+            let name = (["Coder", "Codec", "Input", "Output", "Buffer", "Failure", "Body"].contains(bare) ? context.owners : []).map { $0 + "." }.joined() + bare + arguments
             let access = record.modifiers.map(\.name.text).first { $0 == "public" || $0 == "package" }.map { "\($0) " } ?? ""
             let members = Member.all(of: record, keys: Self.keys(in: node, context: context), nulls: Self.nulls(in: node, context: context))
             let labels = record.labels(for: members.map(\.name))
@@ -36,8 +36,8 @@
             let each = { (indent: Int, line: (Int, Member) -> String) in
                 named.map { line($0.offset, $0.element) }.joined(separator: "\n" + String(repeating: " ", count: indent))
             }
-            let held = restType.map { "private var rest: JSON.Rest<\(Member.coding(for: $0))> { JSON.Rest(\(Member.coder(for: $0))) }" }
-            let properties = (named.map { "private var member\($0.offset): JSON.Member<\(Member.coding(for: $0.element.type))> { \($0.element.expression) }" } + [held].compactMap { $0 })
+            let held = restType.map { "private var rest: JSON::JSON.Rest<\(Member.coding(for: $0))> { JSON::JSON.Rest(\(Member.coder(for: $0))) }" }
+            let properties = (named.map { "private var member\($0.offset): JSON::JSON.Member<\(Member.coding(for: $0.element.type))> { \($0.element.expression) }" } + [held].compactMap { $0 })
                 .joined(separator: "\n    ")
             let slots = lines(8) { index, member in
                 member.isRest ? "var output\(index): \(member.type.trimmedDescription) = [:]" : "var output\(index): (\(member.type.trimmedDescription))? = nil"
@@ -47,13 +47,13 @@
             let keys = named.map { "member\($0.offset).key" }.joined(separator: ", ")
             let writes = lines(8) { index, member in
                 member.isRest
-                    ? "try rest.write(output.\(member.name), into: &buffer, separator: &separator, except: [\(keys)])"
-                    : "try member\(index).write(output.\(member.name), into: &buffer, separator: &separator)"
+                    ? "try rest.write(output.`\(member.name)`, into: &buffer, separator: &separator, except: [\(keys)])"
+                    : "try member\(index).write(output.`\(member.name)`, into: &buffer, separator: &separator)"
             }
             let trees = lines(8) { index, member in
                 member.isRest
-                    ? "try rest.write(output.\(member.name), into: &members, except: [\(keys)])"
-                    : "try member\(index).write(output.\(member.name), into: &members)"
+                    ? "try rest.write(output.`\(member.name)`, into: &members, except: [\(keys)])"
+                    : "try member\(index).write(output.`\(member.name)`, into: &members)"
             }
             let keyword = members.isEmpty ? "let" : "var"
             let shapes = named.map { "member\($0.offset).shape" }.joined(separator: ", ")
@@ -63,14 +63,14 @@
             }
             return [
                 """
-                \(raw: access)struct Coder: JSON.Coding {
+                \(raw: access)struct Coder: JSON::JSON.Coding {
                     \(raw: properties)
 
                     \(raw: access)init() {}
 
-                    \(raw: access)var shape: JSON.Shape { .object([\(raw: shapes)]) }
+                    \(raw: access)var shape: JSON::JSON.Shape { .object([\(raw: shapes)]) }
 
-                    \(raw: access)func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> \(raw: name) {
+                    \(raw: access)func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> \(raw: name) {
                         \(raw: slots)
                         var isFirst = true
                         while let \(raw: members.isEmpty ? "_" : "key") = try input.member(isFirst: &isFirst) {
@@ -80,17 +80,17 @@
                         return \(raw: name)(\(raw: values.joined(separator: ", ")))
                     }
 
-                    \(raw: access)func serialize(_ output: borrowing \(raw: name), into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
+                    \(raw: access)func serialize(_ output: borrowing \(raw: name), into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
                         \(raw: keyword) separator = Swift.UInt8(ascii: "{")
                         \(raw: writes)
                         if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
                         buffer.append(Swift.UInt8(ascii: "}"))
                     }
 
-                    \(raw: access)func json(_ output: borrowing \(raw: name)) throws(JSON.Error) -> JSON {
-                        \(raw: keyword) members: [(Swift.String, JSON)] = []
+                    \(raw: access)func json(_ output: borrowing \(raw: name)) throws(JSON::JSON.Error) -> JSON::JSON {
+                        \(raw: keyword) members: [(Swift.String, JSON::JSON)] = []
                         \(raw: trees)
-                        return JSON.object(members)
+                        return JSON::JSON.object(members)
                     }
                 }
                 """,
@@ -132,7 +132,7 @@
             in context: some MacroExpansionContext
         ) throws -> [ExtensionDeclSyntax] {
             guard declaration.is(StructDeclSyntax.self), !protocols.isEmpty else { return [] }
-            return [try ExtensionDeclSyntax("extension \(type.trimmed): JSON.Coded {}")]
+            return [try ExtensionDeclSyntax("extension \(type.trimmed): JSON::JSON.Coded {}")]
         }
     }
 

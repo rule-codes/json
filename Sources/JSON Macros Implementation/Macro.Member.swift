@@ -31,44 +31,44 @@
         static func coder(for type: TypeSyntax, nulls: Nulls = .written) -> String {
             if let optional = type.as(OptionalTypeSyntax.self) {
                 let wrapped = coder(for: optional.wrappedType.trimmed)
-                return nulls == .omitted ? "JSON.Optional(\(wrapped), nulls: .omitted)" : "JSON.Optional(\(wrapped))"
+                return nulls == .omitted ? "JSON::JSON.Optional(\(wrapped), nulls: .omitted)" : "JSON::JSON.Optional(\(wrapped))"
             }
             if let array = type.as(ArrayTypeSyntax.self) {
-                return "JSON.Array(\(coder(for: array.element.trimmed)))"
+                return "JSON::JSON.Array(\(coder(for: array.element.trimmed)))"
             }
             if let dictionary = type.as(DictionaryTypeSyntax.self) {
                 if ["String", "Swift.String"].contains(dictionary.key.trimmedDescription) {
-                    return "JSON.Dictionary(\(coder(for: dictionary.value.trimmed)))"
+                    return "JSON::JSON.Dictionary(\(coder(for: dictionary.value.trimmed)))"
                 }
-                return "JSON.Dictionary(key: \(coder(for: dictionary.key.trimmed)), value: \(coder(for: dictionary.value.trimmed)))"
+                return "JSON::JSON.Dictionary(key: \(coder(for: dictionary.key.trimmed)), value: \(coder(for: dictionary.value.trimmed)))"
             }
             let name = type.trimmedDescription
             switch name {
-            case "String", "Swift.String": return "JSON.String()"
-            case "Bool", "Swift.Bool": return "JSON.Bool()"
-            case "Cardinal", "Cardinal.Cardinal": return "JSON.Count()"
-            case "JSON", "JSON.JSON": return "JSON.Tree()"
+            case "String", "Swift.String": return "JSON::JSON.String()"
+            case "Bool", "Swift.Bool": return "JSON::JSON.Bool()"
+            case "Cardinal", "Cardinal.Cardinal": return "JSON::JSON.Count()"
+            case "JSON", "JSON.JSON", "JSON::JSON": return "JSON::JSON.Tree()"
 
             case "Int", "Int64", "Double", "Swift.Int", "Swift.Int64", "Swift.Double":
-                return "JSON.Number<\(name)>()"
+                return "JSON::JSON.Number<\(name)>()"
 
             default: return "\(name).coder"
             }
         }
 
         static func coding(for type: TypeSyntax) -> String {
-            if let optional = type.as(OptionalTypeSyntax.self) { return "JSON.Optional<\(coding(for: optional.wrappedType.trimmed))>" }
-            if let array = type.as(ArrayTypeSyntax.self) { return "JSON.Array<\(coding(for: array.element.trimmed))>" }
+            if let optional = type.as(OptionalTypeSyntax.self) { return "JSON::JSON.Optional<\(coding(for: optional.wrappedType.trimmed))>" }
+            if let array = type.as(ArrayTypeSyntax.self) { return "JSON::JSON.Array<\(coding(for: array.element.trimmed))>" }
             if let dictionary = type.as(DictionaryTypeSyntax.self) {
-                return "JSON.Dictionary<\(coding(for: dictionary.key.trimmed)), \(coding(for: dictionary.value.trimmed))>"
+                return "JSON::JSON.Dictionary<\(coding(for: dictionary.key.trimmed)), \(coding(for: dictionary.value.trimmed))>"
             }
             let name = type.trimmedDescription
             switch name {
-            case "String", "Swift.String": return "JSON.String"
-            case "Bool", "Swift.Bool": return "JSON.Bool"
-            case "Cardinal", "Cardinal.Cardinal": return "JSON.Count"
-            case "JSON", "JSON.JSON": return "JSON.Tree"
-            case "Int", "Int64", "Double", "Swift.Int", "Swift.Int64", "Swift.Double": return "JSON.Number<\(name)>"
+            case "String", "Swift.String": return "JSON::JSON.String"
+            case "Bool", "Swift.Bool": return "JSON::JSON.Bool"
+            case "Cardinal", "Cardinal.Cardinal": return "JSON::JSON.Count"
+            case "JSON", "JSON.JSON", "JSON::JSON": return "JSON::JSON.Tree"
+            case "Int", "Int64", "Double", "Swift.Int", "Swift.Int64", "Swift.Double": return "JSON::JSON.Number<\(name)>"
             default: return "\(name).Codec"
             }
         }
@@ -81,7 +81,7 @@
         var expression: String {
             let coder = Self.coder(for: type, nulls: nulls)
             let fallback = absent ?? (type.is(OptionalTypeSyntax.self) ? ".some(nil)" : Self.changes(type) ? ".kept" : nil)
-            return "JSON.Member(\(key), \(coder)\(fallback.map { ", absent: \($0)" } ?? ""))"
+            return "JSON::JSON.Member(\(key), \(coder)\(fallback.map { ", absent: \($0)" } ?? ""))"
         }
     }
 

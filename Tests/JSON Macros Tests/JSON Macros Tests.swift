@@ -84,19 +84,19 @@
                       static let limit = 3
                       var shown: Bool { done }
 
-                      public struct Coder: JSON.Coding {
-                          private var member0: JSON.Member<JSON.String> { JSON.Member("title", JSON.String()) }
-                          private var member1: JSON.Member<JSON.Number<Int>> { JSON.Member("count", JSON.Number<Int>()) }
-                          private var member2: JSON.Member<JSON.Array<JSON.String>> { JSON.Member("tags", JSON.Array(JSON.String())) }
-                          private var member3: JSON.Member<JSON.Optional<JSON.String>> { JSON.Member("note", JSON.Optional(JSON.String()), absent: .some(nil)) }
-                          private var member4: JSON.Member<JSON.Bool> { JSON.Member("done", JSON.Bool(), absent: false) }
-                          private var member5: JSON.Member<Owner.Codec> { JSON.Member("owner", Owner.coder) }
+                      public struct Coder: JSON::JSON.Coding {
+                          private var member0: JSON::JSON.Member<JSON::JSON.String> { JSON::JSON.Member("title", JSON::JSON.String()) }
+                          private var member1: JSON::JSON.Member<JSON::JSON.Number<Int>> { JSON::JSON.Member("count", JSON::JSON.Number<Int>()) }
+                          private var member2: JSON::JSON.Member<JSON::JSON.Array<JSON::JSON.String>> { JSON::JSON.Member("tags", JSON::JSON.Array(JSON::JSON.String())) }
+                          private var member3: JSON::JSON.Member<JSON::JSON.Optional<JSON::JSON.String>> { JSON::JSON.Member("note", JSON::JSON.Optional(JSON::JSON.String()), absent: .some(nil)) }
+                          private var member4: JSON::JSON.Member<JSON::JSON.Bool> { JSON::JSON.Member("done", JSON::JSON.Bool(), absent: false) }
+                          private var member5: JSON::JSON.Member<Owner.Codec> { JSON::JSON.Member("owner", Owner.coder) }
 
                           public init() {}
 
-                          public var shape: JSON.Shape { .object([member0.shape, member1.shape, member2.shape, member3.shape, member4.shape, member5.shape]) }
+                          public var shape: JSON::JSON.Shape { .object([member0.shape, member1.shape, member2.shape, member3.shape, member4.shape, member5.shape]) }
 
-                          public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Entry {
+                          public func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Entry {
                               var output0: (String)? = nil
                               var output1: (Int)? = nil
                               var output2: ([String])? = nil
@@ -116,34 +116,34 @@
                               return Entry(title: try member0.resolve(output0, at: input), count: try member1.resolve(output1, at: input), tags: try member2.resolve(output2, at: input), note: try member3.resolve(output3, at: input), done: try member4.resolve(output4, at: input), owner: try member5.resolve(output5, at: input))
                           }
 
-                          public func serialize(_ output: borrowing Entry, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
+                          public func serialize(_ output: borrowing Entry, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
                               var separator = Swift.UInt8(ascii: "{")
-                              try member0.write(output.title, into: &buffer, separator: &separator)
-                              try member1.write(output.count, into: &buffer, separator: &separator)
-                              try member2.write(output.tags, into: &buffer, separator: &separator)
-                              try member3.write(output.note, into: &buffer, separator: &separator)
-                              try member4.write(output.done, into: &buffer, separator: &separator)
-                              try member5.write(output.owner, into: &buffer, separator: &separator)
+                              try member0.write(output.`title`, into: &buffer, separator: &separator)
+                              try member1.write(output.`count`, into: &buffer, separator: &separator)
+                              try member2.write(output.`tags`, into: &buffer, separator: &separator)
+                              try member3.write(output.`note`, into: &buffer, separator: &separator)
+                              try member4.write(output.`done`, into: &buffer, separator: &separator)
+                              try member5.write(output.`owner`, into: &buffer, separator: &separator)
                               if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
                               buffer.append(Swift.UInt8(ascii: "}"))
                           }
 
-                          public func json(_ output: borrowing Entry) throws(JSON.Error) -> JSON {
-                              var members: [(Swift.String, JSON)] = []
-                              try member0.write(output.title, into: &members)
-                              try member1.write(output.count, into: &members)
-                              try member2.write(output.tags, into: &members)
-                              try member3.write(output.note, into: &members)
-                              try member4.write(output.done, into: &members)
-                              try member5.write(output.owner, into: &members)
-                              return JSON.object(members)
+                          public func json(_ output: borrowing Entry) throws(JSON::JSON.Error) -> JSON::JSON {
+                              var members: [(Swift.String, JSON::JSON)] = []
+                              try member0.write(output.`title`, into: &members)
+                              try member1.write(output.`count`, into: &members)
+                              try member2.write(output.`tags`, into: &members)
+                              try member3.write(output.`note`, into: &members)
+                              try member4.write(output.`done`, into: &members)
+                              try member5.write(output.`owner`, into: &members)
+                              return JSON::JSON.object(members)
                           }
                       }
 
                       public static var coder: Self.Coder { Self.Coder() }
                     }
 
-                    extension Entry: JSON.Coded {}
+                    extension Entry: JSON::JSON.Coded {}
                     """#
                 }
             }
@@ -173,14 +173,14 @@
                             self.title = title
                           }
 
-                          struct Coder: JSON.Coding {
-                              private var member0: JSON.Member<JSON.String> { JSON.Member("title", JSON.String()) }
+                          struct Coder: JSON::JSON.Coding {
+                              private var member0: JSON::JSON.Member<JSON::JSON.String> { JSON::JSON.Member("title", JSON::JSON.String()) }
 
                               init() {}
 
-                              var shape: JSON.Shape { .object([member0.shape]) }
+                              var shape: JSON::JSON.Shape { .object([member0.shape]) }
 
-                              func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Library.Find.Input {
+                              func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Library.Find.Input {
                                   var output0: (String)? = nil
                                   var isFirst = true
                                   while let key = try input.member(isFirst: &isFirst) {
@@ -190,17 +190,17 @@
                                   return Library.Find.Input(try member0.resolve(output0, at: input))
                               }
 
-                              func serialize(_ output: borrowing Library.Find.Input, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
+                              func serialize(_ output: borrowing Library.Find.Input, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
                                   var separator = Swift.UInt8(ascii: "{")
-                                  try member0.write(output.title, into: &buffer, separator: &separator)
+                                  try member0.write(output.`title`, into: &buffer, separator: &separator)
                                   if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
                                   buffer.append(Swift.UInt8(ascii: "}"))
                               }
 
-                              func json(_ output: borrowing Library.Find.Input) throws(JSON.Error) -> JSON {
-                                  var members: [(Swift.String, JSON)] = []
-                                  try member0.write(output.title, into: &members)
-                                  return JSON.object(members)
+                              func json(_ output: borrowing Library.Find.Input) throws(JSON::JSON.Error) -> JSON::JSON {
+                                  var members: [(Swift.String, JSON::JSON)] = []
+                                  try member0.write(output.`title`, into: &members)
+                                  return JSON::JSON.object(members)
                               }
                           }
 
@@ -209,7 +209,7 @@
                       }
                     }
 
-                    extension Library.Find.Input: JSON.Coded {}
+                    extension Library.Find.Input: JSON::JSON.Coded {}
                     """#
                 }
             }
@@ -230,16 +230,16 @@
                       var size: Cardinal
                       var extra: JSON.JSON?
 
-                      struct Coder: JSON.Coding {
-                          private var member0: JSON.Member<JSON.Tree> { JSON.Member("body", JSON.Tree()) }
-                          private var member1: JSON.Member<JSON.Count> { JSON.Member("size", JSON.Count()) }
-                          private var member2: JSON.Member<JSON.Optional<JSON.Tree>> { JSON.Member("extra", JSON.Optional(JSON.Tree()), absent: .some(nil)) }
+                      struct Coder: JSON::JSON.Coding {
+                          private var member0: JSON::JSON.Member<JSON::JSON.Tree> { JSON::JSON.Member("body", JSON::JSON.Tree()) }
+                          private var member1: JSON::JSON.Member<JSON::JSON.Count> { JSON::JSON.Member("size", JSON::JSON.Count()) }
+                          private var member2: JSON::JSON.Member<JSON::JSON.Optional<JSON::JSON.Tree>> { JSON::JSON.Member("extra", JSON::JSON.Optional(JSON::JSON.Tree()), absent: .some(nil)) }
 
                           init() {}
 
-                          var shape: JSON.Shape { .object([member0.shape, member1.shape, member2.shape]) }
+                          var shape: JSON::JSON.Shape { .object([member0.shape, member1.shape, member2.shape]) }
 
-                          func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Part {
+                          func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Part {
                               var output0: (JSON)? = nil
                               var output1: (Cardinal)? = nil
                               var output2: (JSON.JSON?)? = nil
@@ -253,28 +253,28 @@
                               return Part(body: try member0.resolve(output0, at: input), size: try member1.resolve(output1, at: input), extra: try member2.resolve(output2, at: input))
                           }
 
-                          func serialize(_ output: borrowing Part, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
+                          func serialize(_ output: borrowing Part, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
                               var separator = Swift.UInt8(ascii: "{")
-                              try member0.write(output.body, into: &buffer, separator: &separator)
-                              try member1.write(output.size, into: &buffer, separator: &separator)
-                              try member2.write(output.extra, into: &buffer, separator: &separator)
+                              try member0.write(output.`body`, into: &buffer, separator: &separator)
+                              try member1.write(output.`size`, into: &buffer, separator: &separator)
+                              try member2.write(output.`extra`, into: &buffer, separator: &separator)
                               if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
                               buffer.append(Swift.UInt8(ascii: "}"))
                           }
 
-                          func json(_ output: borrowing Part) throws(JSON.Error) -> JSON {
-                              var members: [(Swift.String, JSON)] = []
-                              try member0.write(output.body, into: &members)
-                              try member1.write(output.size, into: &members)
-                              try member2.write(output.extra, into: &members)
-                              return JSON.object(members)
+                          func json(_ output: borrowing Part) throws(JSON::JSON.Error) -> JSON::JSON {
+                              var members: [(Swift.String, JSON::JSON)] = []
+                              try member0.write(output.`body`, into: &members)
+                              try member1.write(output.`size`, into: &members)
+                              try member2.write(output.`extra`, into: &members)
+                              return JSON::JSON.object(members)
                           }
                       }
 
                       static var coder: Self.Coder { Self.Coder() }
                     }
 
-                    extension Part: JSON.Coded {}
+                    extension Part: JSON::JSON.Coded {}
                     """#
                 }
             }
@@ -291,14 +291,14 @@
                     struct Names {
                       var byLanguage: [Language: String]
 
-                      struct Coder: JSON.Coding {
-                          private var member0: JSON.Member<JSON.Dictionary<Language.Codec, JSON.String>> { JSON.Member("byLanguage", JSON.Dictionary(key: Language.coder, value: JSON.String())) }
+                      struct Coder: JSON::JSON.Coding {
+                          private var member0: JSON::JSON.Member<JSON::JSON.Dictionary<Language.Codec, JSON::JSON.String>> { JSON::JSON.Member("byLanguage", JSON::JSON.Dictionary(key: Language.coder, value: JSON::JSON.String())) }
 
                           init() {}
 
-                          var shape: JSON.Shape { .object([member0.shape]) }
+                          var shape: JSON::JSON.Shape { .object([member0.shape]) }
 
-                          func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Names {
+                          func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Names {
                               var output0: ([Language: String])? = nil
                               var isFirst = true
                               while let key = try input.member(isFirst: &isFirst) {
@@ -308,24 +308,24 @@
                               return Names(byLanguage: try member0.resolve(output0, at: input))
                           }
 
-                          func serialize(_ output: borrowing Names, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
+                          func serialize(_ output: borrowing Names, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
                               var separator = Swift.UInt8(ascii: "{")
-                              try member0.write(output.byLanguage, into: &buffer, separator: &separator)
+                              try member0.write(output.`byLanguage`, into: &buffer, separator: &separator)
                               if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
                               buffer.append(Swift.UInt8(ascii: "}"))
                           }
 
-                          func json(_ output: borrowing Names) throws(JSON.Error) -> JSON {
-                              var members: [(Swift.String, JSON)] = []
-                              try member0.write(output.byLanguage, into: &members)
-                              return JSON.object(members)
+                          func json(_ output: borrowing Names) throws(JSON::JSON.Error) -> JSON::JSON {
+                              var members: [(Swift.String, JSON::JSON)] = []
+                              try member0.write(output.`byLanguage`, into: &members)
+                              return JSON::JSON.object(members)
                           }
                       }
 
                       static var coder: Self.Coder { Self.Coder() }
                     }
 
-                    extension Names: JSON.Coded {}
+                    extension Names: JSON::JSON.Coded {}
                     """#
                 }
             }
@@ -353,15 +353,15 @@
                         self.site = site
                       }
 
-                      struct Coder: JSON.Coding {
-                          private var member0: JSON.Member<JSON.String> { JSON.Member("operator", JSON.String()) }
-                          private var member1: JSON.Member<JSON.String> { JSON.Member("site", JSON.String()) }
+                      struct Coder: JSON::JSON.Coding {
+                          private var member0: JSON::JSON.Member<JSON::JSON.String> { JSON::JSON.Member("operator", JSON::JSON.String()) }
+                          private var member1: JSON::JSON.Member<JSON::JSON.String> { JSON::JSON.Member("site", JSON::JSON.String()) }
 
                           init() {}
 
-                          var shape: JSON.Shape { .object([member0.shape, member1.shape]) }
+                          var shape: JSON::JSON.Shape { .object([member0.shape, member1.shape]) }
 
-                          func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Firm {
+                          func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Firm {
                               var output0: (String)? = nil
                               var output1: (String)? = nil
                               var isFirst = true
@@ -373,26 +373,26 @@
                               return Firm(operator: try member0.resolve(output0, at: input), site: try member1.resolve(output1, at: input))
                           }
 
-                          func serialize(_ output: borrowing Firm, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
+                          func serialize(_ output: borrowing Firm, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
                               var separator = Swift.UInt8(ascii: "{")
-                              try member0.write(output.operator, into: &buffer, separator: &separator)
-                              try member1.write(output.site, into: &buffer, separator: &separator)
+                              try member0.write(output.`operator`, into: &buffer, separator: &separator)
+                              try member1.write(output.`site`, into: &buffer, separator: &separator)
                               if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
                               buffer.append(Swift.UInt8(ascii: "}"))
                           }
 
-                          func json(_ output: borrowing Firm) throws(JSON.Error) -> JSON {
-                              var members: [(Swift.String, JSON)] = []
-                              try member0.write(output.operator, into: &members)
-                              try member1.write(output.site, into: &members)
-                              return JSON.object(members)
+                          func json(_ output: borrowing Firm) throws(JSON::JSON.Error) -> JSON::JSON {
+                              var members: [(Swift.String, JSON::JSON)] = []
+                              try member0.write(output.`operator`, into: &members)
+                              try member1.write(output.`site`, into: &members)
+                              return JSON::JSON.object(members)
                           }
                       }
 
                       static var coder: Self.Coder { Self.Coder() }
                     }
 
-                    extension Firm: JSON.Coded {}
+                    extension Firm: JSON::JSON.Coded {}
                     """#
                 }
             }
@@ -420,19 +420,19 @@
                       var customerEmail: String?
                       var link: String?
 
-                      struct Coder: JSON.Coding {
-                          private var member0: JSON.Member<JSON.String> { JSON.Member("success_url", JSON.String()) }
-                          private var member1: JSON.Member<JSON.Array<Item.Codec>> { JSON.Member("line_items", JSON.Array(Item.coder)) }
-                          private var member2: JSON.Member<JSON.String> { JSON.Member("line1", JSON.String()) }
-                          private var member3: JSON.Member<JSON.Dictionary<JSON.String, JSON.String>> { JSON.Member("metadata", JSON.Dictionary(JSON.String())) }
-                          private var member4: JSON.Member<JSON.Optional<JSON.String>> { JSON.Member("customer_email", JSON.Optional(JSON.String(), nulls: .omitted), absent: .some(nil)) }
-                          private var member5: JSON.Member<JSON.Optional<JSON.String>> { JSON.Member("url", JSON.Optional(JSON.String(), nulls: .omitted), absent: .some(nil)) }
+                      struct Coder: JSON::JSON.Coding {
+                          private var member0: JSON::JSON.Member<JSON::JSON.String> { JSON::JSON.Member("success_url", JSON::JSON.String()) }
+                          private var member1: JSON::JSON.Member<JSON::JSON.Array<Item.Codec>> { JSON::JSON.Member("line_items", JSON::JSON.Array(Item.coder)) }
+                          private var member2: JSON::JSON.Member<JSON::JSON.String> { JSON::JSON.Member("line1", JSON::JSON.String()) }
+                          private var member3: JSON::JSON.Member<JSON::JSON.Dictionary<JSON::JSON.String, JSON::JSON.String>> { JSON::JSON.Member("metadata", JSON::JSON.Dictionary(JSON::JSON.String())) }
+                          private var member4: JSON::JSON.Member<JSON::JSON.Optional<JSON::JSON.String>> { JSON::JSON.Member("customer_email", JSON::JSON.Optional(JSON::JSON.String(), nulls: .omitted), absent: .some(nil)) }
+                          private var member5: JSON::JSON.Member<JSON::JSON.Optional<JSON::JSON.String>> { JSON::JSON.Member("url", JSON::JSON.Optional(JSON::JSON.String(), nulls: .omitted), absent: .some(nil)) }
 
                           init() {}
 
-                          var shape: JSON.Shape { .object([member0.shape, member1.shape, member2.shape, member3.shape, member4.shape, member5.shape]) }
+                          var shape: JSON::JSON.Shape { .object([member0.shape, member1.shape, member2.shape, member3.shape, member4.shape, member5.shape]) }
 
-                          func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Session {
+                          func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Session {
                               var output0: (String)? = nil
                               var output1: ([Item])? = nil
                               var output2: (String)? = nil
@@ -452,34 +452,34 @@
                               return Session(successURL: try member0.resolve(output0, at: input), lineItems: try member1.resolve(output1, at: input), line1: try member2.resolve(output2, at: input), metadata: try member3.resolve(output3, at: input), customerEmail: try member4.resolve(output4, at: input), link: try member5.resolve(output5, at: input))
                           }
 
-                          func serialize(_ output: borrowing Session, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
+                          func serialize(_ output: borrowing Session, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
                               var separator = Swift.UInt8(ascii: "{")
-                              try member0.write(output.successURL, into: &buffer, separator: &separator)
-                              try member1.write(output.lineItems, into: &buffer, separator: &separator)
-                              try member2.write(output.line1, into: &buffer, separator: &separator)
-                              try member3.write(output.metadata, into: &buffer, separator: &separator)
-                              try member4.write(output.customerEmail, into: &buffer, separator: &separator)
-                              try member5.write(output.link, into: &buffer, separator: &separator)
+                              try member0.write(output.`successURL`, into: &buffer, separator: &separator)
+                              try member1.write(output.`lineItems`, into: &buffer, separator: &separator)
+                              try member2.write(output.`line1`, into: &buffer, separator: &separator)
+                              try member3.write(output.`metadata`, into: &buffer, separator: &separator)
+                              try member4.write(output.`customerEmail`, into: &buffer, separator: &separator)
+                              try member5.write(output.`link`, into: &buffer, separator: &separator)
                               if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
                               buffer.append(Swift.UInt8(ascii: "}"))
                           }
 
-                          func json(_ output: borrowing Session) throws(JSON.Error) -> JSON {
-                              var members: [(Swift.String, JSON)] = []
-                              try member0.write(output.successURL, into: &members)
-                              try member1.write(output.lineItems, into: &members)
-                              try member2.write(output.line1, into: &members)
-                              try member3.write(output.metadata, into: &members)
-                              try member4.write(output.customerEmail, into: &members)
-                              try member5.write(output.link, into: &members)
-                              return JSON.object(members)
+                          func json(_ output: borrowing Session) throws(JSON::JSON.Error) -> JSON::JSON {
+                              var members: [(Swift.String, JSON::JSON)] = []
+                              try member0.write(output.`successURL`, into: &members)
+                              try member1.write(output.`lineItems`, into: &members)
+                              try member2.write(output.`line1`, into: &members)
+                              try member3.write(output.`metadata`, into: &members)
+                              try member4.write(output.`customerEmail`, into: &members)
+                              try member5.write(output.`link`, into: &members)
+                              return JSON::JSON.object(members)
                           }
                       }
 
                       static var coder: Self.Coder { Self.Coder() }
                     }
 
-                    extension Session: JSON.Coded {}
+                    extension Session: JSON::JSON.Coded {}
                     """#
                 }
             }
