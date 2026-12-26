@@ -19,6 +19,7 @@ extension JSON.Error {
 extension JSON.Error.Located: CustomStringConvertible {
 
     public var description: Swift::String {
-        "at offset \(offset): \(error)"
+        let place = "at offset \(offset): "
+        return place + error.description
     }
 }

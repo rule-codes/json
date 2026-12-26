@@ -1,4 +1,5 @@
 public import Coder
+public import IETF_RFC_8259
 
 extension JSON {
 
@@ -61,12 +62,12 @@ extension JSON.Object: JSON.Coding {
 
     @inlinable
     public func json(_ output: borrowing Output) throws(JSON.Error) -> JSON {
-        var members: [(Swift::String, JSON)] = []
+        var members: [(key: Swift::String, value: IETF.RFC.`8259`.Value)] = []
         var count = 0
         for _ in repeat each self.members { count += 1 }
         members.reserveCapacity(count)
         repeat try (each self.members).write(each output, into: &members)
-        return JSON.object(members)
+        return JSON(.object(IETF.RFC.`8259`.Object(members)))
     }
 }
 

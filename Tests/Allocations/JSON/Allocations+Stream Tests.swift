@@ -1,6 +1,7 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Byte
+    import IETF_RFC_8259
     import JSON
     import Testing
 
@@ -13,6 +14,9 @@
         static let membersText: [Byte] = [Byte](utf8: #"{"a":1,"b":2}"#)
         static let modeText: [Byte] = [Byte](utf8: #""on""#)
         static let linesText: [Byte] = [Byte](utf8: "1\n2\n")
+        static let mismatch = JSON.Error.typeMismatch(expected: "a", got: "b")
+        // SAFETY: allocated once and never mutated; the tests only read it.
+        nonisolated(unsafe) static let start: IETF.RFC.`8259`.Position = .init(offset: 1, location: .init(line: .init(1), column: 1))
         // SAFETY: allocated once and never mutated; the tests only read it.
         nonisolated(unsafe) static let trueJSON: JSON = { do { return try JSON.parse("true") } catch { return JSON.null } }()
         // SAFETY: allocated once and never mutated; the tests only read it.
@@ -337,8 +341,9 @@
 
         @Test
         func `JSON.Error.init(_:under:at:) wraps an error`() {
-            Self.reading("JSON.Error.init(_:under:at:)", Self.trueText, expected: 1) {
-                Benchmark.consume(JSON.Error(JSON.Error.typeMismatch(expected: "a", got: "b"), under: nil, at: $0.position()))
+            // CEILING: The case that holds the place of an error is indirect: its box is the one allocation.
+            Self.record("JSON.Error.init(_:under:at:)", expected: 1) {
+                Benchmark.consume(JSON.Error(Self.mismatch, under: nil, at: Self.start))
             }
         }
 
@@ -351,8 +356,9 @@
 
         @Test
         func `JSON.Error.Located.description writes the text`() {
-            Self.reading("JSON.Error.Located.description", Self.trueText, expected: 5) {
-                let error = JSON.Error.Located(JSON.Error.typeMismatch(expected: "a", got: "b"), at: $0.position().offset)
+            let error = JSON.Error.Located(JSON.Error.emptyInput, at: 1)
+            // CEILING: The error's own text is short, so the text that joins the place to it is the one allocation.
+            Self.record("JSON.Error.Located.description", expected: 1) {
                 Benchmark.consume(error.description)
             }
         }

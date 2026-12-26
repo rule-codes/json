@@ -89,6 +89,15 @@ extension JSON.Member {
     }
 
     @inlinable
+    internal func write(
+        _ output: borrowing Value.Output,
+        into members: inout [(key: Swift::String, value: IETF.RFC.`8259`.Value)]
+    ) throws(JSON.Error) {
+        guard !value.omits(output) else { return }
+        members.append((key, try value.json(output).value))
+    }
+
+    @inlinable
     public func write(
         _ output: borrowing Value.Output,
         into members: inout [(Swift::String, JSON)]

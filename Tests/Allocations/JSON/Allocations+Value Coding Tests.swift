@@ -68,6 +68,12 @@
         }
 
         @Test
+        func `Coder.Text.init(_:) writes a value as its text`() {
+            // CEILING: The value is written into one buffer of bytes before it is a text.
+            Self.record("Coder.Text.init(_:)", expected: 1) { Benchmark.consume(Coder.Text<Swift.Bool>(true)) }
+        }
+
+        @Test
         func `JSON.Optional.json(_:) makes null or the wrapped value`() {
             Self.record("JSON.Optional.json(_:)", expected: 0) { do { Benchmark.consume(try JSON.Optional(JSON.Bool()).json(true)) } catch {} }
         }
