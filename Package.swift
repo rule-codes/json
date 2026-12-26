@@ -203,7 +203,6 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .target(name: "JSON Standard Library Integration", condition: .when(traits: ["Foundation"])),
-                .product(name: "Coder", package: "coder", condition: .when(traits: ["Foundation"])),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259", condition: .when(traits: ["Foundation"])),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648", condition: .when(traits: ["Foundation"])),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["Foundation"])),
