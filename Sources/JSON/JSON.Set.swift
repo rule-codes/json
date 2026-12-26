@@ -21,7 +21,13 @@ extension JSON.Set: JSON.Coding {
     public typealias Failure = JSON.Error
 
     @inlinable
-    public var shape: JSON.Shape { .array(element.shape) }
+    public var shape: JSON.Shape {
+        var trail = JSON.Shape.Trail()
+        return shape(in: &trail)
+    }
+
+    @inlinable
+    public func shape(in trail: inout JSON.Shape.Trail) -> JSON.Shape { .array(element.shape(in: &trail)) }
 
     @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Swift::Set<Element.Output> {

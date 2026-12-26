@@ -22,7 +22,13 @@ extension JSON.Raw: JSON.Coding {
     public typealias Failure = JSON.Error
 
     @inlinable
-    public var shape: JSON.Shape { underlying.shape }
+    public var shape: JSON.Shape {
+        var trail = JSON.Shape.Trail()
+        return shape(in: &trail)
+    }
+
+    @inlinable
+    public func shape(in trail: inout JSON.Shape.Trail) -> JSON.Shape { underlying.shape(in: &trail) }
 
     @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Value {

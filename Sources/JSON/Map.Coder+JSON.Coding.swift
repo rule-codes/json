@@ -7,7 +7,13 @@ where
     Failure == JSON.Error
 {
     @inlinable
-    public var shape: JSON.Shape { upstream.shape }
+    public var shape: JSON.Shape {
+        var trail = JSON.Shape.Trail()
+        return shape(in: &trail)
+    }
+
+    @inlinable
+    public func shape(in trail: inout JSON.Shape.Trail) -> JSON.Shape { upstream.shape(in: &trail) }
 
     @inlinable
     public func json(_ output: borrowing Target) throws(JSON.Error) -> JSON {

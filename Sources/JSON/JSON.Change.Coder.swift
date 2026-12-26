@@ -19,7 +19,13 @@ extension JSON.Change.Coder: JSON.Coding {
     public typealias Failure = JSON.Error
 
     @inlinable
-    public var shape: JSON.Shape { .optional(wrapped.shape) }
+    public var shape: JSON.Shape {
+        var trail = JSON.Shape.Trail()
+        return shape(in: &trail)
+    }
+
+    @inlinable
+    public func shape(in trail: inout JSON.Shape.Trail) -> JSON.Shape { .optional(wrapped.shape(in: &trail)) }
 
     @inlinable
     public func omits(_ output: borrowing JSON.Change<Value>) -> Swift::Bool {

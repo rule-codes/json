@@ -56,7 +56,8 @@
                     : "try member\(index).write(output.`\(member.name)`, into: &members)"
             }
             let keyword = members.isEmpty ? "let" : "var"
-            let shapes = named.map { "member\($0.offset).shape" }.joined(separator: ", ")
+            let shapes = named.map { "member\($0.offset).shape(in: &trail)" }.joined(separator: ", ")
+            let title = bare.filter { $0 != "`" }
             let values = members.indices.map { index in
                 let label = labels[index].map { "\($0): " } ?? ""
                 return members[index].isRest ? "\(label)output\(index)" : "\(label)try member\(index).resolve(output\(index), at: input)"
@@ -68,7 +69,14 @@
 
                     \(raw: access)init() {}
 
-                    \(raw: access)var shape: JSON::JSON.Shape { .object([\(raw: shapes)]) }
+                    \(raw: access)var shape: JSON::JSON.Shape {
+                        var trail = JSON::JSON.Shape.Trail()
+                        return shape(in: &trail)
+                    }
+
+                    \(raw: access)func shape(in trail: inout JSON::JSON.Shape.Trail) -> JSON::JSON.Shape {
+                        trail.record(\(raw: name).self, named: "\(raw: title)") { \(raw: named.isEmpty ? "_" : "trail") in [\(raw: shapes)] }
+                    }
 
                     \(raw: access)func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> \(raw: name) {
                         \(raw: slots)

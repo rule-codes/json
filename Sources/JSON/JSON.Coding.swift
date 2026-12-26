@@ -14,6 +14,8 @@ extension JSON {
 
         var shape: JSON.Shape { get }
 
+        func shape(in trail: inout JSON.Shape.Trail) -> JSON.Shape
+
         func json(_ output: borrowing Output) throws(JSON.Error) -> JSON
 
         func parse(json: JSON) throws(JSON.Error) -> Output
@@ -29,6 +31,9 @@ extension JSON.Coding {
 
     @inlinable
     public var shape: JSON.Shape { .any }
+
+    @inlinable
+    public func shape(in trail: inout JSON.Shape.Trail) -> JSON.Shape { shape }
 }
 
 extension JSON.Coding {

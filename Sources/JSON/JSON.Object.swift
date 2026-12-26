@@ -22,11 +22,17 @@ extension JSON.Object: JSON.Coding {
 
     @inlinable
     public var shape: JSON.Shape {
+        var trail = JSON.Shape.Trail()
+        return shape(in: &trail)
+    }
+
+    @inlinable
+    public func shape(in trail: inout JSON.Shape.Trail) -> JSON.Shape {
         var count = 0
         for _ in repeat each self.members { count += 1 }
         var members: [JSON.Shape.Member] = []
         members.reserveCapacity(count)
-        for member in repeat each self.members { members.append(member.shape) }
+        for member in repeat each self.members { members.append(member.shape(in: &trail)) }
         return .object(members)
     }
 

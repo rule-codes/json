@@ -94,7 +94,14 @@
 
                           public init() {}
 
-                          public var shape: JSON::JSON.Shape { .object([member0.shape, member1.shape, member2.shape, member3.shape, member4.shape, member5.shape]) }
+                          public var shape: JSON::JSON.Shape {
+                              var trail = JSON::JSON.Shape.Trail()
+                              return shape(in: &trail)
+                          }
+
+                          public func shape(in trail: inout JSON::JSON.Shape.Trail) -> JSON::JSON.Shape {
+                              trail.record(Entry.self, named: "Entry") { trail in [member0.shape(in: &trail), member1.shape(in: &trail), member2.shape(in: &trail), member3.shape(in: &trail), member4.shape(in: &trail), member5.shape(in: &trail)] }
+                          }
 
                           public func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Entry {
                               var output0: (String)? = nil
@@ -178,7 +185,14 @@
 
                               init() {}
 
-                              var shape: JSON::JSON.Shape { .object([member0.shape]) }
+                              var shape: JSON::JSON.Shape {
+                                  var trail = JSON::JSON.Shape.Trail()
+                                  return shape(in: &trail)
+                              }
+
+                              func shape(in trail: inout JSON::JSON.Shape.Trail) -> JSON::JSON.Shape {
+                                  trail.record(Library.Find.Input.self, named: "Input") { trail in [member0.shape(in: &trail)] }
+                              }
 
                               func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Library.Find.Input {
                                   var output0: (String)? = nil
@@ -237,7 +251,14 @@
 
                           init() {}
 
-                          var shape: JSON::JSON.Shape { .object([member0.shape, member1.shape, member2.shape]) }
+                          var shape: JSON::JSON.Shape {
+                              var trail = JSON::JSON.Shape.Trail()
+                              return shape(in: &trail)
+                          }
+
+                          func shape(in trail: inout JSON::JSON.Shape.Trail) -> JSON::JSON.Shape {
+                              trail.record(Part.self, named: "Part") { trail in [member0.shape(in: &trail), member1.shape(in: &trail), member2.shape(in: &trail)] }
+                          }
 
                           func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Part {
                               var output0: (JSON)? = nil
@@ -296,7 +317,14 @@
 
                           init() {}
 
-                          var shape: JSON::JSON.Shape { .object([member0.shape]) }
+                          var shape: JSON::JSON.Shape {
+                              var trail = JSON::JSON.Shape.Trail()
+                              return shape(in: &trail)
+                          }
+
+                          func shape(in trail: inout JSON::JSON.Shape.Trail) -> JSON::JSON.Shape {
+                              trail.record(Names.self, named: "Names") { trail in [member0.shape(in: &trail)] }
+                          }
 
                           func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Names {
                               var output0: ([Language: String])? = nil
@@ -359,7 +387,14 @@
 
                           init() {}
 
-                          var shape: JSON::JSON.Shape { .object([member0.shape, member1.shape]) }
+                          var shape: JSON::JSON.Shape {
+                              var trail = JSON::JSON.Shape.Trail()
+                              return shape(in: &trail)
+                          }
+
+                          func shape(in trail: inout JSON::JSON.Shape.Trail) -> JSON::JSON.Shape {
+                              trail.record(Firm.self, named: "Firm") { trail in [member0.shape(in: &trail), member1.shape(in: &trail)] }
+                          }
 
                           func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Firm {
                               var output0: (String)? = nil
@@ -430,7 +465,14 @@
 
                           init() {}
 
-                          var shape: JSON::JSON.Shape { .object([member0.shape, member1.shape, member2.shape, member3.shape, member4.shape, member5.shape]) }
+                          var shape: JSON::JSON.Shape {
+                              var trail = JSON::JSON.Shape.Trail()
+                              return shape(in: &trail)
+                          }
+
+                          func shape(in trail: inout JSON::JSON.Shape.Trail) -> JSON::JSON.Shape {
+                              trail.record(Session.self, named: "Session") { trail in [member0.shape(in: &trail), member1.shape(in: &trail), member2.shape(in: &trail), member3.shape(in: &trail), member4.shape(in: &trail), member5.shape(in: &trail)] }
+                          }
 
                           func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Session {
                               var output0: (String)? = nil

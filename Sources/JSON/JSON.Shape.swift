@@ -12,5 +12,15 @@ extension JSON {
         case object([Shape.Member])
         case optional(Shape)
         case choice([Swift::String])
+        case named(Swift::String, Shape)
+        case reference(Swift::String)
+    }
+}
+
+extension JSON.Shape {
+
+    @inlinable
+    public var unnamed: JSON.Shape {
+        if case .named(_, let shape) = self { shape } else { self }
     }
 }

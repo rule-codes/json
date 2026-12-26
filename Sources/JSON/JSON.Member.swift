@@ -65,7 +65,13 @@ extension JSON.Member {
 
     @inlinable
     public var shape: JSON.Shape.Member {
-        JSON.Shape.Member(key: key, shape: value.shape, isRequired: absent == nil, description: description)
+        var trail = JSON.Shape.Trail()
+        return shape(in: &trail)
+    }
+
+    @inlinable
+    public func shape(in trail: inout JSON.Shape.Trail) -> JSON.Shape.Member {
+        JSON.Shape.Member(key: key, shape: value.shape(in: &trail), isRequired: absent == nil, description: description)
     }
 
     @inlinable
