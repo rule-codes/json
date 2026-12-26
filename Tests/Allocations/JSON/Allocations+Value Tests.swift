@@ -130,6 +130,43 @@
         }
 
         @Test
+        func `JSON.Array.shape(in:) owns the shape it holds`() {
+            let coding = JSON.Array(JSON.Bool())
+            var trail = JSON.Shape.Trail()
+            Self.record("JSON.Array.shape(in:)", expected: 1) { Benchmark.consume(coding.shape(in: &trail)) }
+        }
+
+        @Test
+        func `JSON.Set.shape(in:) owns the shape it holds`() {
+            let coding = JSON.Set(JSON.Bool())
+            var trail = JSON.Shape.Trail()
+            Self.record("JSON.Set.shape(in:)", expected: 1) { Benchmark.consume(coding.shape(in: &trail)) }
+        }
+
+        @Test
+        func `JSON.Dictionary.shape(in:) owns the shape it holds`() {
+            let coding = JSON.Dictionary(JSON.Bool())
+            var trail = JSON.Shape.Trail()
+            Self.record("JSON.Dictionary.shape(in:)", expected: 1) { Benchmark.consume(coding.shape(in: &trail)) }
+        }
+
+        @Test
+        func `JSON.Optional.shape(in:) owns the shape it holds`() {
+            let coding = JSON.Optional(JSON.Bool())
+            var trail = JSON.Shape.Trail()
+            Self.record("JSON.Optional.shape(in:)", expected: 1) { Benchmark.consume(coding.shape(in: &trail)) }
+        }
+
+        @Test
+        func `JSON.Shape.Trail.record(_:named:members:) owns the shape of the members`() {
+            var trail = JSON.Shape.Trail()
+            _ = trail.record(Tone.self, named: "Tone") { _ in [] }
+            Self.record("JSON.Shape.Trail.record(_:named:members:)", expected: 1) {
+                Benchmark.consume(trail.record(Tone.self, named: "Tone") { _ in [] })
+            }
+        }
+
+        @Test
         func `JSON.Choice.init() lists the cases of its value`() {
             Self.record("JSON.Choice.init()", expected: 0) { Benchmark.consume(JSON.Choice<Tone>()) }
         }
