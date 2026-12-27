@@ -90,12 +90,21 @@ private struct Largest: Decodable {
         }
     }
 
-    @Test func `a text cut short or nested too deep is refused before anything is read`() {
+    @Test func `a text nested too deep is refused before anything is read`() {
         func nested(_ count: Int) -> String { String(repeating: "[", count: count) + String(repeating: "]", count: count) }
         #expect(throws: DecodingError.self) { try JSON.decode(Nothing.self, from: [Byte](utf8: nested(513))) }
         #expect(throws: Never.self) { try JSON.decode(Nothing.self, from: [Byte](utf8: nested(512))) }
-        for text in ["[1", #"{"a":1"#] {
-            #expect(throws: DecodingError.self) { try JSON.decode(Nothing.self, from: [Byte](utf8: text)) }
+    }
+
+    @Test(arguments: [("[1", IETF.RFC.`8259`.Error.Expected.arrayEnd), (#"{"a":1"#, .objectEnd)])
+    func `a text that ends inside a list or an object says which end is missing`(text: String, end: IETF.RFC.`8259`.Error.Expected) {
+        #expect {
+            try JSON.decode(Nothing.self, from: [Byte](utf8: text))
+        } throws: { error in
+            guard case DecodingError.dataCorrupted(let context) = error,
+                case .unexpectedEndOfInput(_, let expected)? = context.underlyingError as? IETF.RFC.`8259`.Error
+            else { return false }
+            return expected == end
         }
     }
 
