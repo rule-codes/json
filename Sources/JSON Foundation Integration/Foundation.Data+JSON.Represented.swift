@@ -3,8 +3,8 @@
     package import Foundation
     import IETF_RFC_4648
     package import IETF_RFC_8259
-    import JSON
-    import JSON_Standard_Library_Integration
+    package import JSON
+    package import JSON_Standard_Library_Integration
 
     extension Foundation.Data: JSON.Represented {
 

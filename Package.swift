@@ -490,6 +490,7 @@ let package = Package(
         .testTarget(
             name: "JSON IETF RFC 3339 Tests",
             dependencies: [
+                .product(name: "Coder", package: "coder"),
                 .product(name: "Coder Macros", package: "coder", condition: .when(traits: ["IETF_RFC_3339"])),
                 .target(name: "JSON"),
                 .target(name: "JSON Macros"),
