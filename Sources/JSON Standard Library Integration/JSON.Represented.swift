@@ -5,11 +5,8 @@ extension JSON {
 
     package protocol Represented: Swift::Codable {
 
-        func represented(codingPath: [any CodingKey]) throws(Swift::EncodingError) -> IETF.RFC.`8259`.Value
+        func represented() throws(JSON.Unwritable) -> IETF.RFC.`8259`.Value
 
-        static func represented(
-            by value: IETF.RFC.`8259`.Value,
-            codingPath: [any CodingKey]
-        ) throws(Swift::DecodingError) -> Self
+        static func represented(by value: IETF.RFC.`8259`.Value) throws(JSON.Unreadable) -> Self
     }
 }

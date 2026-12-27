@@ -6,26 +6,21 @@
 
     extension Foundation.Decimal: JSON.Represented {
 
-        package func represented(
-            codingPath: [any CodingKey]
-        ) throws(Swift.EncodingError) -> IETF.RFC.`8259`.Value {
+        package func represented() throws(JSON.Unwritable) -> IETF.RFC.`8259`.Value {
             guard
                 let number = IETF.RFC.`8259`.Number.Original(utf8: description).flatMap(IETF.RFC.`8259`.Number.init)
             else {
-                throw .invalid(self, .init(codingPath: codingPath, debugDescription: "JSON has no representation for the number \(self)."))
+                throw .unrepresentable("JSON has no representation for the number \(self).")
             }
             return .number(number)
         }
 
-        package static func represented(
-            by value: IETF.RFC.`8259`.Value,
-            codingPath: [any CodingKey]
-        ) throws(Swift.DecodingError) -> Foundation.Decimal {
+        package static func represented(by value: IETF.RFC.`8259`.Value) throws(JSON.Unreadable) -> Foundation.Decimal {
             guard case .number(let number) = value else {
-                throw .mismatch(Self.self, found: value, codingPath: codingPath)
+                throw .mismatch(Self.self)
             }
             guard let decimal = Foundation.Decimal(string: number.original.string), decimal.isFinite else {
-                throw .corrupt(.init(codingPath: codingPath, debugDescription: "JSON number \(number) does not fit in Decimal."))
+                throw .corrupt("JSON number \(number) does not fit in Decimal.")
             }
             return decimal
         }

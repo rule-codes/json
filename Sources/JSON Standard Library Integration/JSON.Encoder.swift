@@ -64,7 +64,14 @@ extension JSON.Encoder {
 
     internal func encoded<T: Swift.Encodable>(_ value: T) throws(EncodingError) {
         if form == .represented, let represented = value as? any JSON.Represented {
-            set(try represented.represented(codingPath: codingPath))
+            do throws(JSON.Unwritable) { set(try represented.represented()) } catch {
+                switch error {
+                case .unrepresentable(let description):
+                    throw .invalid(value, .init(codingPath: codingPath, debugDescription: description))
+
+                case .thrown(let error): throw error
+                }
+            }
             return
         }
         do {

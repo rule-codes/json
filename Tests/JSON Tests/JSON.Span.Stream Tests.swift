@@ -63,7 +63,7 @@ struct `JSON.Span.Stream Tests` {
             var elements: [JSON] = []
             while try events.element(Ordinal(UInt(elements.count))) { elements.append(try JSON(events: &events)) }
             members[key] = elements
-            place += .one
+            try place += .one
         }
         #expect(try events.next() == nil)
         return members

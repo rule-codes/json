@@ -48,8 +48,8 @@ extension JSON.Object: JSON.Coding {
     @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Output {
         var slots: (repeat (each Value).Output?) = (repeat (each members).unread)
-        var isFirst = true
-        while let key = try input.member(isFirst: &isFirst) {
+        var place = JSON.Span.Stream.Place.first
+        while let key = try input.member(at: &place) {
             var found = false
             slots = (repeat try (each members).read(key, from: &input, into: each slots, found: &found))
             if !found { try input.skip() }

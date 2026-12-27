@@ -81,8 +81,8 @@
 
                         \(access)func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> \(name) {
                             \(slots)
-                            var isFirst = true
-                            while let \(members.isEmpty ? "_" : "key") = try input.member(isFirst: &isFirst) {
+                            var place = JSON::JSON.Span.Stream.Place.first
+                            while let \(members.isEmpty ? "_" : "key") = try input.member(at: &place) {
                                 \(reads)
                                 \(unmatched)
                             }

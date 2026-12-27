@@ -131,23 +131,8 @@ extension JSON.Span.Stream {
     @inlinable
     @_lifetime(self: copy self)
     public mutating func key(_ index: Ordinal) throws(JSON.Error) -> Swift::String? {
-        if index == .zero {
-            try expect(.objectStart)
-            if peek() == UInt8(ascii: "}") {
-                try expect(.objectEnd)
-                return nil
-            }
-        } else {
-            switch try next() {
-            case .comma: break
-            case .objectEnd: return nil
-            default: throw .invalidSyntax(message: "expected ',' or '}' in an object", location: position().location)
-            }
-        }
-        try expect(.string)
-        let key = try string()
-        try expect(.colon)
-        return key
+        var place: Place = index == .zero ? .first : .subsequent
+        return try member(at: &place)
     }
 }
 
@@ -163,9 +148,9 @@ extension JSON.Span.Stream {
 
     @inlinable
     @_lifetime(self: copy self)
-    public mutating func member(isFirst: inout Swift::Bool) throws(JSON.Error) -> Swift::String? {
-        if isFirst {
-            isFirst = false
+    public mutating func member(at place: inout Place) throws(JSON.Error) -> Swift::String? {
+        if place == .first {
+            place = .subsequent
             try expect(.objectStart)
             guard peek() != UInt8(ascii: "}") else {
                 try expect(.objectEnd)

@@ -6,18 +6,17 @@
 
     extension Foundation.Date: JSON.Represented {
 
-        package func represented(
-            codingPath: [any CodingKey]
-        ) throws(Swift.EncodingError) -> IETF.RFC.`8259`.Value {
-            try JSON(encoding: timeIntervalSinceReferenceDate, form: .represented).value
+        package func represented() throws(JSON.Unwritable) -> IETF.RFC.`8259`.Value {
+            do throws(Swift.EncodingError) {
+                return try JSON(encoding: timeIntervalSinceReferenceDate, form: .represented).value
+            } catch {
+                throw .thrown(error)
+            }
         }
 
-        package static func represented(
-            by value: IETF.RFC.`8259`.Value,
-            codingPath: [any CodingKey]
-        ) throws(Swift.DecodingError) -> Foundation.Date {
+        package static func represented(by value: IETF.RFC.`8259`.Value) throws(JSON.Unreadable) -> Foundation.Date {
             guard case .number(let number) = value else {
-                throw .mismatch(value.isNull ? Self.self : Swift.Double.self, found: value, codingPath: codingPath)
+                throw .mismatch(value.isNull ? Self.self : Swift.Double.self)
             }
             return Foundation.Date(timeIntervalSinceReferenceDate: number.double)
         }

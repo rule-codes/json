@@ -110,8 +110,8 @@
                               var output3: (String?)? = nil
                               var output4: (Bool)? = nil
                               var output5: (Owner)? = nil
-                              var isFirst = true
-                              while let key = try input.member(isFirst: &isFirst) {
+                              var place = JSON::JSON.Span.Stream.Place.first
+                              while let key = try input.member(at: &place) {
                                   if try member0.read(key, from: &input, into: &output0) { continue }
                                   if try member1.read(key, from: &input, into: &output1) { continue }
                                   if try member2.read(key, from: &input, into: &output2) { continue }
@@ -196,8 +196,8 @@
 
                               func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Library.Find.Input {
                                   var output0: (String)? = nil
-                                  var isFirst = true
-                                  while let key = try input.member(isFirst: &isFirst) {
+                                  var place = JSON::JSON.Span.Stream.Place.first
+                                  while let key = try input.member(at: &place) {
                                       if try member0.read(key, from: &input, into: &output0) { continue }
                                       try input.skip()
                                   }
@@ -264,8 +264,8 @@
                               var output0: (JSON)? = nil
                               var output1: (Cardinal)? = nil
                               var output2: (JSON.JSON?)? = nil
-                              var isFirst = true
-                              while let key = try input.member(isFirst: &isFirst) {
+                              var place = JSON::JSON.Span.Stream.Place.first
+                              while let key = try input.member(at: &place) {
                                   if try member0.read(key, from: &input, into: &output0) { continue }
                                   if try member1.read(key, from: &input, into: &output1) { continue }
                                   if try member2.read(key, from: &input, into: &output2) { continue }
@@ -328,8 +328,8 @@
 
                           func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Names {
                               var output0: ([Language: String])? = nil
-                              var isFirst = true
-                              while let key = try input.member(isFirst: &isFirst) {
+                              var place = JSON::JSON.Span.Stream.Place.first
+                              while let key = try input.member(at: &place) {
                                   if try member0.read(key, from: &input, into: &output0) { continue }
                                   try input.skip()
                               }
@@ -399,8 +399,8 @@
                           func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Firm {
                               var output0: (String)? = nil
                               var output1: (String)? = nil
-                              var isFirst = true
-                              while let key = try input.member(isFirst: &isFirst) {
+                              var place = JSON::JSON.Span.Stream.Place.first
+                              while let key = try input.member(at: &place) {
                                   if try member0.read(key, from: &input, into: &output0) { continue }
                                   if try member1.read(key, from: &input, into: &output1) { continue }
                                   try input.skip()
@@ -481,8 +481,8 @@
                               var output3: ([String: String])? = nil
                               var output4: (String?)? = nil
                               var output5: (String?)? = nil
-                              var isFirst = true
-                              while let key = try input.member(isFirst: &isFirst) {
+                              var place = JSON::JSON.Span.Stream.Place.first
+                              while let key = try input.member(at: &place) {
                                   if try member0.read(key, from: &input, into: &output0) { continue }
                                   if try member1.read(key, from: &input, into: &output1) { continue }
                                   if try member2.read(key, from: &input, into: &output2) { continue }
