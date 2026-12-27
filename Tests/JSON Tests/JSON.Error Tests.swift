@@ -220,6 +220,16 @@ private struct Numbered: JSON.Coding {
         )
     }
 
+    @Test func `a value read from a stream leaves the rest unread`() {
+        var value: Int?
+        let refusal = Self.error("7,") { (stream: inout JSON.Span.Stream) throws(JSON.Error) in
+            value = try Int.deserialize(events: &stream)
+            try stream.expect(.comma)
+        }
+        #expect(value == 7)
+        #expect(refusal == nil)
+    }
+
     @Test func `text after the value is refused by the event reader too`() {
         let refusal = Self.syntax("Trailing content after JSON value", column: 3)
         #expect(throws: refusal) { try JSON.Number<Int>().parse("1 2") }
@@ -264,4 +274,13 @@ private struct Numbered: JSON.Coding {
             try JSON.Dictionary(JSON.Bool()).parse(#"{"a":true:"b"}"#)
         }
     }
+
+    #if os(macOS) || os(Linux) || os(Windows)
+        @Test(.timeLimit(.minutes(1)))
+        func `a value its coder refuses throws there, and stops where the value is asked for without a failure`() async {
+            #expect(throws: JSON.Error.typeMismatch(expected: "a finite number", got: "nan")) { try Double.coder.json(.nan) }
+            #expect(Double.greatestFiniteMagnitude.json.isNumber)
+            await #expect(processExitsWith: .failure) { print(Double.nan.json) }
+        }
+    #endif
 }

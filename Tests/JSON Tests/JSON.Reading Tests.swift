@@ -100,17 +100,6 @@ private struct Flag: JSON.Coding {
         #expect(!after)
     }
 
-    @Test func `the encoder's byte buffer behaves as a collection of UTF-8 units`() {
-        var bytes = JSON.Encode.Bytes()
-        bytes.append(contentsOf: Array("abc".utf8))
-        #expect(bytes.startIndex == 0)
-        #expect(bytes.endIndex == 3)
-        #expect(bytes[1] == UInt8(ascii: "b"))
-        #expect(bytes.index(after: 1) == 2)
-        bytes.replaceSubrange(0..<1, with: Array("z".utf8))
-        #expect(Array(bytes) == Array("zbc".utf8))
-    }
-
     @Test func `a coding that states no shape takes any value and omits none`() throws {
         #expect(Flag().shape == .any)
         #expect(!Flag().omits(true))

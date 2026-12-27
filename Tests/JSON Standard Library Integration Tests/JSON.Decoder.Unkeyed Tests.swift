@@ -61,7 +61,43 @@ private struct Spaced: Decodable, Equatable {
     var empty: [String: Int]
 }
 
+private struct Nothing: Decodable {
+    init(from decoder: any Swift.Decoder) throws {}
+}
+
+private struct Largest: Decodable {
+    init(from decoder: any Swift.Decoder) throws {
+        var container = try decoder.unkeyedContainer()
+        #expect(try container.decode(UInt128.self) == .max)
+        #expect(try container.decode(Int128.self) == .min)
+        #expect(container.isAtEnd && container.currentIndex == 2)
+    }
+}
+
 @Suite struct `JSON.Decoder.Unkeyed Tests` {
+
+    @Test func `the widest numbers are each read once`() throws {
+        _ = try JSON.decode(Largest.self, from: [Byte](utf8: "[\(UInt128.max),\(Int128.min)]"))
+    }
+
+    @Test func `a whole number written with an exponent fits or is refused by its size`() throws {
+        #expect(try JSON.decode(Int.self, from: [Byte](utf8: "1e3")) == 1000)
+        #expect {
+            try JSON.decode(Int8.self, from: [Byte](utf8: "1e3"))
+        } throws: { error in
+            guard case DecodingError.dataCorrupted(let context) = error else { return false }
+            return context.debugDescription == "JSON number 1e3 does not fit in Int8."
+        }
+    }
+
+    @Test func `a text cut short or nested too deep is refused before anything is read`() {
+        func nested(_ count: Int) -> String { String(repeating: "[", count: count) + String(repeating: "]", count: count) }
+        #expect(throws: DecodingError.self) { try JSON.decode(Nothing.self, from: [Byte](utf8: nested(513))) }
+        #expect(throws: Never.self) { try JSON.decode(Nothing.self, from: [Byte](utf8: nested(512))) }
+        for text in ["[1", #"{"a":1"#] {
+            #expect(throws: DecodingError.self) { try JSON.decode(Nothing.self, from: [Byte](utf8: text)) }
+        }
+    }
 
     @Test func `a single value knows its place, reading and writing`() throws {
         let placed = try JSON.decode([String: [Placed]].self, from: [Byte](utf8: #"{"a":[1,2]}"#))

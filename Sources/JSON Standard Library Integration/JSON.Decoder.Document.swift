@@ -21,18 +21,18 @@ extension JSON.Decoder.Document {
         self.init(bytes: bytes, tally: tally)
     }
 
-    internal func part(from start: Int, to end: Int) -> Self {
-        Self(bytes: bytes.prefix(end).dropFirst(start), tally: tally)
+    internal func part(from start: UInt64, to end: UInt64) -> Self {
+        Self(bytes: bytes.prefix(Int(clamping: end)).dropFirst(Int(clamping: start)), tally: tally)
     }
 
     internal var first: UInt8? {
-        for byte in bytes {
+        let byte = bytes.first { byte in
             switch byte.underlying {
-            case 0x20, 0x09, 0x0A, 0x0D: continue
-            default: return byte.underlying
+            case 0x20, 0x09, 0x0A, 0x0D: false
+            default: true
             }
         }
-        return nil
+        return byte?.underlying
     }
 
     internal func value() throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {

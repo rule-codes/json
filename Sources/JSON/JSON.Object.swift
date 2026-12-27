@@ -16,6 +16,16 @@ extension JSON {
 
 extension JSON.Object: Sendable where repeat JSON.Member<each Value>: Sendable {}
 
+extension JSON.Object {
+
+    @inlinable
+    internal var count: Int {
+        var count = 0
+        repeat (each members).add(to: &count)
+        return count
+    }
+}
+
 extension JSON.Object: JSON.Coding {
     public typealias Input = JSON.Span.Stream
     public typealias Buffer = [UInt8]
@@ -29,11 +39,9 @@ extension JSON.Object: JSON.Coding {
 
     @inlinable
     public func shape(in trail: inout JSON.Shape.Trail) -> JSON.Shape {
-        var count = 0
-        for _ in repeat each self.members { count += 1 }
         var members: [JSON.Shape.Member] = []
         members.reserveCapacity(count)
-        for member in repeat each self.members { members.append(member.shape(in: &trail)) }
+        repeat members.append((each self.members).shape(in: &trail))
         return .object(members)
     }
 
@@ -63,8 +71,6 @@ extension JSON.Object: JSON.Coding {
     @inlinable
     public func json(_ output: borrowing Output) throws(JSON.Error) -> JSON {
         var members: [(key: Swift::String, value: IETF.RFC.`8259`.Value)] = []
-        var count = 0
-        for _ in repeat each self.members { count += 1 }
         members.reserveCapacity(count)
         repeat try (each self.members).write(each output, into: &members)
         return JSON(.object(IETF.RFC.`8259`.Object(members)))

@@ -117,7 +117,7 @@ extension JSON {
     ) throws(Swift.DecodingError) -> T {
         let document: JSON.Decoder.Document
         do throws(IETF.RFC.`8259`.Error) {
-            document = try JSON.Decoder.Document(checking: Swift.Array(bytes)[...], tally: tally)
+            document = try JSON.Decoder.Document(checking: ArraySlice(bytes), tally: tally)
         } catch {
             throw .corrupt(.init(codingPath: [], debugDescription: "The given data was not valid JSON.", underlyingError: error))
         }

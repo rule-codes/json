@@ -28,6 +28,9 @@ extension JSON.Member {
     internal var unread: Value.Output? { nil }
 
     @inlinable
+    internal func add(to count: inout Int) { count &+= 1 }
+
+    @inlinable
     internal func read(
         _ key: Swift::String,
         from input: inout JSON.Span.Stream,

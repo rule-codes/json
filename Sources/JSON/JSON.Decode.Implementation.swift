@@ -407,7 +407,7 @@ extension JSON.Decode.Implementation {
 extension JSON.Decode.Implementation {
 
     @inlinable
-    package var offset: Int { Int(clamping: UInt64(scanner.position)) }
+    package var offset: UInt64 { UInt64(scanner.position) }
 
     @inlinable
     @_lifetime(self: copy self)
@@ -443,9 +443,9 @@ extension JSON.Decode.Implementation {
 
     @inlinable
     @_lifetime(self: copy self)
-    package mutating func members() throws(IETF.RFC.`8259`.Error) -> [(key: Swift::String, start: Int, end: Int)] {
+    package mutating func members() throws(IETF.RFC.`8259`.Error) -> [(key: Swift::String, start: UInt64, end: UInt64)] {
         guard try enter(closer: .rightBrace) else { return [] }
-        var members: [(key: Swift::String, start: Int, end: Int)] = []
+        var members: [(key: Swift::String, start: UInt64, end: UInt64)] = []
         repeat {
             let key = try key()
             let start = offset
@@ -457,9 +457,9 @@ extension JSON.Decode.Implementation {
 
     @inlinable
     @_lifetime(self: copy self)
-    package mutating func elements() throws(IETF.RFC.`8259`.Error) -> [(start: Int, end: Int)] {
+    package mutating func elements() throws(IETF.RFC.`8259`.Error) -> [(start: UInt64, end: UInt64)] {
         guard try enter(closer: .rightBracket) else { return [] }
-        var elements: [(start: Int, end: Int)] = []
+        var elements: [(start: UInt64, end: UInt64)] = []
         repeat {
             let start = offset
             try skip()
@@ -554,7 +554,7 @@ extension JSON.Decode.Implementation {
     package static func members(
         _ bytes: borrowing Swift.Span<Byte>,
         depth: Int
-    ) throws(IETF.RFC.`8259`.Error) -> [(key: Swift::String, start: Int, end: Int)] {
+    ) throws(IETF.RFC.`8259`.Error) -> [(key: Swift::String, start: UInt64, end: UInt64)] {
         var parser = JSON.Decode.Implementation(bytes, depth: depth)
         return try parser.members()
     }
@@ -563,7 +563,7 @@ extension JSON.Decode.Implementation {
     package static func elements(
         _ bytes: borrowing Swift.Span<Byte>,
         depth: Int
-    ) throws(IETF.RFC.`8259`.Error) -> [(start: Int, end: Int)] {
+    ) throws(IETF.RFC.`8259`.Error) -> [(start: UInt64, end: UInt64)] {
         var parser = JSON.Decode.Implementation(bytes, depth: depth)
         return try parser.elements()
     }
