@@ -127,35 +127,35 @@
   },
   {
     "place": "Sources/JSON/JSON.Array.swift parse call",
-    "digest": "3801cc961e8ea77c-2ca355a1eb89b340",
+    "digest": "f142dd0fb153e141-2ca355a1eb89b340",
     "claim": "safe",
     "reason": "Only a coder of JSON can stand here: the type is a JSON.Coding, and that protocol in JSON.Coding.swift fixes Input to JSON.Span.Stream. The parsers whose steps can stop read collections, so none of them can be this one, and a coder of JSON answers a wrong text with a thrown JSON.Error.",
     "writer": 9769
   },
   {
     "place": "Sources/JSON/JSON.Coded.swift deserialize call",
-    "digest": "012d9a6496c7cbce-c2cef4def985689e",
+    "digest": "d37cb3920690effe-c2cef4def985689e",
     "claim": "safe",
     "reason": "Only a coder of JSON can stand here: the type is a JSON.Coding, and that protocol in JSON.Coding.swift fixes Input to JSON.Span.Stream. The parsers whose steps can stop read collections, so none of them can be this one, and a coder of JSON answers a wrong text with a thrown JSON.Error.",
     "writer": 9769
   },
   {
     "place": "Sources/JSON/JSON.Coding.swift parse call",
-    "digest": "22606fb266f6c41a-897b218e4cea96df",
+    "digest": "4b8853243f28ddfb-897b218e4cea96df",
     "claim": "safe",
     "reason": "Only a coder of JSON can stand here: the type is a JSON.Coding, and that protocol in JSON.Coding.swift fixes Input to JSON.Span.Stream. The parsers whose steps can stop read collections, so none of them can be this one, and a coder of JSON answers a wrong text with a thrown JSON.Error.",
     "writer": 9769
   },
   {
     "place": "Sources/JSON/JSON.Dictionary.swift parse call",
-    "digest": "46501ef20a4b9e2e-afbc23f43f3b79df",
+    "digest": "21fe739c70106794-afbc23f43f3b79df",
     "claim": "safe",
     "reason": "Only a coder of JSON can stand here: the type is a JSON.Coding, and that protocol in JSON.Coding.swift fixes Input to JSON.Span.Stream. The parsers whose steps can stop read collections, so none of them can be this one, and a coder of JSON answers a wrong text with a thrown JSON.Error.",
     "writer": 9769
   },
   {
     "place": "Sources/JSON/JSON.Dictionary.swift parse call",
-    "digest": "826d1a187ab01354-afbc23f43f3b79df",
+    "digest": "4e729c8ab192ea1f-afbc23f43f3b79df",
     "claim": "safe",
     "reason": "Only a coder of JSON can stand here: the type is a JSON.Coding, and that protocol in JSON.Coding.swift fixes Input to JSON.Span.Stream. The parsers whose steps can stop read collections, so none of them can be this one, and a coder of JSON answers a wrong text with a thrown JSON.Error.",
     "writer": 9769

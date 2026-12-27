@@ -32,6 +32,7 @@
                 .map { Date(timeIntervalSinceReferenceDate: $0) }
             try Oracle.agree(values) { $0 }
             Oracle.same(Date.self, ["1.5", #""x""#, "null", "true"])
+            #expect(throws: EncodingError.self) { try JSON.Foundation.encode(Date(timeIntervalSinceReferenceDate: .infinity)) }
         }
 
         @Test

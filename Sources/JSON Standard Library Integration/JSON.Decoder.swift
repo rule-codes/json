@@ -226,23 +226,32 @@ extension JSON.Decoder {
 
 extension JSON.Decoder {
 
+    internal func value<T: JSON.Represented>(as type: T.Type) throws(DecodingError) -> T {
+        let found = try value()
+        do throws(JSON.Unreadable) {
+            return try type.represented(by: found)
+        } catch {
+            switch error {
+            case .mismatch(let expected):
+                let context = DecodingError.Context(codingPath: codingPath, debugDescription: "Expected to decode \(expected).")
+                throw found.isNull ? .missing(expected, context) : .mismatch(expected, context)
+
+            case .corrupt(let description): throw corrupt(description)
+            }
+        }
+    }
+}
+
+extension JSON.Decoder {
+
     internal func decoded<T: Swift.Decodable>(
         _ type: T.Type
     ) throws(DecodingError) -> T {
 
-        if form == .represented, let represented = type as? any JSON.Represented.Type {
-            let found = try value()
-            do throws(JSON.Unreadable) {
-                if let exact = try represented.represented(by: found) as? T { return exact }
-            } catch {
-                switch error {
-                case .mismatch(let expected):
-                    let context = DecodingError.Context(codingPath: codingPath, debugDescription: "Expected to decode \(expected).")
-                    throw found.isNull ? .missing(expected, context) : .mismatch(expected, context)
-
-                case .corrupt(let description): throw corrupt(description)
-                }
-            }
+        if form == .represented, let represented = type as? any JSON.Represented.Type,
+            let exact = try value(as: represented) as? T
+        {
+            return exact
         }
         do {
             return try T(from: self)
