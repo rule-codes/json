@@ -71,13 +71,12 @@ extension JSON.Decode.Implementation {
 
     @inlinable
     package func position() -> IETF.RFC.`8259`.Position {
-        let pos = scanner.position
-        return IETF.RFC.`8259`.Position(offset: pos, location: scanner.location(at: pos))
+        position(at: scanner.position)
     }
 
     @inlinable
     package func position(at cursor: Text.Position) -> IETF.RFC.`8259`.Position {
-        IETF.RFC.`8259`.Position(offset: cursor, location: scanner.location(at: cursor))
+        scanner.place(at: cursor)
     }
 }
 
@@ -317,12 +316,18 @@ extension JSON.Decode.Implementation {
 
     @inlinable
     @_lifetime(self: copy self)
+    internal mutating func take(into bytes: inout SmallByteArray) {
+        if let byte = scanner.consume() { bytes.append(byte) }
+    }
+
+    @inlinable
+    @_lifetime(self: copy self)
     package mutating func number() throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Number {
         let startCursor = scanner.position
         var bytes = SmallByteArray(initialCapacity: Index<Byte>.Count(UInt(24)))
 
         if let b = self.peek(as: ASCII.Code.self), b == .hyphen {
-            bytes.append(scanner.consume())
+            take(into: &bytes)
         }
 
         guard let firstDigit = self.peek(as: ASCII.Code.self), firstDigit.isDigit else {
@@ -333,7 +338,7 @@ extension JSON.Decode.Implementation {
         }
 
         if firstDigit == .`0` {
-            bytes.append(scanner.consume())
+            take(into: &bytes)
 
             if let next = self.peek(as: ASCII.Code.self), next.isDigit {
                 throw .invalidNumber(
@@ -343,7 +348,7 @@ extension JSON.Decode.Implementation {
             }
         } else {
             while let code = self.peek(as: ASCII.Code.self), code.isDigit {
-                bytes.append(scanner.consume())
+                take(into: &bytes)
             }
         }
 
@@ -351,7 +356,7 @@ extension JSON.Decode.Implementation {
 
         if let b = self.peek(as: ASCII.Code.self), b == .period {
             isFloat = true
-            bytes.append(scanner.consume())
+            take(into: &bytes)
 
             guard let firstFracDigit = self.peek(as: ASCII.Code.self), firstFracDigit.isDigit else {
                 throw .invalidNumber(
@@ -361,16 +366,16 @@ extension JSON.Decode.Implementation {
             }
 
             while let code = self.peek(as: ASCII.Code.self), code.isDigit {
-                bytes.append(scanner.consume())
+                take(into: &bytes)
             }
         }
 
         if let e = self.peek(as: ASCII.Code.self), e == .e || e == .E {
             isFloat = true
-            bytes.append(scanner.consume())
+            take(into: &bytes)
 
             if let sign = self.peek(as: ASCII.Code.self), sign == .plusSign || sign == .hyphen {
-                bytes.append(scanner.consume())
+                take(into: &bytes)
             }
 
             guard let firstExpDigit = self.peek(as: ASCII.Code.self), firstExpDigit.isDigit else {
@@ -381,7 +386,7 @@ extension JSON.Decode.Implementation {
             }
 
             while let code = self.peek(as: ASCII.Code.self), code.isDigit {
-                bytes.append(scanner.consume())
+                take(into: &bytes)
             }
         }
 

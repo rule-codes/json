@@ -63,7 +63,7 @@ extension JSON.Span.Stream {
 
     @inlinable
     public func position() -> IETF.RFC.`8259`.Position {
-        inner.position(at: inner.position)
+        inner.scanner.place(at: inner.position)
     }
 
     @inlinable

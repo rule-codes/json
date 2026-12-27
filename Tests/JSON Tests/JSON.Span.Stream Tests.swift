@@ -1,8 +1,26 @@
 import JSON
+import Lexer
 import Testing
 
 @Suite
 struct `JSON.Span.Stream Tests` {
+    static func placed(_ text: String, at offset: UInt) -> String {
+        let bytes: [Byte] = Array(text.utf8).map { Byte($0) }
+        let span = bytes.span
+        let scanner = Lexer::Lexer.Scanner(span)
+        return scanner.place(at: Text.Position(Ordinal(offset))).description
+    }
+
+    #if os(macOS) || os(Linux) || os(Windows)
+        @Test(.timeLimit(.minutes(1)))
+        func `a position is placed up to the end of the text, and one past it stops`() async {
+            #expect(Self.placed("[\n1", at: 3) == "line 2, column 2 (byte 3)")
+            await #expect(processExitsWith: .failure) {
+                _ = `JSON.Span.Stream Tests`.placed("[\n1", at: 4)
+            }
+        }
+    #endif
+
     @Test
     func `an array walked one element at a time gives each element as the whole document has it`() throws {
         let text = #"[{"name": "a", "lines": [1, 2]}, {"name": "b"}, 3, "four"]"#
