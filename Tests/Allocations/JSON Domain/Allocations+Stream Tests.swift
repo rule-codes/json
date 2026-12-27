@@ -8,8 +8,7 @@
 
     extension Allocations {
         static let sample: [Byte] = [Byte](utf8: "\"example.com\"")
-        // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let value: Domain? = { do { return try Domain.deserialize(JSON.string("example.com")) } catch { return nil } }()
+        static let value: Domain? = { do { return try Domain.deserialize(JSON.string("example.com")) } catch { return nil } }()
 
         @Test
         func `Domain.deserialize(events:) reads a string`() {

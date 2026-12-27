@@ -5,15 +5,13 @@
     import Testing
 
     extension Allocations {
-        // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let entry = JSON.Object(
+        static let entry = JSON.Object(
             JSON.Member("title", JSON.String()),
             JSON.Member("count", JSON.Number<Int>()),
             JSON.Member("done", JSON.Bool()),
             JSON.Member("note", JSON.Optional(JSON.String()), absent: .some(nil))
         )
-        // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let counts = JSON.Array(JSON.Number<Int>())
+        static let counts = JSON.Array(JSON.Number<Int>())
         static let entryText: [Byte] = [Byte](utf8: #"{"count":2,"skipped":[1,{"a":null}],"title":"Emma","done":true}"#)
         static let countsText: [Byte] = [Byte](utf8: "[1,2,3]")
         static let nullText: [Byte] = [Byte](utf8: "null")

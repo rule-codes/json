@@ -15,14 +15,10 @@
         static let modeText: [Byte] = [Byte](utf8: #""on""#)
         static let linesText: [Byte] = [Byte](utf8: "1\n2\n")
         static let mismatch = JSON.Error.typeMismatch(expected: "a", got: "b")
-        // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let start: IETF.RFC.`8259`.Position = .init(offset: 1, location: .init(line: .init(1), column: 1))
-        // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let trueJSON: JSON = { do { return try JSON.parse("true") } catch { return JSON.null } }()
-        // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let intJSON: JSON = { do { return try JSON.parse("2") } catch { return JSON.null } }()
-        // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let listJSON: JSON = { do { return try JSON.parse("[1,2,3]") } catch { return JSON.null } }()
+        static let start: IETF.RFC.`8259`.Position = .init(offset: 1, location: .init(line: .init(1), column: 1))
+        static let trueJSON: JSON = { do { return try JSON.parse("true") } catch { return JSON.null } }()
+        static let intJSON: JSON = { do { return try JSON.parse("2") } catch { return JSON.null } }()
+        static let listJSON: JSON = { do { return try JSON.parse("[1,2,3]") } catch { return JSON.null } }()
 
         static func reading(
             _ call: Swift.String,

@@ -8,8 +8,7 @@
 
     extension Allocations {
         static let sample: [Byte] = [Byte](utf8: "\"en\"")
-        // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let value: IETF.RFC.`5646`.Tag? = { do { return try IETF.RFC.`5646`.Tag.deserialize(JSON.string("en")) } catch { return nil } }()
+        static let value: IETF.RFC.`5646`.Tag? = { do { return try IETF.RFC.`5646`.Tag.deserialize(JSON.string("en")) } catch { return nil } }()
 
         @Test
         func `IETF.RFC.5646.Tag.deserialize(events:) reads a string`() {

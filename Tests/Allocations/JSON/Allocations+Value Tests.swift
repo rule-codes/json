@@ -15,16 +15,11 @@
     }
 
     extension Allocations {
-        // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let choice = JSON.Choice<Swift.Int>(Self.three)
-        // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let members: [Swift.String: Swift.Bool] = ["a": true]
-        // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let flags: [Swift.Bool] = [true]
-        // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let elements: [JSON] = [JSON.null]
-        // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let pairs: [(Swift.String, JSON)] = [("a", JSON.null)]
+        static let choice = JSON.Choice<Swift.Int>(Self.three)
+        static let members: [Swift.String: Swift.Bool] = ["a": true]
+        static let flags: [Swift.Bool] = [true]
+        static let elements: [JSON] = [JSON.null]
+        static let pairs: [(Swift.String, JSON)] = [("a", JSON.null)]
 
         @Test
         func `JSON.Choice.shape writes the names of its values`() {

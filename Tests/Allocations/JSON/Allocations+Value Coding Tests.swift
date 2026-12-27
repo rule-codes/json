@@ -25,12 +25,13 @@
     extension Allocations {
         static let modeJSON = JSON.string("on")
         static let number = IETF.RFC.`8259`.Number(2)
-        // SAFETY: allocated once and never mutated; the tests only read it.
-        nonisolated(unsafe) static let negated = Map<Swift.Bool, Swift.Bool, JSON.Error>.Coder(
-            upstream: JSON.Bool(),
-            forward: { (value: consuming Swift.Bool) throws(JSON.Error) -> Swift.Bool in !value },
-            backward: { (value: borrowing Swift.Bool) throws(JSON.Error) -> Swift.Bool in !value }
-        )
+        static var negated: Map<Swift.Bool, Swift.Bool, JSON.Error>.Coder<JSON.Bool> {
+            .init(
+                upstream: JSON.Bool(),
+                forward: { (value: consuming Swift.Bool) throws(JSON.Error) -> Swift.Bool in !value },
+                backward: { (value: borrowing Swift.Bool) throws(JSON.Error) -> Swift.Bool in !value }
+            )
+        }
 
         @Test
         func `JSON.Coding.json(_:) makes a value through its text`() {
