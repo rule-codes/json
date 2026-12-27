@@ -58,12 +58,12 @@ struct `JSON.Span.Stream Tests` {
         let span = bytes.span
         var events = JSON.Span.Stream(span)
         var members: [String: [JSON]] = [:]
-        var place = 0
+        var place: Ordinal = .zero
         while let key = try events.key(place) {
             var elements: [JSON] = []
-            while try events.element(elements.count) { elements.append(try JSON(events: &events)) }
+            while try events.element(Ordinal(UInt(elements.count))) { elements.append(try JSON(events: &events)) }
             members[key] = elements
-            place += 1
+            place += .one
         }
         #expect(try events.next() == nil)
         return members

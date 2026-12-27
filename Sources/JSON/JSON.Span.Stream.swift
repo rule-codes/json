@@ -114,8 +114,8 @@ extension JSON.Span.Stream {
 
     @inlinable
     @_lifetime(self: copy self)
-    public mutating func element(_ index: Int) throws(JSON.Error) -> Swift::Bool {
-        if index == 0 {
+    public mutating func element(_ index: Ordinal) throws(JSON.Error) -> Swift::Bool {
+        if index == .zero {
             try expect(.arrayStart)
             guard peek() == UInt8(ascii: "]") else { return true }
             try expect(.arrayEnd)
@@ -130,8 +130,8 @@ extension JSON.Span.Stream {
 
     @inlinable
     @_lifetime(self: copy self)
-    public mutating func key(_ index: Int) throws(JSON.Error) -> Swift::String? {
-        if index == 0 {
+    public mutating func key(_ index: Ordinal) throws(JSON.Error) -> Swift::String? {
+        if index == .zero {
             try expect(.objectStart)
             if peek() == UInt8(ascii: "}") {
                 try expect(.objectEnd)
