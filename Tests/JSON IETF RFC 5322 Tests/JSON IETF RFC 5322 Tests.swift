@@ -36,6 +36,13 @@
         func `a text that is no date-time is refused`() {
             #expect(throws: JSON.Error.self) { try Self.coder.parse(#""yesterday""#) }
         }
+
+        @Test(arguments: [
+            (Int64.min, "Sun, 27 Jan -292277022657 08:29:52 +0000"), (Int64.max, "Sun, 04 Dec 292277026596 15:30:07 +0000"),
+        ])
+        func `the first and the last moment are written too`(seconds: Int64, text: String) {
+            #expect(IETF.RFC.`5322`.DateTime(secondsSinceEpoch: seconds).json == .string(text))
+        }
     }
 #endif
 

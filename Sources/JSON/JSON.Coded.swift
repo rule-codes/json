@@ -59,49 +59,20 @@ extension JSON.Coded {
     @inlinable
     public static func from<Bytes>(eventDecodingJsonBytes bytes: Bytes) throws(JSON.Error) -> Self
     where Bytes: Swift.Collection<Byte>, Bytes: Sendable, Bytes.Index: Sendable {
-
-        var parserError: JSON.Error? = nil
-        let fastResult: Self? =
-            bytes.withContiguousStorageIfAvailable {
-                (buffer: UnsafeBufferPointer<Byte>) -> Self? in
-                let span = unsafe buffer.span
-                var stream = JSON.Span.Stream(span)
-                do {
-                    let value = try Self.deserialize(events: &stream)
-                    try stream.finish()
-                    return value
-                } catch let error as JSON.Error {
-                    parserError = error
-                    return nil
+        let coder = Self.coder
+        let fast: Result<Self, JSON.Error>? =
+            bytes.withContiguousStorageIfAvailable { (buffer: UnsafeBufferPointer<Byte>) in
+                do throws(JSON.Error) {
+                    return .success(try coder.parse(unsafe buffer.span))
                 } catch {
-                    parserError = .unknown
-                    return nil
+                    return .failure(error)
                 }
             }
-            .flatMap { $0 }
-        if let value = fastResult { return value }
-        if let err = parserError { throw err }
-
-        let array = Swift.Array(bytes)
-        var slowError: JSON.Error? = nil
-        let result: Self? = array.withUnsafeBufferPointer { buffer -> Self? in
-            let span = unsafe buffer.span
-            var stream = JSON.Span.Stream(span)
-            do {
-                let value = try Self.deserialize(events: &stream)
-                try stream.finish()
-                return value
-            } catch let error as JSON.Error {
-                slowError = error
-                return nil
-            } catch {
-                slowError = .unknown
-                return nil
-            }
+        switch fast {
+        case .success(let value)?: return value
+        case .failure(let error)?: throw error
+        case nil: return try coder.parse(Swift.Array(bytes).span)
         }
-        if let value = result { return value }
-        if let err = slowError { throw err }
-        throw .unknown
     }
 }
 

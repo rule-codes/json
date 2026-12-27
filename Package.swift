@@ -84,23 +84,9 @@ let package = Package(
             url: "https://github.com/rule-codes/parser",
             branch: "main"
         ),
-        .package(
-            url: "https://github.com/rule-codes/array",
-            branch: "main"
-        ),
 
-        .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear"]),
-        .package(
-            url: "https://github.com/rule-codes/storage",
-            branch: "main",
-            traits: ["Generational", "Memory"]
-        ),
         .package(
             url: "https://github.com/rule-codes/byte",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/index",
             branch: "main"
         ),
         .package(
@@ -109,7 +95,6 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/ascii", branch: "main", traits: ["Coder", "Parser", "Serializer"]),
         .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Carrier", "Map", "Macros", "Syntax"]),
-        .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["Lock", "Map", "Shared", "Cursor", "MemorySmall", "MemoryAllocatorArena", "MemoryInline"]),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-3166-2", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
@@ -155,18 +140,11 @@ let package = Package(
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
                 .product(name: "Lexer", package: "lexer"),
                 .product(name: "Parser", package: "parser"),
-                .product(name: "Array", package: "array"),
-                .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Linear", package: "buffer"),
-                .product(name: "Storage", package: "storage"),
-                .product(name: "Memory", package: "memory"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "Index", package: "index"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "ASCII Grammar", package: "ascii"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Either", package: "either"),
-                .product(name: "Memory Small", package: "memory"),
                 .product(name: "Stream", package: "stream"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Ordinal", package: "ordinal"),
@@ -195,6 +173,7 @@ let package = Package(
             name: "JSON Standard Library Integration",
             dependencies: [
                 .target(name: "JSON"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
             ]
         ),
@@ -436,8 +415,11 @@ let package = Package(
                 .target(name: "JSON Standard Library Integration"),
                 .product(name: "Coder Macros", package: "coder", condition: .when(traits: ["Macros"])),
                 .target(name: "JSON"),
+                .product(name: "Byte", package: "byte"),
                 .product(name: "Either", package: "either"),
                 .product(name: "Coder", package: "coder"),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "Lexer", package: "lexer"),
                 .target(name: "JSON Macros"),
                 .product(name: "Stream Test Support", package: "stream"),
                 .product(name: "Interface", package: "interface", condition: .when(traits: ["Macros"])),

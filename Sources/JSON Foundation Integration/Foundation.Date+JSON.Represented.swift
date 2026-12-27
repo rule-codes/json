@@ -19,11 +19,6 @@
             guard case .number(let number) = value else {
                 throw .mismatch(value.isNull ? Self.self : Swift.Double.self, found: value, codingPath: codingPath)
             }
-            guard number.double.isFinite else {
-                throw .dataCorrupted(
-                    .init(codingPath: codingPath, debugDescription: "JSON number \(number) does not fit in Date.")
-                )
-            }
             return Foundation.Date(timeIntervalSinceReferenceDate: number.double)
         }
     }

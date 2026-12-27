@@ -12,10 +12,7 @@
             guard
                 let number = IETF.RFC.`8259`.Number.Original(utf8: description).flatMap(IETF.RFC.`8259`.Number.init)
             else {
-                throw .invalidValue(
-                    self,
-                    .init(codingPath: codingPath, debugDescription: "JSON has no representation for the number \(self).")
-                )
+                throw .invalid(self, .init(codingPath: codingPath, debugDescription: "JSON has no representation for the number \(self)."))
             }
             return .number(number)
         }
@@ -28,9 +25,7 @@
                 throw .mismatch(Self.self, found: value, codingPath: codingPath)
             }
             guard let decimal = Foundation.Decimal(string: number.original.string), decimal.isFinite else {
-                throw .dataCorrupted(
-                    .init(codingPath: codingPath, debugDescription: "JSON number \(number) does not fit in Decimal.")
-                )
+                throw .corrupt(.init(codingPath: codingPath, debugDescription: "JSON number \(number) does not fit in Decimal."))
             }
             return decimal
         }

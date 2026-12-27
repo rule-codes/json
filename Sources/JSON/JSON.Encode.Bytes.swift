@@ -10,13 +10,13 @@ extension JSON.Encode {
 }
 
 extension JSON.Encode.Bytes: Swift.RangeReplaceableCollection {
-    package var startIndex: Int { storage.startIndex }
+    package var startIndex: Int { 0 }
 
     package var endIndex: Int { storage.endIndex }
 
     package subscript(position: Int) -> UInt8 { storage[position].bitPattern }
 
-    package func index(after position: Int) -> Int { position + 1 }
+    package func index(after position: Int) -> Int { storage.index(after: position) }
 
     package mutating func replaceSubrange<Replacement: Swift.Collection<UInt8>>(
         _ subrange: Range<Int>,

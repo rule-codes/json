@@ -16,7 +16,7 @@
         ) throws(Swift.DecodingError) -> Foundation.URL {
             let text = try Swift.String(represented: value, for: Self.self, codingPath: codingPath)
             guard let url = Foundation.URL(string: text) else {
-                throw .dataCorrupted(.init(codingPath: codingPath, debugDescription: "Invalid URL string."))
+                throw .corrupt(.init(codingPath: codingPath, debugDescription: "Invalid URL string."))
             }
             return url
         }

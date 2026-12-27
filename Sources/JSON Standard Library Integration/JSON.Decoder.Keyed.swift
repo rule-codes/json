@@ -37,14 +37,7 @@ extension JSON.Decoder.Keyed {
 
     internal func decoder(for key: Key) throws(DecodingError) -> JSON.Decoder {
         guard let found = index[IETF.RFC.`8259`.Object.Name(key.stringValue)] else {
-            throw .keyNotFound(
-                key,
-                DecodingError.Context(
-                    codingPath: codingPath,
-                    debugDescription:
-                        "No value associated with key \(key.stringValue)."
-                )
-            )
+            throw .missing(key: key, .init(codingPath: codingPath, debugDescription: "No value associated with key \(key.stringValue)."))
         }
         return JSON.Decoder(source: found, codingPath: codingPath + [key], form: form)
     }
@@ -151,14 +144,7 @@ extension JSON.Decoder.Keyed: KeyedDecodingContainerProtocol {
     internal func superDecoder() throws(DecodingError) -> any Swift.Decoder {
         let key = JSON.Decoder.Key.super
         guard let found = index[IETF.RFC.`8259`.Object.Name(key.stringValue)] else {
-            throw DecodingError.keyNotFound(
-                key,
-                DecodingError.Context(
-                    codingPath: codingPath,
-                    debugDescription:
-                        "No superclass value associated with key \(key.stringValue)."
-                )
-            )
+            throw .missing(key: key, .init(codingPath: codingPath, debugDescription: "No superclass value associated with key \(key.stringValue)."))
         }
         return JSON.Decoder(source: found, codingPath: codingPath + [key], form: form)
     }

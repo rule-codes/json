@@ -36,10 +36,7 @@ extension JSON {
         let node = JSON.Encoder.Node()
         try JSON.Encoder(node: node, codingPath: [], form: form).encoded(value)
         if form == .represented, case .empty = node.state {
-            throw .invalidValue(
-                value,
-                Swift::EncodingError.Context(codingPath: [], debugDescription: "Top-level \(T.self) did not encode any values.")
-            )
+            throw .invalid(value, .init(codingPath: [], debugDescription: "Top-level \(T.self) did not encode any values."))
         }
         self.init(node.value)
     }

@@ -33,11 +33,11 @@ extension JSON.Array: JSON.Coding {
     @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> [Element.Output] {
         try input.expect(.arrayStart)
-        var elements: [Element.Output] = []
         if input.peek() == UInt8(ascii: "]") {
             try input.expect(.arrayEnd)
-            return elements
+            return []
         }
+        var elements: [Element.Output] = []
         elements.reserveCapacity(4)
         while true {
             do throws(JSON.Error) {

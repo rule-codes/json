@@ -13,19 +13,14 @@ extension JSON.ND {
         for byte in bytes where byte == Byte(0x0A) { breaks += 1 }
         var lines: [Bytes.SubSequence] = []
         lines.reserveCapacity(breaks)
-        var start = bytes.startIndex
-        var index = bytes.startIndex
-        while true {
-            let atEnd = index == bytes.endIndex
-            if atEnd || bytes[index] == Byte(0x0A) {
-                var line = bytes[start..<index]
-                if line.last == Byte(0x0D) { line = line.dropLast() }
-                if !line.isEmpty { lines.append(line) }
-                if atEnd { return lines }
-                start = bytes.index(after: index)
-            }
-            index = bytes.index(after: index)
+        var rest = bytes[...]
+        while !rest.isEmpty {
+            let whole = rest.prefix { $0 != Byte(0x0A) }
+            rest = rest.dropFirst(whole.count).dropFirst()
+            let line = whole.last == Byte(0x0D) ? whole.dropLast() : whole
+            if !line.isEmpty { lines.append(line) }
         }
+        return lines
     }
 }
 

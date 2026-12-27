@@ -40,6 +40,7 @@
             let values = try texts.map { try #require(Decimal(string: $0)) }
             try Oracle.agree(values) { $0 }
             Oracle.same(Decimal.self, texts + ["0.1", "1e200", #""1""#, "null"])
+            #expect(throws: EncodingError.self) { try JSON.Foundation.encode(Decimal.nan) }
         }
 
         @Test

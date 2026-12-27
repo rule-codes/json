@@ -1,3 +1,4 @@
+import Cardinal
 import IETF_RFC_8259
 import JSON
 
@@ -5,71 +6,61 @@ extension JSON.Decoder {
 
     internal struct Document {
 
-        internal let bytes: [Byte]
-
-        internal let depth: Int
+        internal let bytes: ArraySlice<Byte>
 
         internal let tally: Tally?
-
-        internal init(_ bytes: [Byte], depth: Int, tally: Tally? = nil) throws(IETF.RFC.`8259`.Error) {
-            try bytes.withUnsafeBufferPointer { (buffer: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
-                try unsafe JSON.Decode.Implementation.check(buffer.span, depth: depth)
-            }
-            self.bytes = bytes
-            self.depth = depth
-            self.tally = tally
-        }
     }
 }
 
 extension JSON.Decoder.Document {
 
-    internal var all: Range<Int> { 0..<bytes.count }
+    internal static var depth: Int { 512 }
 
-    internal func first(_ range: Range<Int>) -> UInt8? {
-        bytes[range].first { ![0x20, 0x09, 0x0A, 0x0D].contains($0.underlying) }?.underlying
+    internal init(checking bytes: ArraySlice<Byte>, tally: Tally? = nil) throws(IETF.RFC.`8259`.Error) {
+        try JSON.Decode.Implementation.check(bytes.span, depth: Self.depth)
+        self.init(bytes: bytes, tally: tally)
     }
 
-    internal func value(_ range: Range<Int>) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
-        let value = try bytes.withUnsafeBufferPointer { (buffer: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
-            try unsafe JSON.Decode.Implementation.parse(UnsafeBufferPointer(rebasing: buffer[range]).span, depth: depth)
+    internal func part(from start: Int, to end: Int) -> Self {
+        Self(bytes: bytes.prefix(end).dropFirst(start), tally: tally)
+    }
+
+    internal var first: UInt8? {
+        for byte in bytes {
+            switch byte.underlying {
+            case 0x20, 0x09, 0x0A, 0x0D: continue
+            default: return byte.underlying
+            }
         }
-        tally?.built += value.size
+        return nil
+    }
+
+    internal func value() throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
+        let value = try JSON.Decode.Implementation.parse(bytes.span, depth: Self.depth)
+        tally?.add(value.size)
         return value
     }
 
-    internal func members(_ range: Range<Int>) throws(IETF.RFC.`8259`.Error) -> [(key: Swift::String, range: Range<Int>)]? {
-        guard first(range) == 0x7B else { return nil }
-        let members = try bytes.withUnsafeBufferPointer { (buffer: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
-            try unsafe JSON.Decode.Implementation.members(
-                UnsafeBufferPointer(rebasing: buffer[range]).span,
-                depth: depth,
-                offsetBy: range.lowerBound
-            )
-        }
-        tally?.built += members.count
-        return members
+    internal func members() throws(IETF.RFC.`8259`.Error) -> [(key: Swift::String, source: JSON.Decoder.Source)]? {
+        guard first == 0x7B else { return nil }
+        let members = try JSON.Decode.Implementation.members(bytes.span, depth: Self.depth)
+        tally?.add(Cardinal(UInt(clamping: members.count)))
+        return members.map { (key: $0.key, source: .text(part(from: $0.start, to: $0.end))) }
     }
 
-    internal func elements(_ range: Range<Int>) throws(IETF.RFC.`8259`.Error) -> [Range<Int>]? {
-        guard first(range) == 0x5B else { return nil }
-        return try bytes.withUnsafeBufferPointer { (buffer: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
-            try unsafe JSON.Decode.Implementation.elements(
-                UnsafeBufferPointer(rebasing: buffer[range]).span,
-                depth: depth,
-                offsetBy: range.lowerBound
-            )
-        }
+    internal func elements() throws(IETF.RFC.`8259`.Error) -> [JSON.Decoder.Source]? {
+        guard first == 0x5B else { return nil }
+        return try JSON.Decode.Implementation.elements(bytes.span, depth: Self.depth).map { .text(part(from: $0.start, to: $0.end)) }
     }
 }
 
 extension IETF.RFC.`8259`.Value {
 
-    internal var size: Int {
+    internal var size: Cardinal {
         switch self {
-        case .null, .bool, .number, .string: 1
-        case .array(let array): array.reduce(1) { $0 + $1.size }
-        case .object(let object): object.reduce(1) { $0 + $1.value.size }
+        case .null, .bool, .number, .string: .one
+        case .array(let array): array.reduce(.one) { $0.add.saturating($1.size) }
+        case .object(let object): object.reduce(.one) { $0.add.saturating($1.value.size) }
         }
     }
 }

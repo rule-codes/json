@@ -43,11 +43,11 @@ extension JSON.Dictionary: JSON.Coding {
     @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> [Key.Output: Value.Output] {
         try input.expect(.objectStart)
-        var members: [Key.Output: Value.Output] = [:]
         if input.peek() == UInt8(ascii: "}") {
             try input.expect(.objectEnd)
-            return members
+            return [:]
         }
+        var members: [Key.Output: Value.Output] = [:]
         while true {
             let name = try key.parse(&input)
             try input.expect(.colon)

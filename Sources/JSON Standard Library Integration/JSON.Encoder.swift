@@ -54,13 +54,7 @@ extension JSON.Encoder {
         var text = Swift::String(value)
         if form == .represented, text.hasSuffix(".0") { text.removeLast(2) }
         guard let number = IETF.RFC.`8259`.Number.Original(utf8: text).flatMap(IETF.RFC.`8259`.Number.init) else {
-            throw .invalidValue(
-                value,
-                EncodingError.Context(
-                    codingPath: codingPath,
-                    debugDescription: "JSON has no representation for the non-finite number \(value)."
-                )
-            )
+            throw .invalid(value, .init(codingPath: codingPath, debugDescription: "JSON has no representation for the non-finite number \(value)."))
         }
         return .number(number)
     }
@@ -78,13 +72,11 @@ extension JSON.Encoder {
         } catch let error as EncodingError {
             throw error
         } catch {
-            throw .invalidValue(
+            throw .invalid(
                 value,
-                EncodingError.Context(
+                .init(
                     codingPath: codingPath,
-                    debugDescription:
-                        "\(T.self) threw an error that was not an EncodingError; "
-                        + "it is preserved as the underlying error.",
+                    debugDescription: "\(T.self) threw an error that was not an EncodingError; it is preserved as the underlying error.",
                     underlyingError: error
                 )
             )

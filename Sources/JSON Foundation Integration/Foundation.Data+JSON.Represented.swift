@@ -21,7 +21,7 @@
             let text = try Swift.String(represented: value, for: Self.self, codingPath: codingPath)
             let strictness = IETF.RFC.`4648`.Strictness(rejectWhitespace: true, rejectNonzeroTrailingBits: false)
             guard let bytes = IETF.RFC.`4648`.Base64.decode(text, strictness: strictness) else {
-                throw .dataCorrupted(.init(codingPath: codingPath, debugDescription: "Encountered Data is not valid Base64."))
+                throw .corrupt(.init(codingPath: codingPath, debugDescription: "Encountered Data is not valid Base64."))
             }
             return Foundation.Data(bytes.map(\.bitPattern))
         }

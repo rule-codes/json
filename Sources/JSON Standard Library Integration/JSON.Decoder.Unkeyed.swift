@@ -5,51 +5,46 @@ extension JSON.Decoder {
 
     internal struct Unkeyed {
 
-        internal let elements: [JSON.Decoder.Source]
+        internal let count: Int?
 
         internal let codingPath: [any CodingKey]
 
         internal let form: JSON.Form
 
-        internal var currentIndex: Int = 0
-
+        internal var rest: ArraySlice<JSON.Decoder.Source>
     }
 }
 
 extension JSON.Decoder.Unkeyed {
 
     internal func peek<T>(_ type: T.Type) throws(DecodingError) -> JSON.Decoder {
-        guard !isAtEnd else { throw exhausted(type) }
+        guard let source = rest.first else {
+            throw .missing(
+                type,
+                .init(
+                    codingPath: codingPath + [JSON.Decoder.Key.index(currentIndex, form: form)],
+                    debugDescription: "Unkeyed container is at end: \(currentIndex) element(s) available."
+                )
+            )
+        }
         return JSON.Decoder(
-            source: elements[currentIndex],
+            source: source,
             codingPath: codingPath + [JSON.Decoder.Key.index(currentIndex, form: form)],
             form: form
         )
     }
 
     internal mutating func advance() {
-        currentIndex = elements.index(after: currentIndex)
-    }
-
-    internal func exhausted<T>(_ type: T.Type) -> DecodingError {
-        .valueNotFound(
-            type,
-            DecodingError.Context(
-                codingPath: codingPath + [JSON.Decoder.Key.index(currentIndex, form: form)],
-                debugDescription:
-                    "Unkeyed container is at end: \(elements.count) element(s) available."
-            )
-        )
+        _ = rest.popFirst()
     }
 }
 
 extension JSON.Decoder.Unkeyed: UnkeyedDecodingContainer {
-    internal var count: Int? { elements.count }
+    internal var currentIndex: Int { rest.startIndex }
 
-    internal var isAtEnd: Swift::Bool { currentIndex >= elements.endIndex }
+    internal var isAtEnd: Swift::Bool { rest.isEmpty }
 
     internal mutating func decodeNil() throws(DecodingError) -> Swift::Bool {
-        guard !isAtEnd else { throw exhausted(Any?.self) }
         guard try peek(Any?.self).isNull else { return false }
         advance()
         return true

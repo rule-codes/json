@@ -1,0 +1,125 @@
+import JSON
+import JSON_Standard_Library_Integration
+import Testing
+
+private struct Sparse: Decodable, Equatable {
+    var texts: [String?] = []
+
+    init(from decoder: any Swift.Decoder) throws {
+        var container = try decoder.unkeyedContainer()
+        while !container.isAtEnd {
+            texts.append(try container.decodeNil() ? nil : container.decode(String.self))
+        }
+    }
+}
+
+private struct Beyond: Decodable {
+    init(from decoder: any Swift.Decoder) throws {
+        var container = try decoder.unkeyedContainer()
+        _ = try container.decode(Int.self)
+        _ = try container.decodeNil()
+    }
+}
+
+private struct Twice: Encodable {
+    enum Key: String, CodingKey { case first, second }
+
+    let isKeyed: Bool
+
+    func encode(to encoder: any Swift.Encoder) throws {
+        if isKeyed {
+            var first = encoder.container(keyedBy: Key.self)
+            try first.encode(1, forKey: .first)
+            var second = encoder.container(keyedBy: Key.self)
+            try second.encode(2, forKey: .second)
+        } else {
+            var first = encoder.unkeyedContainer()
+            try first.encode(1)
+            var second = encoder.unkeyedContainer()
+            try second.encode(2)
+        }
+    }
+}
+
+private struct Placed: Codable, Equatable {
+    var path: [String]
+
+    init(path: [String]) { self.path = path }
+
+    init(from decoder: any Swift.Decoder) throws { path = try decoder.singleValueContainer().codingPath.map(\.stringValue) }
+
+    func encode(to encoder: any Swift.Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(container.codingPath.map(\.stringValue).joined(separator: "."))
+    }
+}
+
+private struct Spaced: Decodable, Equatable {
+    var lists: [[Int]]
+    var names: [String: Int]
+    var none: [Int]
+    var empty: [String: Int]
+}
+
+@Suite struct `JSON.Decoder.Unkeyed Tests` {
+
+    @Test func `a single value knows its place, reading and writing`() throws {
+        let placed = try JSON.decode([String: [Placed]].self, from: [Byte](utf8: #"{"a":[1,2]}"#))
+        #expect(placed == ["a": [Placed(path: ["a", "0"]), Placed(path: ["a", "1"])]])
+        #expect(try JSON.encode(["a": [Placed(path: [])]]) == [Byte](utf8: #"{"a":["a.0"]}"#))
+    }
+
+    @Test func `space may stand around every token`() throws {
+        let text = "\n{ \"lists\" : [ [ 1 , 2 ] , [ ] ] , \"names\" : { \"a\" : 1 , \"b\" : 2 } , \"none\" : [ ] , \"empty\" : { } , \"more\" : { \"x\" : [ ] } } \t"
+        let spaced = try JSON.decode(Spaced.self, from: [Byte](utf8: text))
+        #expect(spaced == Spaced(lists: [[1, 2], []], names: ["a": 1, "b": 2], none: [], empty: [:]))
+    }
+
+    @Test func `a list says of each element whether it is null, and steps over only a null`() throws {
+        let sparse = try JSON.decode(Sparse.self, from: [Byte](utf8: #"["a",null,"b"]"#))
+        #expect(sparse.texts == ["a", nil, "b"])
+    }
+
+    @Test func `past its end a list has no element, not even a null`() {
+        #expect {
+            try JSON.decode(Beyond.self, from: [Byte](utf8: "[7]"))
+        } throws: { error in
+            guard case DecodingError.valueNotFound(_, let context) = error else { return false }
+            return context.debugDescription == "Unkeyed container is at end: 1 element(s) available."
+                && context.codingPath.map(\.intValue) == [1]
+        }
+    }
+
+    @Test(arguments: [("true", "a boolean"), ("false", "a boolean"), (#""x""#, "a string"), ("[]", "an array"), ("{}", "an object"), ("-1", "a number")])
+    func `a mismatch names the kind it found, in text and in a value`(text: String, kind: String) throws {
+        let refused: (any Swift.Error) -> Bool = { error in
+            guard case DecodingError.typeMismatch(_, let context) = error else { return false }
+            return context.debugDescription.hasSuffix("but found \(kind) instead.")
+        }
+        let json = try JSON.parse(text)
+        if kind == "a boolean" {
+            #expect { try JSON.decode(String.self, from: [Byte](utf8: text)) } throws: { refused($0) }
+            #expect { try json.decode(String.self) } throws: { refused($0) }
+        } else {
+            #expect { try JSON.decode(Bool.self, from: [Byte](utf8: text)) } throws: { refused($0) }
+            #expect { try json.decode(Bool.self) } throws: { refused($0) }
+        }
+    }
+
+    @Test func `the largest unsigned number does not fit a signed one, and is near a double`() throws {
+        let bytes = [Byte](utf8: "18446744073709551615")
+        #expect(try JSON.decode(UInt64.self, from: bytes) == .max)
+        #expect(try JSON.decode(Double.self, from: bytes) == 18_446_744_073_709_551_616)
+        #expect {
+            try JSON.decode(Int64.self, from: bytes)
+        } throws: { error in
+            guard case DecodingError.dataCorrupted(let context) = error else { return false }
+            return context.debugDescription == "JSON number 18446744073709551615 does not fit in Int64."
+        }
+    }
+
+    @Test func `a container asked for twice is one container`() throws {
+        #expect(try JSON.encode(Twice(isKeyed: true)) == [Byte](utf8: #"{"first":1,"second":2}"#))
+        #expect(try JSON.encode(Twice(isKeyed: false)) == [Byte](utf8: "[1,2]"))
+    }
+}

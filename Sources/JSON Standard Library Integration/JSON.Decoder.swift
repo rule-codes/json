@@ -30,7 +30,7 @@ extension JSON.Decoder: Swift.Decoder {
         guard let elements = try elements() else {
             throw form == .represented ? mismatch([Any].self) : mismatch((any UnkeyedDecodingContainer).self)
         }
-        return JSON.Decoder.Unkeyed(elements: elements, codingPath: codingPath, form: form)
+        return JSON.Decoder.Unkeyed(count: elements.count, codingPath: codingPath, form: form, rest: elements[...])
     }
 
     internal func singleValueContainer() throws(DecodingError) -> any SingleValueDecodingContainer {
@@ -45,9 +45,8 @@ extension JSON.Decoder {
         case .value(.object(let object)):
             return object.map { (key: $0.key, source: .value($0.value)) }
 
-        case .text(let document, let range):
-            let members = try text { () throws(IETF.RFC.`8259`.Error) in try document.members(range) }
-            return members?.map { (key: $0.key, source: .text(document, $0.range)) }
+        case .text(let document):
+            return try text { () throws(IETF.RFC.`8259`.Error) in try document.members() }
 
         case .value:
             return nil
@@ -59,9 +58,8 @@ extension JSON.Decoder {
         case .value(.array(let array)):
             return array.map(Source.value)
 
-        case .text(let document, let range):
-            let elements = try text { () throws(IETF.RFC.`8259`.Error) in try document.elements(range) }
-            return elements?.map { .text(document, $0) }
+        case .text(let document):
+            return try text { () throws(IETF.RFC.`8259`.Error) in try document.elements() }
 
         case .value:
             return nil
@@ -73,15 +71,15 @@ extension JSON.Decoder {
         case .value(let value):
             return value
 
-        case .text(let document, let range):
-            return try text { () throws(IETF.RFC.`8259`.Error) in try document.value(range) }
+        case .text(let document):
+            return try text { () throws(IETF.RFC.`8259`.Error) in try document.value() }
         }
     }
 
     internal var isNull: Swift::Bool {
         switch source {
         case .value(let value): value.isNull
-        case .text(let document, let range): document.first(range) == 0x6E
+        case .text(let document): document.first == 0x6E
         }
     }
 
@@ -119,13 +117,11 @@ extension JSON {
     ) throws(Swift.DecodingError) -> T {
         let document: JSON.Decoder.Document
         do throws(IETF.RFC.`8259`.Error) {
-            document = try JSON.Decoder.Document(Swift.Array(bytes), depth: 512, tally: tally)
+            document = try JSON.Decoder.Document(checking: Swift.Array(bytes)[...], tally: tally)
         } catch {
-            throw .dataCorrupted(
-                DecodingError.Context(codingPath: [], debugDescription: "The given data was not valid JSON.", underlyingError: error)
-            )
+            throw .corrupt(.init(codingPath: [], debugDescription: "The given data was not valid JSON.", underlyingError: error))
         }
-        return try JSON.Decoder(source: .text(document, document.all), codingPath: [], form: form).decoded(type)
+        return try JSON.Decoder(source: .text(document), codingPath: [], form: form).decoded(type)
     }
 }
 
@@ -140,8 +136,8 @@ extension JSON.Decoder {
         case .value(.array): "an array"
         case .value(.object): "an object"
 
-        case .text(let document, let range):
-            switch document.first(range) {
+        case .text(let document):
+            switch document.first {
             case 0x6E: "null"
             case 0x74, 0x66: "a boolean"
             case 0x22: "a string"
@@ -157,19 +153,11 @@ extension JSON.Decoder {
             codingPath: codingPath,
             debugDescription: "Expected to decode \(type) but found \(kind) instead."
         )
-        if isNull {
-            return .valueNotFound(type, context)
-        }
-        return .typeMismatch(type, context)
+        return isNull ? .missing(type, context) : .mismatch(type, context)
     }
 
     internal func corrupt(_ description: Swift::String) -> DecodingError {
-        .dataCorrupted(
-            DecodingError.Context(
-                codingPath: codingPath,
-                debugDescription: description
-            )
-        )
+        .corrupt(.init(codingPath: codingPath, debugDescription: description))
     }
 }
 
@@ -242,21 +230,20 @@ extension JSON.Decoder {
         _ type: T.Type
     ) throws(DecodingError) -> T {
 
-        if form == .represented, let represented = type as? any JSON.Represented.Type {
-            let decoded = try represented.represented(by: try value(), codingPath: codingPath)
-            if let exact = decoded as? T { return exact }
+        if form == .represented, let represented = type as? any JSON.Represented.Type,
+            let exact = try represented.represented(by: value(), codingPath: codingPath) as? T
+        {
+            return exact
         }
         do {
             return try T(from: self)
         } catch let error as DecodingError {
             throw error
         } catch {
-            throw .dataCorrupted(
-                DecodingError.Context(
+            throw .corrupt(
+                .init(
                     codingPath: codingPath,
-                    debugDescription:
-                        "\(type) threw an error that was not a DecodingError; "
-                        + "it is preserved as the underlying error.",
+                    debugDescription: "\(type) threw an error that was not a DecodingError; it is preserved as the underlying error.",
                     underlyingError: error
                 )
             )

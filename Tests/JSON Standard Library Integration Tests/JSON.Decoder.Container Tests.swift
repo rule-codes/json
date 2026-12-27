@@ -202,7 +202,7 @@ private struct WideList: Codable, Equatable {
         for (text, size) in [(#"[1,{"b":2}]"#, 4), (#"{"a":[1,2]}"#, 4)] {
             let tally = JSON.Decoder.Document.Tally()
             #expect(throws: DecodingError.self) { try JSON.decode(String.self, from: [Byte](utf8: text), tally: tally) }
-            #expect(tally.built == size)
+            #expect(tally.built == Cardinal(UInt(size)))
         }
     }
 

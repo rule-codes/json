@@ -22,12 +22,13 @@ extension JSON.Decode {
                     return .failure(error)
                 }
             }
-        if let fast { return try fast.get() }
-        let array = Swift.Array(bytes)
-        return try array.withUnsafeBufferPointer {
-            (buffer: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value in
-            try unsafe Implementation.parse(buffer.span, depth: depth)
+        switch fast {
+        case .success(let value)?: return value
+        case .failure(let error)?: throw error
+        case nil: break
         }
+        let array = Swift.Array(bytes)
+        return try Implementation.parse(array.span, depth: depth)
     }
 }
 

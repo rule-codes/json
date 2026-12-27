@@ -131,7 +131,7 @@ extension JSON {
     @inlinable
     public subscript(index: Ordinal) -> JSON {
         guard case .array(let a) = raw else { return .null }
-        guard let position = Int(exactly: index), position < a.count else { return .null }
+        guard let position = Int(exactly: index), a.indices.contains(position) else { return .null }
         return JSON(a[position])
     }
 }

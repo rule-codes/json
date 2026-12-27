@@ -1,5 +1,6 @@
 #if Foundation
     import IETF_RFC_8259
+    import JSON_Standard_Library_Integration
 
     extension Swift.DecodingError {
 
@@ -9,8 +10,7 @@
             codingPath: [any CodingKey]
         ) -> Swift.DecodingError {
             let context = Context(codingPath: codingPath, debugDescription: "Expected to decode \(type).")
-            if value.isNull { return .valueNotFound(type, context) }
-            return .typeMismatch(type, context)
+            return value.isNull ? .missing(type, context) : .mismatch(type, context)
         }
     }
 #endif

@@ -9,13 +9,7 @@
 
         @usableFromInline
         internal static func jsonText(_ value: borrowing IETF.RFC.`5322`.DateTime) throws(JSON.Error) -> String {
-            var bytes: [Byte] = []
-            do throws(IETF.RFC.`5322`.DateTime.Error) {
-                try IETF.RFC.`5322`.DateTime.Coder<ArraySlice<Byte>, [Byte]>().serialize(copy value, into: &bytes)
-            } catch {
-                preconditionFailure()
-            }
-            return String(decoding: bytes.map { $0.bitPattern }, as: UTF8.self)
+            value.description
         }
 
         @usableFromInline

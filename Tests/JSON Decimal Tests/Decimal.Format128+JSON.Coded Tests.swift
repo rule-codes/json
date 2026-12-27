@@ -17,5 +17,12 @@
         func `a text that is not a decimal number is refused`() {
             #expect(throws: JSON.Error.self) { try Decimal::Decimal.Format128(json: .string("ten")) }
         }
+
+        @Test(arguments: ["NaN", "Infinity", "-Infinity"])
+        func `a decimal that is no finite number is refused`(text: String) {
+            #expect(throws: JSON.Error.typeMismatch(expected: "decimal number", got: "\"\(text)\"")) {
+                try Decimal::Decimal.Format128(json: .string(text))
+            }
+        }
     }
 #endif

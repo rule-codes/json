@@ -1,18 +1,8 @@
 public import ASCII
-import ASCII_Grammar
-@_spi(Unsafe) public import Array
-import Buffer
-public import Buffer_Linear
+public import ASCII_Grammar
 public import Byte
 public import IETF_RFC_8259
-public import Index
 public import Lexer
-public import Memory
-public import Memory_Small
-public import Storage
-
-@usableFromInline
-typealias SmallByteArray = Array<Byte>.Small<24>
 
 extension JSON.Decode {
 
@@ -316,18 +306,11 @@ extension JSON.Decode.Implementation {
 
     @inlinable
     @_lifetime(self: copy self)
-    internal mutating func take(into bytes: inout SmallByteArray) {
-        if let byte = scanner.consume() { bytes.append(byte) }
-    }
-
-    @inlinable
-    @_lifetime(self: copy self)
     package mutating func number() throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Number {
         let startCursor = scanner.position
-        var bytes = SmallByteArray(initialCapacity: Index<Byte>.Count(UInt(24)))
 
         if let b = self.peek(as: ASCII.Code.self), b == .hyphen {
-            take(into: &bytes)
+            scanner.advance()
         }
 
         guard let firstDigit = self.peek(as: ASCII.Code.self), firstDigit.isDigit else {
@@ -338,7 +321,7 @@ extension JSON.Decode.Implementation {
         }
 
         if firstDigit == .`0` {
-            take(into: &bytes)
+            scanner.advance()
 
             if let next = self.peek(as: ASCII.Code.self), next.isDigit {
                 throw .invalidNumber(
@@ -348,7 +331,7 @@ extension JSON.Decode.Implementation {
             }
         } else {
             while let code = self.peek(as: ASCII.Code.self), code.isDigit {
-                take(into: &bytes)
+                scanner.advance()
             }
         }
 
@@ -356,7 +339,7 @@ extension JSON.Decode.Implementation {
 
         if let b = self.peek(as: ASCII.Code.self), b == .period {
             isFloat = true
-            take(into: &bytes)
+            scanner.advance()
 
             guard let firstFracDigit = self.peek(as: ASCII.Code.self), firstFracDigit.isDigit else {
                 throw .invalidNumber(
@@ -366,16 +349,16 @@ extension JSON.Decode.Implementation {
             }
 
             while let code = self.peek(as: ASCII.Code.self), code.isDigit {
-                take(into: &bytes)
+                scanner.advance()
             }
         }
 
         if let e = self.peek(as: ASCII.Code.self), e == .e || e == .E {
             isFloat = true
-            take(into: &bytes)
+            scanner.advance()
 
             if let sign = self.peek(as: ASCII.Code.self), sign == .plusSign || sign == .hyphen {
-                take(into: &bytes)
+                scanner.advance()
             }
 
             guard let firstExpDigit = self.peek(as: ASCII.Code.self), firstExpDigit.isDigit else {
@@ -386,24 +369,16 @@ extension JSON.Decode.Implementation {
             }
 
             while let code = self.peek(as: ASCII.Code.self), code.isDigit {
-                take(into: &bytes)
+                scanner.advance()
             }
         }
 
-        let span: Swift.Span<Byte> = bytes.span
+        let span = scanner.extract(from: startCursor)
         let original = IETF.RFC.`8259`.Number.Original(unchecked: span)
 
         if isFloat {
-            let value: Double
-            do throws(ASCII.Decimal.Float.Error) {
-                value = try ASCII.Decimal.Float.parse(span)
-            } catch {
-                throw .invalidNumber(
-                    at: position(at: startCursor),
-                    reason: .overflow
-                )
-            }
-            guard value.isFinite else {
+            let parsed = Result<Double, ASCII.Decimal.Float.Error> { () throws(ASCII.Decimal.Float.Error) in try ASCII.Decimal.Float.parse(span) }
+            guard case .success(let value) = parsed, value.isFinite else {
                 throw .invalidNumber(
                     at: position(at: startCursor),
                     reason: .overflow
@@ -432,7 +407,7 @@ extension JSON.Decode.Implementation {
 extension JSON.Decode.Implementation {
 
     @inlinable
-    package var offset: Int { Int(bitPattern: scanner.position) }
+    package var offset: Int { Int(clamping: UInt64(scanner.position)) }
 
     @inlinable
     @_lifetime(self: copy self)
@@ -468,29 +443,27 @@ extension JSON.Decode.Implementation {
 
     @inlinable
     @_lifetime(self: copy self)
-    package mutating func members(offsetBy base: Int) throws(IETF.RFC.`8259`.Error) -> [(key: Swift::String, range: Range<Int>)] {
-        var members: [(key: Swift::String, range: Range<Int>)] = []
-        guard try enter(closer: .rightBrace) else { return members }
+    package mutating func members() throws(IETF.RFC.`8259`.Error) -> [(key: Swift::String, start: Int, end: Int)] {
+        guard try enter(closer: .rightBrace) else { return [] }
+        var members: [(key: Swift::String, start: Int, end: Int)] = []
         repeat {
             let key = try key()
-            IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
             let start = offset
             try skip()
-            members.append((key: key, range: (base + start)..<(base + offset)))
+            members.append((key: key, start: start, end: offset))
         } while try proceed(closer: .rightBrace)
         return members
     }
 
     @inlinable
     @_lifetime(self: copy self)
-    package mutating func elements(offsetBy base: Int) throws(IETF.RFC.`8259`.Error) -> [Range<Int>] {
-        var elements: [Range<Int>] = []
-        guard try enter(closer: .rightBracket) else { return elements }
+    package mutating func elements() throws(IETF.RFC.`8259`.Error) -> [(start: Int, end: Int)] {
+        guard try enter(closer: .rightBracket) else { return [] }
+        var elements: [(start: Int, end: Int)] = []
         repeat {
-            IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
             let start = offset
             try skip()
-            elements.append((base + start)..<(base + offset))
+            elements.append((start: start, end: offset))
         } while try proceed(closer: .rightBracket)
         return elements
     }
@@ -580,20 +553,18 @@ extension JSON.Decode.Implementation {
     @inlinable
     package static func members(
         _ bytes: borrowing Swift.Span<Byte>,
-        depth: Int,
-        offsetBy base: Int
-    ) throws(IETF.RFC.`8259`.Error) -> [(key: Swift::String, range: Range<Int>)] {
+        depth: Int
+    ) throws(IETF.RFC.`8259`.Error) -> [(key: Swift::String, start: Int, end: Int)] {
         var parser = JSON.Decode.Implementation(bytes, depth: depth)
-        return try parser.members(offsetBy: base)
+        return try parser.members()
     }
 
     @inlinable
     package static func elements(
         _ bytes: borrowing Swift.Span<Byte>,
-        depth: Int,
-        offsetBy base: Int
-    ) throws(IETF.RFC.`8259`.Error) -> [Range<Int>] {
+        depth: Int
+    ) throws(IETF.RFC.`8259`.Error) -> [(start: Int, end: Int)] {
         var parser = JSON.Decode.Implementation(bytes, depth: depth)
-        return try parser.elements(offsetBy: base)
+        return try parser.elements()
     }
 }
