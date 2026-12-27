@@ -23,7 +23,7 @@ import Testing
         @Test(.timeLimit(.minutes(1)))
         func `a place past the end cannot be read, passed or replaced`() async {
             #expect(Self.bytes("ab")[1] == UInt8(ascii: "b"))
-            await #expect(processExitsWith: .failure) { _ = `JSON.Encode.Bytes Tests`.bytes("ab")[2] }
+            await #expect(processExitsWith: .failure) { print(`JSON.Encode.Bytes Tests`.bytes("ab")[2]) }
             await #expect(processExitsWith: .failure) {
                 var bytes = `JSON.Encode.Bytes Tests`.bytes("ab")
                 bytes.replaceSubrange(2..<3, with: "z".utf8)
