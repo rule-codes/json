@@ -541,6 +541,13 @@ extension JSON.Decode.Implementation {
 extension JSON.Decode.Implementation {
 
     @inlinable
+    package static func first(_ bytes: borrowing Swift.Span<Byte>) -> Byte? {
+        var scanner = Lexer::Lexer.Scanner(bytes)
+        IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
+        return scanner.peek()
+    }
+
+    @inlinable
     package static func check(_ bytes: borrowing Swift.Span<Byte>, depth: Int) throws(IETF.RFC.`8259`.Error) {
         var parser = JSON.Decode.Implementation(bytes, depth: depth)
         try parser.skip()
