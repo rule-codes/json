@@ -7,6 +7,12 @@
     enum `JSON.Shape Tests` {}
 
     extension `JSON.Shape Tests` {
+        enum Unit: String, JSON.Coded {
+            case metre
+
+            static var coder: JSON.Raw<Unit, JSON.String> { JSON.Raw(JSON.String()) }
+        }
+
         @Coded
         struct Node: Equatable, Sendable {
             var children: [Node]
@@ -93,6 +99,36 @@
         static func `a type that does not hold itself has no name`() {
             let point = JSON.Shape.object([member("x", .integer)])
             #expect(Segment.shape == .object([member("from", point), member("to", point)]))
+        }
+
+        @Test
+        static func `a coder of one value states that value's shape`() {
+            #expect(JSON.Optional(JSON.String()).shape == .optional(.string))
+            #expect(JSON.Dictionary(JSON.Bool()).shape == .dictionary(.boolean))
+            #expect(JSON.Raw<Unit, JSON.String>(JSON.String()).shape == .string)
+            #expect(JSON.Member("a", JSON.String()).shape == member("a", .string))
+        }
+
+        @Test
+        static func `every integer width is an integer`() {
+            #expect(Int32.shape == .integer)
+            #expect(UInt.shape == .integer)
+            #expect(UInt32.shape == .integer)
+            #expect(UInt64.shape == .integer)
+        }
+
+        @Test
+        static func `the shape without its name is the shape itself`() {
+            #expect(JSON.Shape.named("Word", .string).unnamed == .string)
+            #expect(JSON.Shape.string.unnamed == .string)
+        }
+
+        @Test
+        static func `two types of one name are told apart`() {
+            var trail = JSON.Shape.Trail()
+            #expect(trail.name("Point", for: ObjectIdentifier(Point.self)) == "Point")
+            #expect(trail.name("Point", for: ObjectIdentifier(Segment.self)) == "Point_2")
+            #expect(trail.name("Point", for: ObjectIdentifier(Point.self)) == "Point")
         }
     }
 #endif

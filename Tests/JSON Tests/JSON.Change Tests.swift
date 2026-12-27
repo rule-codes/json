@@ -53,5 +53,12 @@
         @Test func `a change that keeps has no JSON outside a member`() {
             #expect(throws: JSON.Error.self) { try JSON.Change<String>.coder.json(.kept) }
         }
+
+        @Test func `a change's own coder reads a value or null, and states that shape`() throws {
+            let coder = JSON.Change<String>.coder
+            #expect(coder.shape == .optional(.string))
+            #expect(try coder.parse(json: .null) == .removed)
+            #expect(try coder.parse(json: JSON.parse(#""light""#)) == .set("light"))
+        }
     }
 #endif

@@ -135,6 +135,33 @@ private func roundTrip<Value: Codable>(_ value: Value) throws -> Value {
     try JSON.decode(Value.self, from: try JSON.encode(value))
 }
 
+private struct Wide: Codable, Equatable {
+    let signed: Int128
+    let unsigned: UInt128
+}
+
+private struct WideList: Codable, Equatable {
+    let signed: Int128
+    let unsigned: UInt128
+
+    init(signed: Int128, unsigned: UInt128) {
+        self.signed = signed
+        self.unsigned = unsigned
+    }
+
+    init(from decoder: any Decoder) throws {
+        var list = try decoder.unkeyedContainer()
+        signed = try list.decode(Int128.self)
+        unsigned = try list.decode(UInt128.self)
+    }
+
+    func encode(to encoder: any Encoder) throws {
+        var list = encoder.unkeyedContainer()
+        try list.encode(signed)
+        try list.encode(unsigned)
+    }
+}
+
 @Suite struct `JSON.Decoder.Container Tests` {
     @Test func `every primitive survives a single-value container`() throws {
         let all = Primitives()
@@ -177,5 +204,10 @@ private func roundTrip<Value: Codable>(_ value: Value) throws -> Value {
             #expect(throws: DecodingError.self) { try JSON.decode(String.self, from: [Byte](utf8: text), tally: tally) }
             #expect(tally.built == size)
         }
+    }
+
+    @Test func `the widest integers survive keyed and unkeyed containers`() throws {
+        #expect(try roundTrip(Wide(signed: .min, unsigned: .max)) == Wide(signed: .min, unsigned: .max))
+        #expect(try roundTrip(WideList(signed: .min, unsigned: .max)) == WideList(signed: .min, unsigned: .max))
     }
 }

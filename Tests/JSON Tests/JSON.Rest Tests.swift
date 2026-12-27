@@ -36,6 +36,14 @@
                 try Permissions.coder.serialize(permissions, into: &bytes)
                 #expect(String(decoding: bytes, as: UTF8.self) == #"{"issues":"write"}"#)
             }
+
+            @Test func `refuses a further member of the wrong kind, naming it`() {
+                #expect {
+                    try Permissions.coder.parse(#"{"issues":"write","actions":1}"#)
+                } throws: {
+                    "\($0)".contains("actions")
+                }
+            }
         }
     }
 #endif
