@@ -2,6 +2,11 @@ import Testing
 
 @testable import JSON
 
+#if Macros
+    import Coder_Macros
+    import JSON_Macros
+#endif
+
 enum `JSON.Coded Tests` {}
 
 extension `JSON.Coded Tests` {
@@ -232,3 +237,124 @@ extension `JSON.Coded Tests`.Test.Record {
         }
     }
 }
+
+#if Macros
+    extension `JSON.Coded Tests` {
+        @Coded(nulls: .omitted)
+        struct Wide: Equatable, Sendable {
+            var p1: String
+            var p2: String?
+            var p3: String?
+            var p4: String?
+            var p5: String?
+            var p6: String?
+            var p7: String?
+            var p8: String?
+            var p9: String?
+            var p10: String?
+            var p11: String?
+            var p12: String?
+            var p13: String?
+            var p14: String?
+            var p15: String?
+            var p16: String?
+            var p17: String?
+            var p18: String?
+            var p19: String?
+            var p20: String?
+            var p21: String?
+            var p22: String?
+            var p23: String?
+            var p24: String?
+            var p25: String?
+            var p26: String?
+            var p27: String?
+            var p28: String?
+            var p29: String?
+            var p30: String?
+            var p31: String?
+            var p32: String?
+            @Named("renamed") var p33: Int
+            var p34: String?
+            var p35: String?
+            var p36: String?
+            var p37: String?
+            var p38: String?
+            var p39: String?
+            @Absent(false) var p40: Bool
+            var p41: String?
+            var p42: String?
+            var p43: String?
+            var p44: String?
+            var p45: String?
+            var p46: String?
+            var p47: String?
+            var p48: String?
+            var p49: String?
+            var p50: String?
+            var p51: String?
+            var p52: String?
+            var p53: String?
+            var p54: String?
+            var p55: String?
+            var p56: String?
+            var p57: String?
+            var p58: String?
+            var p59: String?
+            var p60: String?
+            var p61: String?
+            var p62: String?
+            var p63: String?
+            var p64: String?
+            var p65: String?
+            var p66: String?
+            var p67: String?
+            var p68: String?
+            var p69: String?
+            var p70: Int
+            @Rest var others: [String: String]
+        }
+    }
+
+    extension `JSON.Coded Tests`.Test {
+        @Test
+        func `A large record reads every piece and writes it back`() throws {
+            let text = #"{"p1":"a","p2":"b","renamed":3,"p40":true,"p69":"c","p70":4,"other":"d"}"#
+            let record = try `JSON.Coded Tests`.Wide.coder.parse(text)
+            #expect(record.p1 == "a")
+            #expect(record.p2 == "b")
+            #expect(record.p3 == nil)
+            #expect(record.p33 == 3)
+            #expect(record.p40)
+            #expect(record.p69 == "c")
+            #expect(record.p70 == 4)
+            #expect(record.others == ["other": "d"])
+            var bytes: [UInt8] = []
+            try `JSON.Coded Tests`.Wide.coder.serialize(record, into: &bytes)
+            #expect(String(decoding: bytes, as: UTF8.self) == text)
+        }
+
+        @Test
+        func `A large record takes the default of a member that is absent`() throws {
+            let record = try `JSON.Coded Tests`.Wide.coder.parse(#"{"p1":"a","renamed":3,"p70":4}"#)
+            #expect(!record.p40)
+            #expect(record.p69 == nil)
+            #expect(record.others.isEmpty)
+        }
+
+        @Test(arguments: [(#"{"renamed":3,"p70":4}"#, "p1"), (#"{"p1":"a","p70":4}"#, "renamed"), (#"{"p1":"a","renamed":3}"#, "p70")])
+        func `A large record names the required key that is missing`(text: String, key: String) {
+            let error = #expect(throws: JSON.Error.self) { try `JSON.Coded Tests`.Wide.coder.parse(text) }
+            #expect(error.map { "\($0)" }?.contains(key) == true)
+        }
+
+        @Test
+        func `A large record's shape holds every member in order`() {
+            guard case .object(let members) = `JSON.Coded Tests`.Wide.coder.shape else {
+                Issue.record("The shape of a record is an object")
+                return
+            }
+            #expect(members.map(\.key) == (1...70).map { $0 == 33 ? "renamed" : "p\($0)" })
+        }
+    }
+#endif

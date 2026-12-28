@@ -33,17 +33,15 @@
             let rest = rests.first
             let restType = rest.flatMap(\.element.restValue)
             let named = members.enumerated().filter { !$0.element.isRest }
-            let each = { (separator: String, line: (Int, Member) -> String) in
-                named.map { line($0.offset, $0.element) }.joined(separator: separator)
-            }
             let held = restType.map { "private var rest: JSON::JSON.Rest<\(Member.coding(for: $0))> { JSON::JSON.Rest(\(Member.coder(for: $0))) }" }
             let properties = (named.map { "private var member\($0.offset): JSON::JSON.Member<\(Member.coding(for: $0.element.type))> { \($0.element.expression) }" } + [held].compactMap { $0 })
                 .joined(separator: "\n    ")
-            let slots = lines("\n        ") { index, member in
+            let isLarge = named.count > Self.piece
+            let prefix = isLarge ? "slots." : ""
+            let slots = lines("\n    ") { index, member in
                 member.isRest ? "var output\(index): \(member.type.trimmedDescription) = [:]" : "var output\(index): (\(member.type.trimmedDescription))? = nil"
             }
-            let reads = each("\n            ") { index, _ in "if try member\(index).read(key, from: &input, into: &output\(index)) { continue }" }
-            let unmatched = rest.map { "try rest.read(key, from: &input, into: &output\($0.offset))" } ?? "try input.skip()"
+            let unmatched = rest.map { "try rest.read(key, from: &input, into: &\(prefix)output\($0.offset))" } ?? "try input.skip()"
             let keys = named.map { "member\($0.offset).key" }.joined(separator: ", ")
             let writes = lines("\n        ") { index, member in
                 member.isRest
@@ -56,12 +54,29 @@
                     : "try member\(index).write(output.`\(member.name)`, into: &members)"
             }
             let keyword = members.isEmpty ? "let" : "var"
-            let shapes = named.map { "member\($0.offset).shape(in: &trail)" }.joined(separator: ", ")
             let title = bare.filter { $0 != "`" }
             let values = zip(members, labels).enumerated().map { index, pair in
                 let label = pair.1.map { "\($0): " } ?? ""
-                return pair.0.isRest ? "\(label)output\(index)" : "\(label)try member\(index).resolve(output\(index), at: input)"
+                if pair.0.isRest { return "\(label)\(prefix)output\(index)" }
+                return isLarge ? "\(label)slots.output\(index)!" : "\(label)try member\(index).resolve(output\(index), at: input)"
             }
+            let construction = "\(name)(\(values.joined(separator: ", ")))"
+            let offsets = named.map(\.offset)
+            let parsing =
+                isLarge
+                ? Self.splitParsing(of: name, access: access, offsets: offsets, slots: slots, unmatched: unmatched, construction: construction)
+                : """
+                \(access)func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> \(name) {
+                    \(slots)
+                    var place = JSON::JSON.Span.Stream.Place.first
+                    while let \(members.isEmpty ? "_" : "key") = try input.member(at: &place) {
+                        \(offsets.map { "if try member\($0).read(key, from: &input, into: &output\($0)) { continue }" }.joined(separator: "\n        "))
+                        \(unmatched)
+                    }
+                    return \(construction)
+                }
+                """
+            let shaping = Self.shaping(of: name, titled: title, access: access, offsets: offsets)
             return [
                 Self.declaration(
                     """
@@ -75,19 +90,9 @@
                             return shape(in: &trail)
                         }
 
-                        \(access)func shape(in trail: inout JSON::JSON.Shape.Trail) -> JSON::JSON.Shape {
-                            trail.record(\(name).self, named: "\(title)") { \(named.isEmpty ? "_" : "trail") in [\(shapes)] }
-                        }
+                        \(Self.nested(shaping))
 
-                        \(access)func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> \(name) {
-                            \(slots)
-                            var place = JSON::JSON.Span.Stream.Place.first
-                            while let \(members.isEmpty ? "_" : "key") = try input.member(at: &place) {
-                                \(reads)
-                                \(unmatched)
-                            }
-                            return \(name)(\(values.joined(separator: ", ")))
-                        }
+                        \(Self.nested(parsing))
 
                         \(access)func serialize(_ output: borrowing \(name), into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
                             \(keyword) separator = Swift.UInt8(ascii: "{")
@@ -110,6 +115,13 @@
     }
 
     extension Macro {
+        private static func nested(_ text: String) -> String {
+            text.split(separator: "\n", omittingEmptySubsequences: false)
+                .enumerated()
+                .map { $0.offset == 0 || $0.element.isEmpty ? String($0.element) : "    \($0.element)" }
+                .joined(separator: "\n")
+        }
+
         private static func declaration(_ text: String) -> DeclSyntax { "\(raw: text)" }
 
         private static func report(_ message: Message, at node: AttributeSyntax, in context: some MacroExpansionContext) {
