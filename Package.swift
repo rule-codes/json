@@ -364,6 +364,7 @@ let package = Package(
                 .target(name: "JSON"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["Decimal"])),
                 .product(name: "Decimal", package: "decimal", condition: .when(traits: ["Decimal"])),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259", condition: .when(traits: ["Decimal"])),
             ]
         ),
         .target(
