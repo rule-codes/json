@@ -11,34 +11,34 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/json", branch: "main")`
 - `.product(name: "JSON", package: "json")`
 - `.product(name: "JSON Standard Library Integration", package: "json")`
-- `.product(name: "JSON Macros", package: "json")`
+- `.product(name: "JSON Macros", package: "json")`, which needs `traits: ["Macros"]` on the `.package` line
 - `.product(name: "JSON Foundation Integration", package: "json")`
-- `.product(name: "JSON IETF RFC 3339", package: "json")`
-- `.product(name: "JSON IETF RFC 3986", package: "json")`
-- `.product(name: "JSON IETF RFC 6838", package: "json")`
-- `.product(name: "JSON IETF RFC 2183", package: "json")`
-- `.product(name: "JSON IETF RFC 4648", package: "json")`
-- `.product(name: "JSON IETF RFC 5322", package: "json")`
-- `.product(name: "JSON IETF RFC 5646", package: "json")`
-- `.product(name: "JSON ISO 639", package: "json")`
-- `.product(name: "JSON ISO 9945", package: "json")`
-- `.product(name: "JSON Microsoft Windows 32", package: "json")`
-- `.product(name: "JSON ISO 3166", package: "json")`
-- `.product(name: "JSON ISO 8601", package: "json")`
-- `.product(name: "JSON ISO 4217", package: "json")`
-- `.product(name: "JSON Slug", package: "json")`
-- `.product(name: "JSON CommonMark", package: "json")`
-- `.product(name: "JSON Tagged", package: "json")`
-- `.product(name: "JSON Time", package: "json")`
-- `.product(name: "JSON Text", package: "json")`
-- `.product(name: "JSON Version", package: "json")`
-- `.product(name: "JSON Domain", package: "json")`
-- `.product(name: "JSON Operation", package: "json")`
-- `.product(name: "JSON Decimal", package: "json")`
-- `.product(name: "JSON IETF RFC 4291", package: "json")`
-- `.product(name: "JSON IETF RFC 6570", package: "json")`
-- `.product(name: "JSON IETF RFC 791", package: "json")`
-- `.product(name: "JSON IETF RFC 9562", package: "json")`
+- `.product(name: "JSON IETF RFC 3339", package: "json")`, which needs `traits: ["IETF_RFC_3339"]` on the `.package` line
+- `.product(name: "JSON IETF RFC 3986", package: "json")`, which needs `traits: ["IETF_RFC_3986"]` on the `.package` line
+- `.product(name: "JSON IETF RFC 6838", package: "json")`, which needs `traits: ["IETF_RFC_6838"]` on the `.package` line
+- `.product(name: "JSON IETF RFC 2183", package: "json")`, which needs `traits: ["IETF_RFC_2183"]` on the `.package` line
+- `.product(name: "JSON IETF RFC 4648", package: "json")`, which needs `traits: ["IETF_RFC_4648"]` on the `.package` line
+- `.product(name: "JSON IETF RFC 5322", package: "json")`, which needs `traits: ["IETF_RFC_5322"]` on the `.package` line
+- `.product(name: "JSON IETF RFC 5646", package: "json")`, which needs `traits: ["IETF_RFC_5646"]` on the `.package` line
+- `.product(name: "JSON ISO 639", package: "json")`, which needs `traits: ["ISO_639"]` on the `.package` line
+- `.product(name: "JSON ISO 9945", package: "json")`, which needs `traits: ["ISO_9945"]` on the `.package` line
+- `.product(name: "JSON Microsoft Windows 32", package: "json")`, which needs `traits: ["Microsoft_Windows_32"]` on the `.package` line
+- `.product(name: "JSON ISO 3166", package: "json")`, which needs `traits: ["ISO_3166"]` on the `.package` line
+- `.product(name: "JSON ISO 8601", package: "json")`, which needs `traits: ["ISO_8601"]` on the `.package` line
+- `.product(name: "JSON ISO 4217", package: "json")`, which needs `traits: ["ISO_4217"]` on the `.package` line
+- `.product(name: "JSON Slug", package: "json")`, which needs `traits: ["Slug"]` on the `.package` line
+- `.product(name: "JSON CommonMark", package: "json")`, which needs `traits: ["CommonMark"]` on the `.package` line
+- `.product(name: "JSON Tagged", package: "json")`, which needs `traits: ["Tagged"]` on the `.package` line
+- `.product(name: "JSON Time", package: "json")`, which needs `traits: ["Time"]` on the `.package` line
+- `.product(name: "JSON Text", package: "json")`, which needs `traits: ["Text"]` on the `.package` line
+- `.product(name: "JSON Version", package: "json")`, which needs `traits: ["Version"]` on the `.package` line
+- `.product(name: "JSON Domain", package: "json")`, which needs `traits: ["Domain"]` on the `.package` line
+- `.product(name: "JSON Operation", package: "json")`, which needs `traits: ["Operation"]` on the `.package` line
+- `.product(name: "JSON Decimal", package: "json")`, which needs `traits: ["Decimal"]` on the `.package` line
+- `.product(name: "JSON IETF RFC 4291", package: "json")`, which needs `traits: ["IETF_RFC_4291"]` on the `.package` line
+- `.product(name: "JSON IETF RFC 6570", package: "json")`, which needs `traits: ["IETF_RFC_6570"]` on the `.package` line
+- `.product(name: "JSON IETF RFC 791", package: "json")`, which needs `traits: ["IETF_RFC_791"]` on the `.package` line
+- `.product(name: "JSON IETF RFC 9562", package: "json")`, which needs `traits: ["IETF_RFC_9562"]` on the `.package` line
 
 ## Products
 
@@ -88,7 +88,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ISO_8601`
 - `ISO_9945`
 - `Microsoft_Windows_32`
-- `Foundation`
 - `Macros`
 - `Operation`
 - `Slug`
@@ -98,6 +97,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Text`
 - `Version`
 - `Domain`
+- `Foundation`
 - `Decimal`
 - `IETF_RFC_4291`
 - `IETF_RFC_6570`
@@ -127,6 +127,12 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `JSON.Bool.Failure` (typealias)
 - `JSON.Bool.Input` (typealias)
 - `JSON.Bool.Output` (typealias)
+- `JSON.Change` (enum)
+- `JSON.Change.Coder` (struct)
+- `JSON.Change.Coder.Buffer` (typealias)
+- `JSON.Change.Coder.Failure` (typealias)
+- `JSON.Change.Coder.Input` (typealias)
+- `JSON.Change.Coder.Output` (typealias)
 - `JSON.Choice` (struct)
 - `JSON.Choice.Buffer` (typealias)
 - `JSON.Choice.Failure` (typealias)
@@ -183,6 +189,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `JSON.Raw.Failure` (typealias)
 - `JSON.Raw.Input` (typealias)
 - `JSON.Raw.Output` (typealias)
+- `JSON.Rest` (struct)
 - `JSON.Set` (struct)
 - `JSON.Set.Buffer` (typealias)
 - `JSON.Set.Failure` (typealias)
@@ -190,8 +197,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `JSON.Set.Output` (typealias)
 - `JSON.Shape` (enum)
 - `JSON.Shape.Member` (struct)
+- `JSON.Shape.Trail` (struct)
 - `JSON.Span` (enum)
 - `JSON.Span.Stream` (struct)
+- `JSON.Span.Stream.Place` (enum)
 - `JSON.Span.Stream.Token` (typealias)
 - `JSON.String` (struct)
 - `JSON.String.Buffer` (typealias)
@@ -207,22 +216,12 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### JSON_Foundation_Integration
 
 - `JSON.Foundation` (enum)
-- `JSON.Foundation.Coder` (struct)
-- `JSON.Foundation.Coder.Buffer` (typealias)
-- `JSON.Foundation.Coder.Failure` (typealias)
-- `JSON.Foundation.Coder.Input` (typealias)
-- `JSON.Foundation.Coder.Output` (typealias)
-- `JSON.Foundation.decode(_:from:)` (static method)
-- `JSON.Foundation.encode(_:)` (static method)
 - `JSON.Foundation.Error` (enum)
 
 ### JSON_Macros
 
 - `Coded(keys:nulls:)` (macro)
-
-### JSON_Macros_Implementation
-
-- `Macro` (enum)
+- `Rest()` (macro)
 
 ### JSON_Operation
 
