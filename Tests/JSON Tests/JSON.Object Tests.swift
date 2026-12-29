@@ -87,6 +87,20 @@
                 #expect(Empty.coder.shape == .object([]))
             }
 
+            @Test(arguments: [
+                #"{"value":"a","x":]}"#, #"{"value":"a","x":[1 2,,}]}"#, #"{"value":"a","x":[01]}"#, #"{"value":"a","x":[{[{]}]}]}"#,
+                #"{"value":"a","x":["\uDEAD"]}"#, #"{"value":"a","x":1e400}"#,
+            ])
+            func `An unknown key's value is checked for the whole grammar`(_ text: String) {
+                #expect(throws: JSON.Error.self) { try Single.coder.parse(text) }
+            }
+
+            @Test
+            func `An octet outside a string in an unknown key's value is refused`() {
+                let bytes = [Byte](utf8: #"{"value":"a","x":["#) + [Byte(bitPattern: 0xFF)] + [Byte](utf8: "]}")
+                #expect(throws: JSON.Error.self) { try Single.coder.parse(bytes.span) }
+            }
+
             @Test
             func `Keys are read in any order, unknown keys are skipped, absent keys take their stated value`() throws {
                 let entry = try Entry.coder.parse(#"{"extra":[1,2,{"a":true}],"tags":["a","b"],"id":"u-1","count":42}"#)

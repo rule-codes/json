@@ -412,33 +412,8 @@ extension JSON.Decode.Implementation {
     @inlinable
     @_lifetime(self: copy self)
     package mutating func skip() throws(IETF.RFC.`8259`.Error) {
-        IETF.RFC.`8259`.Pull.Tokens.skip(whitespace: &scanner)
-        guard let code = self.peek(as: ASCII.Code.self) else {
-            throw self.missing(expected: .value)
-        }
-        switch code {
-        case .leftBrace:
-            guard try enter(closer: .rightBrace) else { return }
-            repeat {
-                try expect(.quotationMark, .objectKey)
-                try skip()
-                try colon()
-                try skip()
-            } while try proceed(closer: .rightBrace)
-
-        case .leftBracket:
-            guard try enter(closer: .rightBracket) else { return }
-            repeat {
-                try skip()
-            } while try proceed(closer: .rightBracket)
-
-        case .quotationMark, .hyphen, .`0`...ASCII.Code.`9`, .n, .t, .f:
-            var depth = Cardinal(UInt(clamping: self.depth))
-            try IETF.RFC.`8259`.Pull.Tokens.skip(value: &scanner, depth: &depth, limit: Cardinal(UInt(clamping: limit)))
-
-        default:
-            throw .unexpectedToken(at: self.position(), found: .unknown(code.byte), expected: .value)
-        }
+        var depth = Cardinal(UInt(clamping: self.depth))
+        try IETF.RFC.`8259`.Pull.Tokens.skip(value: &scanner, depth: &depth, limit: Cardinal(UInt(clamping: limit)))
     }
 
     @inlinable
