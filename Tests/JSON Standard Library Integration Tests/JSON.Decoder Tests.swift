@@ -276,6 +276,12 @@ extension `JSON.Decoder Tests` {
             }
 
             @Test
+            func `a number that no double holds is refused where it is read`() {
+                let bytes = #"{"value":1e999}"#.utf8.map(Byte.init(bitPattern:))
+                #expect(throws: DecodingError.self) { try JSON.decode([String: Double].self, from: bytes) }
+            }
+
+            @Test
             func `decodes a bare string through a single-value container`() throws {
                 #expect(try JSON.parse(#""solo""#).decode(String.self) == "solo")
             }

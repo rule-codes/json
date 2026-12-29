@@ -1,3 +1,4 @@
+import IETF_RFC_8259
 import JSON
 import Testing
 
@@ -26,6 +27,22 @@ struct `JSON.Number Width Tests` {
         try readsBack([UInt128.min, UInt128(UInt64.max), UInt128.max])
         #expect(try text(Int128.min) == "-170141183460469231731687303715884105728")
         #expect(try text(UInt128.max) == "340282366920938463463374607431768211455")
+    }
+
+    @Test
+    func `each width states whether it is an integer or a number`() {
+        let integers = [
+            Int8.coder.shape, Int16.coder.shape, Int128.coder.shape, UInt8.coder.shape, UInt16.coder.shape, UInt128.coder.shape,
+        ]
+        #expect(integers.allSatisfy { $0 == .integer })
+        #expect(Float.coder.shape == .number)
+    }
+
+    @Test
+    func `a float names its width where another value stands`() {
+        let null = IETF.RFC.`8259`.Token.Kind.null.description
+        #expect(throws: JSON.Error.typeMismatch(expected: "float32", got: "end of input")) { try JSON.Number<Float>().parse("") }
+        #expect(throws: JSON.Error.typeMismatch(expected: "float32", got: null)) { try JSON.Number<Float>().parse("null") }
     }
 
     @Test
@@ -63,6 +80,7 @@ struct `JSON.Number Width Tests` {
         func `a half float reads back its limits and refuses what is above them`() throws {
             try readsBack([Float16.greatestFiniteMagnitude, -Float16.greatestFiniteMagnitude, .leastNonzeroMagnitude, 0.1])
             #expect(throws: JSON.Error.self) { try Float16(jsonString: "65520") }
+            #expect(Float16.coder.shape == .number)
         }
     #endif
 }
