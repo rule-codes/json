@@ -79,6 +79,42 @@ extension UInt64: JSON.Numeric {
     public static var shape: JSON.Shape { .integer }
 }
 
+extension Int8: JSON.Numeric {
+
+    @inlinable
+    public static var shape: JSON.Shape { .integer }
+}
+
+extension Int16: JSON.Numeric {
+
+    @inlinable
+    public static var shape: JSON.Shape { .integer }
+}
+
+extension Int128: JSON.Numeric {
+
+    @inlinable
+    public static var shape: JSON.Shape { .integer }
+}
+
+extension UInt8: JSON.Numeric {
+
+    @inlinable
+    public static var shape: JSON.Shape { .integer }
+}
+
+extension UInt16: JSON.Numeric {
+
+    @inlinable
+    public static var shape: JSON.Shape { .integer }
+}
+
+extension UInt128: JSON.Numeric {
+
+    @inlinable
+    public static var shape: JSON.Shape { .integer }
+}
+
 extension JSON.Numeric where Self: Swift.FixedWidthInteger {
 
     @inlinable
@@ -101,6 +137,7 @@ extension JSON.Numeric where Self: Swift.FixedWidthInteger {
     public static func parse(number: IETF.RFC.`8259`.Number) throws(JSON.Error) -> Self {
         if let signed = number.int64, let value = Self(exactly: signed) { return value }
         if let unsigned = number.uint64, let value = Self(exactly: unsigned) { return value }
+        if Self.bitWidth > 64, let value = Self(number.original.string) { return value }
         throw .typeMismatch(expected: "\(Self.isSigned ? "int" : "uint")\(Self.bitWidth)", got: "number out of range")
     }
 }
@@ -127,6 +164,63 @@ extension Double: JSON.Numeric {
     @inlinable
     public static func parse(number: IETF.RFC.`8259`.Number) throws(JSON.Error) -> Double {
         number.double
+    }
+}
+
+extension Float: JSON.Numeric {
+
+    @inlinable
+    public static var shape: JSON.Shape { .number }
+}
+
+#if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+    extension Float16: JSON.Numeric {
+
+        @inlinable
+        public static var shape: JSON.Shape { .number }
+    }
+#endif
+
+extension JSON.Numeric where Self: Swift.BinaryFloatingPoint & Swift.LosslessStringConvertible {
+
+    @inlinable
+    public static func value(_ value: Self) -> IETF.RFC.`8259`.Value? {
+        IETF.RFC.`8259`.Number.Original(utf8: value.description).flatMap(IETF.RFC.`8259`.Number.init).map { .number($0) }
+    }
+
+    @inlinable
+    public static func parse(events: inout JSON.Span.Stream) throws(JSON.Error) -> Self {
+        guard let token = try events.next() else {
+            throw .typeMismatch(expected: "float\(MemoryLayout<Self>.size * 8)", got: "end of input")
+        }
+        guard token == .number else {
+            throw .typeMismatch(expected: "float\(MemoryLayout<Self>.size * 8)", got: token.description)
+        }
+        return try parse(number: try events.number())
+    }
+
+    @inlinable
+    public static func parse(number: IETF.RFC.`8259`.Number) throws(JSON.Error) -> Self {
+        guard let value = Self(number.original.string), value.isFinite else {
+            throw .typeMismatch(expected: "float\(MemoryLayout<Self>.size * 8)", got: "number out of range")
+        }
+        return value
+    }
+}
+
+extension JSON.Number: JSON.Keying where Value: Swift.FixedWidthInteger {
+
+    @inlinable
+    public func name(_ output: borrowing Value) throws(JSON.Error) -> Swift::String {
+        Swift::String(copy output)
+    }
+
+    @inlinable
+    public func parse(name: Swift::String) throws(JSON.Error) -> Value {
+        guard let value = Value(name), Swift::String(value) == name else {
+            throw .typeMismatch(expected: "\(Value.isSigned ? "int" : "uint")\(Value.bitWidth) as the text of a key", got: "\"\(name)\"")
+        }
+        return value
     }
 }
 

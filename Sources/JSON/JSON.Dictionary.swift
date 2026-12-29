@@ -3,7 +3,7 @@ public import IETF_RFC_8259
 
 extension JSON {
 
-    @frozen public struct Dictionary<Key: JSON.Coding, Value: JSON.Coding> where Key.Output: Hashable {
+    @frozen public struct Dictionary<Key: JSON.Keying, Value: JSON.Coding> where Key.Output: Hashable {
         public let key: Key
         public let value: Value
 
@@ -49,7 +49,7 @@ extension JSON.Dictionary: JSON.Coding {
         }
         var members: [Key.Output: Value.Output] = [:]
         while true {
-            let name = try key.parse(&input)
+            let name = try key.parse(name: try JSON.String().parse(&input))
             try input.expect(.colon)
             members[name] = try value.parse(&input)
             switch try input.next() {
@@ -62,44 +62,19 @@ extension JSON.Dictionary: JSON.Coding {
 
     @inlinable
     public func serialize(_ output: borrowing [Key.Output: Value.Output], into buffer: inout [UInt8]) throws(JSON.Error) {
+        var members: [(name: Swift::String, element: Value.Output)] = []
+        members.reserveCapacity(output.count)
+        for (name, element) in copy output {
+            members.append((try key.name(name), element))
+        }
+        members.sort { $0.name.utf8.lexicographicallyPrecedes($1.name.utf8) }
         var separator = UInt8(ascii: "{")
-        if Key.Output.self == Swift::String.self {
-            var members: [(text: Swift::String, name: Key.Output, element: Value.Output)] = []
-            members.reserveCapacity(output.count)
-            for (name, element) in copy output {
-                let written = try key.json(name)
-                guard let text = written.value.string else {
-                    throw .typeMismatch(expected: "a key written as a string", got: written.typeName)
-                }
-                members.append((text, name, element))
-            }
-            members.sort { $0.text.utf8.lexicographicallyPrecedes($1.text.utf8) }
-            for (_, name, element) in members {
-                buffer.append(separator)
-                separator = UInt8(ascii: ",")
-                try key.serialize(name, into: &buffer)
-                buffer.append(UInt8(ascii: ":"))
-                try value.serialize(element, into: &buffer)
-            }
-        } else {
-            var members: [([UInt8], Value.Output)] = []
-            members.reserveCapacity(output.count)
-            for (name, element) in copy output {
-                var text: [UInt8] = []
-                try key.serialize(name, into: &text)
-                guard text.first == UInt8(ascii: "\"") else {
-                    throw .typeMismatch(expected: "a key written as a string", got: Swift::String(decoding: text, as: UTF8.self))
-                }
-                members.append((text, element))
-            }
-            members.sort { $0.0.lexicographicallyPrecedes($1.0) }
-            for (text, element) in members {
-                buffer.append(separator)
-                separator = UInt8(ascii: ",")
-                buffer.append(contentsOf: text)
-                buffer.append(UInt8(ascii: ":"))
-                try value.serialize(element, into: &buffer)
-            }
+        for (name, element) in members {
+            buffer.append(separator)
+            separator = UInt8(ascii: ",")
+            JSON.Encode.encode(.string(name), into: &buffer)
+            buffer.append(UInt8(ascii: ":"))
+            try value.serialize(element, into: &buffer)
         }
         if separator == UInt8(ascii: "{") { buffer.append(separator) }
         buffer.append(UInt8(ascii: "}"))
@@ -110,11 +85,7 @@ extension JSON.Dictionary: JSON.Coding {
         var members: [(key: Swift::String, value: IETF.RFC.`8259`.Value)] = []
         members.reserveCapacity(output.count)
         for (name, element) in copy output {
-            let name = try key.json(name)
-            guard let text = name.value.string else {
-                throw .typeMismatch(expected: "a key written as a string", got: name.typeName)
-            }
-            members.append((key: text, value: try value.json(element).value))
+            members.append((key: try key.name(name), value: try value.json(element).value))
         }
         members.sort { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }
         return JSON(.object(IETF.RFC.`8259`.Object(members)))

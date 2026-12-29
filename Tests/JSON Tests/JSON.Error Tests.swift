@@ -17,19 +17,6 @@ private struct Broken: JSON.Coding {
     }
 }
 
-private struct Numbered: JSON.Coding {
-    typealias Input = JSON.Span.Stream
-    typealias Output = String
-    typealias Buffer = [UInt8]
-    typealias Failure = JSON.Error
-
-    func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> String { try JSON.String().parse(&input) }
-
-    func serialize(_ output: borrowing String, into buffer: inout [UInt8]) throws(JSON.Error) {
-        try JSON.Number<Int>().serialize(output.utf8.count, into: &buffer)
-    }
-}
-
 @Suite struct `JSON.Error Tests` {
 
     static func syntax(_ message: String, line: UInt = 1, column: UInt) -> JSON.Error {
@@ -103,15 +90,6 @@ private struct Numbered: JSON.Coding {
 
     @Test func `a coding that writes no JSON has no JSON value`() {
         #expect(throws: Self.syntax("Unexpected token", column: 1)) { try Broken().json(true) }
-    }
-
-    @Test func `a dictionary key that is written as a number is refused`() {
-        let coder = JSON.Dictionary(key: Numbered(), value: JSON.Bool())
-        var text: [UInt8] = []
-        let refusal = JSON.Error.typeMismatch(expected: "a key written as a string", got: "number")
-        #expect(throws: refusal) { try coder.serialize(["a": true], into: &text) }
-        #expect(throws: refusal) { try coder.json(["a": true]) }
-        #expect(text.isEmpty)
     }
 
     @Test func `the value coder refuses to write deeper than it states`() {

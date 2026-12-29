@@ -34,7 +34,11 @@ extension JSON.Choice: JSON.Coding {
 
     @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Value {
-        let text = try JSON.String().parse(&input)
+        try parse(name: try JSON.String().parse(&input))
+    }
+
+    @inlinable
+    public func parse(name text: Swift::String) throws(JSON.Error) -> Value {
         guard let value = Value(text), let choice = values.first(where: { $0 == value }),
             choice.description != text || IETF.RFC.`8259`.Object.Name(choice.description) == IETF.RFC.`8259`.Object.Name(text)
         else {
@@ -51,6 +55,14 @@ extension JSON.Choice: JSON.Coding {
     @inlinable
     public func json(_ output: borrowing Value) throws(JSON.Error) -> JSON {
         .string((copy output).description)
+    }
+}
+
+extension JSON.Choice: JSON.Keying {
+
+    @inlinable
+    public func name(_ output: borrowing Value) throws(JSON.Error) -> Swift::String {
+        (copy output).description
     }
 }
 

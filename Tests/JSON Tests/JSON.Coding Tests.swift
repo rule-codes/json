@@ -55,8 +55,7 @@ struct `JSON.Coding Tests` {
     }
 
     @Test
-    func `A key that is no string and a number that is not finite are refused`() {
-        #expect(throws: JSON.Error.self) { try JSON.Dictionary(key: JSON.Number<Int>(), value: JSON.Bool()).json([1: true]) }
+    func `A number that is not finite is refused`() {
         #expect(throws: JSON.Error.self) { try JSON.Number<Double>().json(.infinity) }
     }
 }

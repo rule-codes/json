@@ -1,0 +1,57 @@
+public import Coder
+public import IETF_RFC_8259
+
+extension JSON {
+
+    @frozen public struct Contiguous<Element: JSON.Coding> {
+        public let element: Element
+
+        @inlinable
+        public init(_ element: Element) {
+            self.element = element
+        }
+    }
+}
+
+extension JSON.Contiguous: Sendable where Element: Sendable {}
+
+extension JSON.Contiguous: JSON.Coding {
+    public typealias Input = JSON.Span.Stream
+    public typealias Output = Swift::ContiguousArray<Element.Output>
+    public typealias Buffer = [UInt8]
+    public typealias Failure = JSON.Error
+
+    @inlinable
+    public var shape: JSON.Shape {
+        var trail = JSON.Shape.Trail()
+        return shape(in: &trail)
+    }
+
+    @inlinable
+    public func shape(in trail: inout JSON.Shape.Trail) -> JSON.Shape { .array(element.shape(in: &trail)) }
+
+    @inlinable
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Swift::ContiguousArray<Element.Output> {
+        Swift::ContiguousArray(try JSON.Array(element).parse(&input))
+    }
+
+    @inlinable
+    public func serialize(_ output: borrowing Swift::ContiguousArray<Element.Output>, into buffer: inout [UInt8]) throws(JSON.Error) {
+        buffer.append(UInt8(ascii: "["))
+        var separator: UInt8? = nil
+        for value in copy output {
+            if let separator { buffer.append(separator) }
+            separator = UInt8(ascii: ",")
+            try element.serialize(value, into: &buffer)
+        }
+        buffer.append(UInt8(ascii: "]"))
+    }
+
+    @inlinable
+    public func json(_ output: borrowing Swift::ContiguousArray<Element.Output>) throws(JSON.Error) -> JSON {
+        var elements: [IETF.RFC.`8259`.Value] = []
+        elements.reserveCapacity(output.count)
+        for value in copy output { elements.append(try element.json(value).value) }
+        return JSON(.array(IETF.RFC.`8259`.Array(elements)))
+    }
+}

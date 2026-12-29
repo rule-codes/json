@@ -10,6 +10,11 @@ extension `JSON.Dictionary Tests` {
         case pear
     }
 
+    enum Rank: Int, Hashable, JSON.Coded {
+        case first = 1
+        case second = 2
+    }
+
     @Suite
     struct Test {
 
@@ -28,9 +33,35 @@ extension `JSON.Dictionary Tests` {
         }
 
         @Test
-        func `a key not written as a string is refused on writing`() {
+        func `an integer key is written as its text and read back`() throws {
+            let value: [Int8: Int] = [.min: 1, .max: 2]
             var text: [UInt8] = []
-            #expect(throws: JSON.Error.self) { try [Int: Int].coder.serialize([1: 2], into: &text) }
+            try [Int8: Int].coder.serialize(value, into: &text)
+            #expect(Swift::String(decoding: text, as: UTF8.self) == #"{"-128":1,"127":2}"#)
+            #expect(try [Int8: Int].coder.parse(#"{"-128":1,"127":2}"#) == value)
+            #expect(try [Int8: Int].coder.parse(json: [Int8: Int].coder.json(value)) == value)
+        }
+
+        @Test
+        func `the widest integer keys are read back whole`() throws {
+            let value: [UInt128: Bool] = [.max: true]
+            var text: [UInt8] = []
+            try [UInt128: Bool].coder.serialize(value, into: &text)
+            #expect(try [UInt128: Bool].coder.parse(Swift::String(decoding: text, as: UTF8.self)) == value)
+        }
+
+        @Test(arguments: [#"{"128":1}"#, #"{"+1":1}"#, #"{"01":1}"#, #"{"1.0":1}"#, #"{"one":1}"#, #"{"":1}"#])
+        func `a key that is not the text of an integer in range is refused`(text: Swift::String) {
+            #expect(throws: JSON.Error.self) { try [Int8: Int].coder.parse(text) }
+        }
+
+        @Test
+        func `an enum with an integer raw value is a key`() throws {
+            let value: [Rank: Int] = [.second: 2, .first: 1]
+            var text: [UInt8] = []
+            try [Rank: Int].coder.serialize(value, into: &text)
+            #expect(Swift::String(decoding: text, as: UTF8.self) == #"{"1":1,"2":2}"#)
+            #expect(try [Rank: Int].coder.parse(#"{"1":1,"2":2}"#) == value)
         }
     }
 }

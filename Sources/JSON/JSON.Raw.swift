@@ -59,6 +59,19 @@ extension JSON.Raw: JSON.Coding {
     }
 }
 
+extension JSON.Raw: JSON.Keying where Underlying: JSON.Keying {
+
+    @inlinable
+    public func name(_ output: borrowing Value) throws(JSON.Error) -> Swift::String {
+        try underlying.name(Value.raw(copy output))
+    }
+
+    @inlinable
+    public func parse(name: Swift::String) throws(JSON.Error) -> Value {
+        try value(underlying.parse(name: name))
+    }
+}
+
 extension JSON.Coded where Self: RawRepresentable {
 
     @inlinable

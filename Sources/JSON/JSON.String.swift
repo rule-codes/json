@@ -45,5 +45,18 @@ extension JSON.String: JSON.Coding {
     }
 }
 
+extension JSON.String: JSON.Keying {
+
+    @inlinable
+    public func name(_ output: borrowing Swift::String) throws(JSON.Error) -> Swift::String {
+        copy output
+    }
+
+    @inlinable
+    public func parse(name: Swift::String) throws(JSON.Error) -> Swift::String {
+        name
+    }
+}
+
 extension JSON.String: Swift.Equatable {}
 extension JSON.String: Swift.Hashable {}
