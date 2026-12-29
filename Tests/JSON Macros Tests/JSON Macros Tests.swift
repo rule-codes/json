@@ -711,6 +711,15 @@
                 )
             }
 
+            @Test func `the mark of a rest adds nothing of its own`() {
+                let made = JSON_Macros_Implementation::Macro.Rest.expansion(
+                    of: "@Rest",
+                    providingPeersOf: "var others: [String: Int]" as DeclSyntax,
+                    in: BasicMacroExpansionContext()
+                )
+                #expect(made.isEmpty)
+            }
+
             @Test func `the plugin offers the coded and the rest macro`() {
                 #expect(Plugin().providingMacros.map { "\($0)" } == ["Macro", "Rest"])
             }

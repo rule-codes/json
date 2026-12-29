@@ -87,10 +87,7 @@
 
     extension AttributeListSyntax {
         func marks(_ name: String) -> Bool {
-            contains { element in
-                guard case .attribute(let attribute) = element else { return false }
-                return attribute.attributeName.as(IdentifierTypeSyntax.self)?.name.text == name
-            }
+            contains { $0.as(AttributeSyntax.self)?.attributeName.as(IdentifierTypeSyntax.self)?.name.text == name }
         }
     }
 #endif

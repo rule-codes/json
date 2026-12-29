@@ -64,7 +64,7 @@
             #expect(throws: JSON.Error.typeMismatch(expected: "a number JSON can hold", got: "1e999")) { try large.json }
         }
 
-        @Test(arguments: ["1e99999", "1e999999999999999999999999"])
+        @Test(arguments: ["1e99999", "1e999999999999999999999999", "9999999999999999999999999999999999.9e6111", "99999999999999999999999999999999999e6110"])
         func `a number the decimal format cannot hold has no value`(text: String) throws {
             #expect(try JSON.Decimal(text: text).value == nil)
         }

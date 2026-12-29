@@ -166,5 +166,12 @@
     "claim": "safe",
     "reason": "This initializer keeps the two names it is handed, here the literals JSON and Coded.",
     "writer": 9769
+  },
+  {
+    "place": "Sources/JSON Standard Library Integration/JSON.Decoder.swift JSON.Decoder.text unrun",
+    "digest": "4b9f38b7f6c3147a",
+    "claim": "unreachable",
+    "reason": "Document.init(checking:) in JSON.Decoder.Document.swift reads the whole text by the full grammar, its strings, numbers and depth included, before a decoder gets any part of it. What members(), elements() and value() read again is a part of that text, so they cannot fail; the compiler asks for the catch because the functions they call can throw.",
+    "writer": 9926
   }
 ]

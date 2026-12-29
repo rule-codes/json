@@ -275,6 +275,16 @@ extension `JSON.Decoder Tests` {
                 #expect(value.present == "here")
             }
 
+            @Test(arguments: [#"["\ud800"]"#, #"{"\udc00":1}"#, "[1e999]", "[01]", #"["\x"]"#, "[\u{1}]", #"{"a":-}"#])
+            func `a text that is no JSON is refused as a whole, before a part of it is read`(text: String) {
+                #expect {
+                    try JSON.decode([String].self, from: text.utf8.map(Byte.init(bitPattern:)))
+                } throws: { error in
+                    guard case .dataCorrupted(let context) = error as? DecodingError else { return false }
+                    return context.debugDescription == "The given data was not valid JSON." && context.codingPath.isEmpty
+                }
+            }
+
             @Test
             func `a number that no double holds is refused where it is read`() {
                 let bytes = #"{"value":1e999}"#.utf8.map(Byte.init(bitPattern:))
