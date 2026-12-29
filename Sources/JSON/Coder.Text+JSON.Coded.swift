@@ -16,9 +16,9 @@ extension Coder.Text where Value: JSON.Coded {
     }
 
     @inlinable
-    public init(_ value: Value) {
-        self.init(value) { (value: Value) in
-            let json = Value.serialize(value)
+    public init(_ value: Value) throws(JSON.Error) {
+        try self.init(value) { (value: Value) throws(JSON.Error) in
+            let json = try Value.serialize(value)
             return json.value.string ?? Swift::String(decoding: JSON.Encode.encode(json.value), as: UTF8.self)
         }
     }

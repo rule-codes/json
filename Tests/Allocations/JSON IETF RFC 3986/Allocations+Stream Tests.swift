@@ -25,7 +25,7 @@
         @Test
         func `IETF.RFC.3986.URI.serialize(_:) makes a JSON string`() {
             guard let value = Self.value else { return }
-            Self.record("IETF.RFC.`3986`.URI.serialize(_:)", expected: 0) { Benchmark.consume(IETF.RFC.`3986`.URI.serialize(value)) }
+            Self.record("IETF.RFC.`3986`.URI.serialize(_:)", expected: 0) { Benchmark.consume(try IETF.RFC.`3986`.URI.serialize(value)) }
         }
     }
 #endif

@@ -14,8 +14,8 @@
             @Test
             func `a code round-trips through a JSON string`() throws {
                 let code = try ISO.`639`.Alpha2("en")
-                #expect(code.json == JSON.string("en"))
-                #expect(code.json.serialize() == "\"en\"")
+                #expect(try code.json == JSON.string("en"))
+                #expect(try code.json.serialize() == "\"en\"")
                 #expect(try ISO.`639`.Alpha2(jsonString: code.json.serialize()) == code)
                 #expect(try ISO.`639`.Alpha2(code.json) == code)
             }

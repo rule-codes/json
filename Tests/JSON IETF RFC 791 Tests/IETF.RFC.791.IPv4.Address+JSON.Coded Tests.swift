@@ -10,7 +10,7 @@
         @Test
         func `an IPv4 address is read and written as its text`() throws {
             let value = try IETF.RFC.`791`.IPv4.Address(json: .string("8.8.8.8"))
-            #expect(value.json == .string("8.8.8.8"))
+            #expect(try value.json == .string("8.8.8.8"))
         }
 
         @Test

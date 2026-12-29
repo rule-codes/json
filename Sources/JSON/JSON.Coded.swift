@@ -12,12 +12,8 @@ extension JSON {
 extension JSON.Coded {
 
     @inlinable
-    public static func serialize(_ value: Self) -> JSON {
-        do throws(JSON.Error) {
-            return try Self.coder.json(value)
-        } catch {
-            preconditionFailure()
-        }
+    public static func serialize(_ value: Self) throws(JSON.Error) -> JSON {
+        try Self.coder.json(value)
     }
 
     @inlinable
@@ -35,7 +31,7 @@ extension JSON.Coded {
 
     @inlinable
     public var json: JSON {
-        Self.serialize(self)
+        get throws(JSON.Error) { try Self.serialize(self) }
     }
 
     @inlinable

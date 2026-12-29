@@ -10,7 +10,7 @@
         @Test
         func `a full-date is read and written as its text`() throws {
             let value = try IETF.RFC.`3339`.FullDate(json: .string("2025-07-01"))
-            #expect(value.json == .string("2025-07-01"))
+            #expect(try value.json == .string("2025-07-01"))
         }
 
         @Test

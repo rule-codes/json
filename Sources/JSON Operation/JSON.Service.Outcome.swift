@@ -6,6 +6,7 @@
             case invalid(JSON.Error)
             case failed(Failure)
             case returned(JSON?)
+            case unwritable(JSON.Error)
         }
     }
 

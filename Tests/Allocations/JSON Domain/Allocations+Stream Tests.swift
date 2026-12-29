@@ -25,7 +25,7 @@
         @Test
         func `Domain.serialize(_:) makes a JSON string`() {
             guard let value = Self.value else { return }
-            Self.record("Domain.serialize(_:)", expected: 0) { Benchmark.consume(Domain.serialize(value)) }
+            Self.record("Domain.serialize(_:)", expected: 0) { Benchmark.consume(try Domain.serialize(value)) }
         }
     }
 #endif
