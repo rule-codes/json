@@ -15,7 +15,12 @@
             conformingTo protocols: [TypeSyntax],
             in context: some MacroExpansionContext
         ) -> [DeclSyntax] {
-            guard let record = declaration.as(StructDeclSyntax.self) else { return [] }
+            guard let record = declaration.as(StructDeclSyntax.self) else {
+                let kind = declaration.introducer.text
+                Self.report(Message(text: "@Coded codes only a struct: remove it from this `\(kind)` and write its `coder` by hand"), at: node, in: context)
+                return []
+            }
+            Self.reportUncoded(in: record, context: context)
             let arguments = record.genericParameterClause.map { "<" + $0.parameters.map(\.name.text).joined(separator: ", ") + ">" } ?? ""
             let bare = record.name.trimmedDescription
             let name = (["Coder", "Codec", "Input", "Output", "Buffer", "Failure", "Body"].contains(bare) ? context.owners : []).map { $0 + "." }.joined() + bare + arguments
@@ -124,7 +129,28 @@
 
         private static func declaration(_ text: String) -> DeclSyntax { "\(raw: text)" }
 
-        private static func report(_ message: Message, at node: AttributeSyntax, in context: some MacroExpansionContext) {
+        private static func reportUncoded(in record: StructDeclSyntax, context: some MacroExpansionContext) {
+            for name in record.unannotated {
+                let text = "@Coded cannot code `\(name.text)` without a written type: write `var \(name.text): <its type>`"
+                Self.report(Message(text: text), at: name, in: context)
+            }
+            for name in record.constants {
+                let text =
+                    "@Coded never writes or reads `\(name.text)`, a `let` with a value: "
+                    + "write `var \(name.text): <its type>` to code it, or `static let \(name.text)` if it is no part of the value"
+                Self.report(Message(text: text), at: name, in: context)
+            }
+            for pattern in record.destructured {
+                let text = "@Coded cannot code `\(pattern.trimmedDescription)`: declare each name on its own, with its type"
+                Self.report(Message(text: text), at: pattern, in: context)
+            }
+            for name in record.conditional {
+                let text = "@Coded cannot code `\(name.text)` inside `#if`: declare it outside the condition"
+                Self.report(Message(text: text), at: name, in: context)
+            }
+        }
+
+        private static func report(_ message: Message, at node: some SyntaxProtocol, in context: some MacroExpansionContext) {
             context.diagnose(Diagnostic(node: node, message: message))
         }
     }

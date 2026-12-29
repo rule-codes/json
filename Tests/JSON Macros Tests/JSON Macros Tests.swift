@@ -1,5 +1,6 @@
 #if Macros
     import JSON_Macros_Implementation
+    import SwiftDiagnostics
     import SwiftSyntax
     import SwiftSyntaxBuilder
     import SwiftSyntaxMacroExpansion
@@ -40,6 +41,14 @@
             line: line,
             column: column
         )
+    }
+
+    private func diagnostics(of declaration: DeclSyntax) throws -> [String] {
+        let context = BasicMacroExpansionContext()
+        let node: AttributeSyntax = "@Coded"
+        let group = try #require(declaration.asProtocol((any DeclGroupSyntax).self))
+        _ = JSON_Macros_Implementation::Macro.expansion(of: node, providingMembersOf: group, conformingTo: [], in: context)
+        return context.diagnostics.map { "\($0.node.trimmedDescription): \($0.message)" }
     }
 
     enum `JSON Macros Tests` {}
@@ -524,6 +533,42 @@
                     extension Session: JSON::JSON.Coded {}
                     """#
                 }
+            }
+
+            @Test func `a stored property without a written type is diagnosed at its name`() throws {
+                let found = try diagnostics(of: "struct S { var retries = 3 }")
+
+                #expect(found == ["retries: @Coded cannot code `retries` without a written type: write `var retries: <its type>`"])
+            }
+
+            @Test func `a constant with a value is diagnosed, and a static one is not`() throws {
+                let found = try diagnostics(of: "struct S { let version: Int = 1; static let limit = 3 }")
+
+                #expect(
+                    found == [
+                        "version: @Coded never writes or reads `version`, a `let` with a value: "
+                            + "write `var version: <its type>` to code it, or `static let version` if it is no part of the value"
+                    ]
+                )
+            }
+
+            @Test func `a property inside a condition is diagnosed`() throws {
+                let found = try diagnostics(of: "struct S {\n#if DEBUG\nvar trace: String\n#endif\n}")
+
+                #expect(found == ["trace: @Coded cannot code `trace` inside `#if`: declare it outside the condition"])
+            }
+
+            @Test func `a tuple of properties is diagnosed`() throws {
+                let found = try diagnostics(of: "struct S { var (low, high): (Int, Int) }")
+
+                #expect(found == ["(low, high): @Coded cannot code `(low, high)`: declare each name on its own, with its type"])
+            }
+
+            @Test(arguments: ["enum", "class", "actor"])
+            func `a declaration that is no struct is diagnosed`(kind: String) throws {
+                let found = try diagnostics(of: "\(raw: kind) S {}")
+
+                #expect(found == ["@Coded: @Coded codes only a struct: remove it from this `\(kind)` and write its `coder` by hand"])
             }
         }
     }
