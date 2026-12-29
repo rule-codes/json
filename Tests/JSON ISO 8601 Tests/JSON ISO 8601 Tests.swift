@@ -20,6 +20,11 @@
             var day: ISO.`8601`.`1`.CalendarDate
         }
 
+        @Coded
+        struct Clip: Equatable, Sendable {
+            var length: ISO.`8601`.`1`.Duration
+        }
+
         @Suite
         struct Test {
             @Test
@@ -53,6 +58,19 @@
                 #expect(entry.day.extended == "2026-12-20")
                 #expect(String(decoding: try Entry.coder.serialize(entry), as: UTF8.self) == text)
                 #expect(throws: JSON.Error.self) { try Entry.coder.parse(#"{"day":"20 December 2026"}"#) }
+            }
+
+            @Test(arguments: ["PT15S", "PT1H30M", "P1DT12H"])
+            func `a duration is coded as its text`(length: String) throws {
+                let text = #"{"length":"\#(length)"}"#
+                let clip = try Clip.coder.parse(text)
+                #expect(try clip.length == ISO.`8601`.`1`.Duration(length))
+                #expect(String(decoding: try Clip.coder.serialize(clip), as: UTF8.self) == text)
+            }
+
+            @Test
+            func `a text that is no duration is refused`() {
+                #expect(throws: JSON.Error.self) { try Clip.coder.parse(#"{"length":"15 seconds"}"#) }
             }
 
             @Test
