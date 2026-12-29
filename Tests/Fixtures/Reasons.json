@@ -22,14 +22,14 @@
   },
   {
     "place": "Sources/JSON Macros Implementation/Macro.swift report unseen",
-    "digest": "8df9f0cf3f604d61-fa2ab98552fdb99a",
+    "digest": "8df9f0cf3f604d61-5f03f7cff83d986c",
     "claim": "safe",
     "reason": "The context of the compiler takes every diagnostic and shows it. It is handed one Diagnostic, made in the same call from the attribute that was written and a Message.",
     "writer": 9926
   },
   {
     "place": "Sources/JSON Macros Implementation/Macro.swift report unseen",
-    "digest": "9ed2bd8e7f5e06e1-fa2ab98552fdb99a",
+    "digest": "9ed2bd8e7f5e06e1-5f03f7cff83d986c",
     "claim": "safe",
     "reason": "This initializer keeps what it is handed and takes every node and message. It is handed the attribute that was written and a Message, which is one text.",
     "writer": 9926

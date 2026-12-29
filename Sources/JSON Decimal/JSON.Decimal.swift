@@ -35,8 +35,7 @@
 
         public var value: Decimal::Decimal.Format128? {
             do throws(Decimal::Decimal.Error) {
-                let value = try Decimal::Decimal.Format128.text(text.utf8Span.span)
-                return value.isFinite ? value : nil
+                return try Decimal::Decimal.Format128.text(text.utf8Span.span)
             } catch {
                 return nil
             }
