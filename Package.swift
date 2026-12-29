@@ -355,6 +355,7 @@ let package = Package(
             name: "JSON Operation",
             dependencies: [
                 .target(name: "JSON"),
+                .product(name: "Coder", package: "coder", condition: .when(traits: ["Operation"])),
                 .product(name: "Operation", package: "operation", condition: .when(traits: ["Operation"])),
             ]
         ),
