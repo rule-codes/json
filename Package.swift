@@ -424,7 +424,8 @@ let package = Package(
                 .target(name: "JSON Macros"),
                 .product(name: "Stream Test Support", package: "stream"),
                 .product(name: "Interface", package: "interface", condition: .when(traits: ["Macros"])),
-            ]
+            ],
+            exclude: ["Fixtures"]
         ),
         .testTarget(
             name: "JSON Standard Library Integration Tests",
