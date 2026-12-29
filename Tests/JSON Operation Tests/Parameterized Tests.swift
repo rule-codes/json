@@ -20,7 +20,7 @@
             @Test func `an input without parameters is coded as an empty object`() throws {
                 let input = try Desk.Close.Input(json: JSON.parse("{}"))
 
-                #expect(input.json.serialize() == "{}")
+                #expect(try input.json.serialize() == "{}")
             }
 
             @Test func `what is no object is not read as an input without parameters`() {
