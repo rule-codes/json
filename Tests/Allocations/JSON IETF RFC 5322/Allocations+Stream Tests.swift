@@ -28,7 +28,7 @@
         @Test
         func `IETF.RFC.5322.DateTime.serialize(_:) makes a JSON string`() {
             guard let value = Self.value else { return }
-            Self.record("IETF.RFC.`5322`.DateTime.serialize(_:)", expected: 346) { Benchmark.consume(try IETF.RFC.`5322`.DateTime.serialize(value)) }
+            Self.record("IETF.RFC.`5322`.DateTime.serialize(_:)", expected: 346) { do { Benchmark.consume(try IETF.RFC.`5322`.DateTime.serialize(value)) } catch {} }
         }
 
         @Test

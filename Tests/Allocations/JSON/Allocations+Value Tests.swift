@@ -106,7 +106,7 @@
 
         @Test
         func `Swift.Array.serialize(_:) owns the array it makes`() {
-            Self.record("Swift.Array.serialize(_:)", expected: 1) { Benchmark.consume(try [Swift.Bool].serialize(Self.flags)) }
+            Self.record("Swift.Array.serialize(_:)", expected: 1) { do { Benchmark.consume(try [Swift.Bool].serialize(Self.flags)) } catch {} }
         }
 
         @Test
@@ -116,7 +116,7 @@
 
         @Test
         func `Dictionary.serialize(_:) owns the members it makes`() {
-            Self.record("Dictionary.serialize(_:)", expected: 1) { Benchmark.consume(try [Swift.String: Swift.Bool].serialize(Self.members)) }
+            Self.record("Dictionary.serialize(_:)", expected: 1) { do { Benchmark.consume(try [Swift.String: Swift.Bool].serialize(Self.members)) } catch {} }
         }
 
         @Test

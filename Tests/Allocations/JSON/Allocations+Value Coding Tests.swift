@@ -71,7 +71,7 @@
         @Test
         func `Coder.Text.init(_:) writes a value as its text`() {
             // CEILING: The value is written into one buffer of bytes before it is a text.
-            Self.record("Coder.Text.init(_:)", expected: 1) { Benchmark.consume(Coder.Text<Swift.Bool>(true)) }
+            Self.record("Coder.Text.init(_:)", expected: 1) { do { Benchmark.consume(try Coder.Text<Swift.Bool>(true)) } catch {} }
         }
 
         @Test

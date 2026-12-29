@@ -317,7 +317,7 @@
 
         @Test
         func `Bool.serialize(_:) makes a JSON value`() {
-            Self.record("Bool.serialize(_:)", expected: 0) { Benchmark.consume(try Swift.Bool.serialize(true)) }
+            Self.record("Bool.serialize(_:)", expected: 0) { do { Benchmark.consume(try Swift.Bool.serialize(true)) } catch {} }
         }
 
         @Test
