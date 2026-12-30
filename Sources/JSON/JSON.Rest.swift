@@ -69,3 +69,6 @@ extension JSON.Rest {
             .map { ($0.key, $0.value) }
     }
 }
+
+extension JSON.Rest: Swift.Equatable where Value: Swift.Equatable {}
+extension JSON.Rest: Swift.Hashable where Value: Swift.Hashable {}

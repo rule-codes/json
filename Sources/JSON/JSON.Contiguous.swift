@@ -55,3 +55,6 @@ extension JSON.Contiguous: JSON.Coding {
         return JSON(.array(IETF.RFC.`8259`.Array(elements)))
     }
 }
+
+extension JSON.Contiguous: Swift.Equatable where Element: Swift.Equatable {}
+extension JSON.Contiguous: Swift.Hashable where Element: Swift.Hashable {}

@@ -91,3 +91,6 @@ extension JSON.Dictionary: JSON.Coding {
         return JSON(.object(IETF.RFC.`8259`.Object(members)))
     }
 }
+
+extension JSON.Dictionary: Swift.Equatable where Key: Swift.Equatable, Value: Swift.Equatable {}
+extension JSON.Dictionary: Swift.Hashable where Key: Swift.Hashable, Value: Swift.Hashable {}

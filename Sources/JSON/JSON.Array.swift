@@ -73,3 +73,6 @@ extension JSON.Array: JSON.Coding {
         return JSON(.array(IETF.RFC.`8259`.Array(elements)))
     }
 }
+
+extension JSON.Array: Swift.Equatable where Element: Swift.Equatable {}
+extension JSON.Array: Swift.Hashable where Element: Swift.Hashable {}

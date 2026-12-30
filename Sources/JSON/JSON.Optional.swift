@@ -66,3 +66,6 @@ extension JSON.Optional: JSON.Coding {
         return value == nil
     }
 }
+
+extension JSON.Optional: Swift.Equatable where Wrapped: Swift.Equatable {}
+extension JSON.Optional: Swift.Hashable where Wrapped: Swift.Hashable {}

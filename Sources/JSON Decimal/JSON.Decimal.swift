@@ -5,7 +5,7 @@
 
     extension JSON {
 
-        @frozen public struct Decimal: Hashable, Sendable {
+        @frozen public struct Decimal: Hashable {
 
             public let text: Swift::String
 

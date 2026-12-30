@@ -54,3 +54,6 @@ extension JSON.Set: JSON.Coding {
         buffer.append(UInt8(ascii: "]"))
     }
 }
+
+extension JSON.Set: Swift.Equatable where Element: Swift.Equatable {}
+extension JSON.Set: Swift.Hashable where Element: Swift.Hashable {}

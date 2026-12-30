@@ -5,7 +5,7 @@
 
     extension JSON.Decimal {
 
-        @frozen public struct Coder: Hashable, Sendable {
+        @frozen public struct Coder: Hashable {
             public init() {}
         }
     }

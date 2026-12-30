@@ -29,3 +29,5 @@ extension JSON.Shape.Trail {
         base.name(name, for: identity)
     }
 }
+
+extension JSON.Shape.Trail: Swift.Sendable {}
