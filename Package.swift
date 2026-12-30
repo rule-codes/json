@@ -142,7 +142,6 @@ let package = Package(
                 .product(name: "Parser", package: "parser"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "ASCII", package: "ascii"),
-                .product(name: "ASCII Grammar", package: "ascii"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Either", package: "either"),
                 .product(name: "Stream", package: "stream"),
@@ -425,6 +424,7 @@ let package = Package(
                 .target(name: "JSON Macros"),
                 .product(name: "Stream Test Support", package: "stream"),
                 .product(name: "Interface", package: "interface", condition: .when(traits: ["Macros"])),
+                .product(name: "ISO 9945 Kernel Thread", package: "iso-9945", condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux], traits: ["ISO_9945"])),
             ],
             exclude: ["Fixtures"]
         ),

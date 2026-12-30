@@ -37,7 +37,7 @@ extension JSON.Decoder.Document {
     internal var first: UInt8? { JSON.Decode.Implementation.first(text)?.underlying }
 
     internal func value() throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
-        let value = try JSON.Decode.Implementation.parse(text, depth: Self.depth)
+        let value = try IETF.RFC.`8259`.Decode.parse(text)
         tally?.add(value.size)
         return value
     }

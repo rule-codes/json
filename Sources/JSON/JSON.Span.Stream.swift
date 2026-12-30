@@ -8,10 +8,14 @@ extension JSON.Span {
         @usableFromInline
         internal var inner: Lexer.Pull.Stream<IETF.RFC.`8259`.Pull.Tokens>
 
+        @usableFromInline
+        internal var open: Int
+
         @inlinable
         @_lifetime(borrow bytes)
         public init(_ bytes: borrowing Swift.Span<Byte>, depth: Cardinal = 512) {
             self.inner = Lexer.Pull.Stream<IETF.RFC.`8259`.Pull.Tokens>.init(bytes, limit: Cardinal(UInt(clamping: Int(clamping: depth))))
+            self.open = 0
         }
     }
 }
@@ -19,6 +23,9 @@ extension JSON.Span {
 extension JSON.Span.Stream {
 
     public typealias Token = IETF.RFC.`8259`.Token.Kind
+
+    @usableFromInline
+    internal static var ceiling: Int { 128 }
 }
 
 extension JSON.Span.Stream {
@@ -33,7 +40,20 @@ extension JSON.Span.Stream {
     @inlinable
     @_lifetime(self: copy self)
     public mutating func next() throws(JSON.Error) -> Token? {
-        do throws(IETF.RFC.`8259`.Error) { return try inner.next() } catch { throw JSON.Error(error) }
+        let token: Token?
+        do throws(IETF.RFC.`8259`.Error) { token = try inner.next() } catch { throw JSON.Error(error) }
+        switch token {
+        case .arrayStart, .objectStart:
+            guard open < Self.ceiling else { throw .depthExceeded(limit: Self.ceiling) }
+            open &+= 1
+
+        case .arrayEnd, .objectEnd:
+            open &-= 1
+
+        default:
+            break
+        }
+        return token
     }
 
     @inlinable

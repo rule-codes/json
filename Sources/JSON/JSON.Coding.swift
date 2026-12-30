@@ -62,7 +62,7 @@ extension JSON.Coding {
         do throws(IETF.RFC.`8259`.Error) {
             return JSON(
                 try text.span.bytes { (bytes: borrowing Swift::Span<Byte>) throws(IETF.RFC.`8259`.Error) in
-                    try JSON.Decode.Implementation.parse(bytes, depth: 512)
+                    try IETF.RFC.`8259`.Decode.parse(bytes)
                 }
             )
         } catch {

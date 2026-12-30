@@ -10,13 +10,15 @@ extension JSON.Encoder {
         internal let codingPath: [any CodingKey]
 
         internal let form: JSON.Form
+
+        internal let level: Int
     }
 }
 
 extension JSON.Encoder.Keyed {
 
     internal func encoder(for key: some CodingKey) -> JSON.Encoder {
-        JSON.Encoder(node: members.node(for: key.stringValue), codingPath: codingPath + [key], form: form)
+        JSON.Encoder(node: members.node(for: key.stringValue), codingPath: codingPath + [key], form: form, level: level)
     }
 }
 

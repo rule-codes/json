@@ -35,7 +35,7 @@ extension JSON.Coder: Coder::Coding {
     ) throws(Failure) -> IETF.RFC.`8259`.Value {
         let value: IETF.RFC.`8259`.Value
         do throws(IETF.RFC.`8259`.Error) {
-            value = try JSON.Decode.Implementation.parse(input, depth: Int(clamping: depth))
+            value = try IETF.RFC.`8259`.Decode.parse(input, limit: depth)
         } catch {
             throw .left(error)
         }

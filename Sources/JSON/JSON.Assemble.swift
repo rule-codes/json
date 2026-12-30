@@ -18,7 +18,7 @@ extension JSON.Assemble: Lexer.Pull.Assemble.Strategy {
         bytes: Swift.Span<Byte>,
         limit: Int
     ) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
-        try JSON.Decode.Implementation.parse(bytes, depth: limit)
+        try IETF.RFC.`8259`.Decode.parse(bytes, limit: Cardinal(UInt(clamping: limit)))
     }
 
     @inlinable

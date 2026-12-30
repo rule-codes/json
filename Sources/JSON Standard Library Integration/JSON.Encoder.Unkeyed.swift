@@ -10,6 +10,8 @@ extension JSON.Encoder {
         internal let codingPath: [any CodingKey]
 
         internal let form: JSON.Form
+
+        internal let level: Int
     }
 }
 
@@ -19,7 +21,7 @@ extension JSON.Encoder.Unkeyed {
         let node = JSON.Encoder.Node()
         let key = JSON.Decoder.Key.index(elements.nodes.count, form: form)
         elements.nodes.append(node)
-        return JSON.Encoder(node: node, codingPath: codingPath + [key], form: form)
+        return JSON.Encoder(node: node, codingPath: codingPath + [key], form: form, level: level)
     }
 }
 

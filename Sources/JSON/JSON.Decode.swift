@@ -13,11 +13,10 @@ extension JSON.Decode {
         depth: Cardinal = 512
     ) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value
     where C.Element == Byte, C.Index: Sendable {
-        let depth = Int(clamping: depth)
         let fast: Result<IETF.RFC.`8259`.Value, IETF.RFC.`8259`.Error>? =
             bytes.withContiguousStorageIfAvailable { (buffer: UnsafeBufferPointer<Byte>) in
                 do throws(IETF.RFC.`8259`.Error) {
-                    return .success(try Implementation.parse(unsafe buffer.span, depth: depth))
+                    return .success(try IETF.RFC.`8259`.Decode.parse(unsafe buffer.span, limit: depth))
                 } catch {
                     return .failure(error)
                 }
@@ -28,7 +27,7 @@ extension JSON.Decode {
         case nil: break
         }
         let array = Swift.Array(bytes)
-        return try Implementation.parse(array.span, depth: depth)
+        return try IETF.RFC.`8259`.Decode.parse(array.span, limit: depth)
     }
 }
 
@@ -39,9 +38,8 @@ extension JSON.Decode {
         _ string: Swift::String,
         depth: Cardinal = 512
     ) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
-        let depth = Int(clamping: depth)
-        return try string.utf8.span.bytes { (bytes: borrowing Swift::Span<Byte>) throws(IETF.RFC.`8259`.Error) in
-            try Implementation.parse(bytes, depth: depth)
+        try string.utf8.span.bytes { (bytes: borrowing Swift::Span<Byte>) throws(IETF.RFC.`8259`.Error) in
+            try IETF.RFC.`8259`.Decode.parse(bytes, limit: depth)
         }
     }
 }
@@ -53,9 +51,8 @@ extension JSON.Decode {
         _ string: Substring,
         depth: Cardinal = 512
     ) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
-        let depth = Int(clamping: depth)
-        return try string.utf8.span.bytes { (bytes: borrowing Swift::Span<Byte>) throws(IETF.RFC.`8259`.Error) in
-            try Implementation.parse(bytes, depth: depth)
+        try string.utf8.span.bytes { (bytes: borrowing Swift::Span<Byte>) throws(IETF.RFC.`8259`.Error) in
+            try IETF.RFC.`8259`.Decode.parse(bytes, limit: depth)
         }
     }
 }

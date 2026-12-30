@@ -11,6 +11,7 @@ extension JSON {
 
         internal let form: JSON.Form
 
+        internal let level: Int
     }
 }
 
@@ -22,12 +23,12 @@ extension JSON.Encoder: Swift.Encoder {
         keyedBy type: Key.Type
     ) -> KeyedEncodingContainer<Key> {
         KeyedEncodingContainer(
-            JSON.Encoder.Keyed<Key>(members: node.object(), codingPath: codingPath, form: form)
+            JSON.Encoder.Keyed<Key>(members: node.object(), codingPath: codingPath, form: form, level: level)
         )
     }
 
     internal func unkeyedContainer() -> any UnkeyedEncodingContainer {
-        JSON.Encoder.Unkeyed(elements: node.array(), codingPath: codingPath, form: form)
+        JSON.Encoder.Unkeyed(elements: node.array(), codingPath: codingPath, form: form, level: level)
     }
 
     internal func singleValueContainer() -> any SingleValueEncodingContainer {
@@ -63,6 +64,9 @@ extension JSON.Encoder {
 extension JSON.Encoder {
 
     internal func encoded<T: Swift.Encodable>(_ value: T) throws(EncodingError) {
+        if let refusal = form.refusal(level: level) {
+            throw .invalid(value, .init(codingPath: codingPath, debugDescription: refusal))
+        }
         if form == .represented, let represented = value as? any JSON.Represented {
             do throws(JSON.Unwritable) { set(try represented.represented()) } catch {
                 switch error {
@@ -75,7 +79,7 @@ extension JSON.Encoder {
             return
         }
         do {
-            try value.encode(to: self)
+            try value.encode(to: JSON.Encoder(node: node, codingPath: codingPath, form: form, level: level &+ 1))
         } catch let error as EncodingError {
             throw error
         } catch {

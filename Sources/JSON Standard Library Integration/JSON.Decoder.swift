@@ -10,6 +10,8 @@ extension JSON {
         internal let codingPath: [any CodingKey]
 
         internal let form: JSON.Form
+
+        internal let level: Int
     }
 }
 
@@ -30,7 +32,7 @@ extension JSON.Decoder: Swift.Decoder {
         guard let elements = try elements() else {
             throw form == .represented ? mismatch([Any].self) : mismatch((any UnkeyedDecodingContainer).self)
         }
-        return JSON.Decoder.Unkeyed(count: elements.count, codingPath: codingPath, form: form, rest: elements[...])
+        return JSON.Decoder.Unkeyed(count: elements.count, codingPath: codingPath, form: form, level: level, rest: elements[...])
     }
 
     internal func singleValueContainer() throws(DecodingError) -> any SingleValueDecodingContainer {
@@ -121,7 +123,7 @@ extension JSON {
         } catch {
             throw .corrupt(.init(codingPath: [], debugDescription: "The given data was not valid JSON.", underlyingError: error))
         }
-        return try JSON.Decoder(source: .text(document), codingPath: [], form: form).decoded(type)
+        return try JSON.Decoder(source: .text(document), codingPath: [], form: form, level: 0).decoded(type)
     }
 }
 
@@ -230,14 +232,14 @@ extension JSON.Decoder {
     internal func decoded<T: Swift.Decodable>(
         _ type: T.Type
     ) throws(DecodingError) -> T {
-
+        if let refusal = form.refusal(level: level) { throw corrupt(refusal) }
         if form == .represented, let represented = type as? any JSON.Represented.Type,
             let exact = try value(as: represented) as? T
         {
             return exact
         }
         do {
-            return try T(from: self)
+            return try T(from: JSON.Decoder(source: source, codingPath: codingPath, form: form, level: level &+ 1))
         } catch let error as DecodingError {
             throw error
         } catch {

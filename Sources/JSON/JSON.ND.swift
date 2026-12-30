@@ -28,7 +28,7 @@ extension JSON.ND {
 
     public static let decoder = Stream.Lines<JSON, JSON.Error> { (line: Swift.Span<Byte>) throws(JSON.Error) -> JSON in
         do throws(IETF.RFC.`8259`.Error) {
-            return JSON(try JSON.Decode.Implementation.parse(line, depth: 512))
+            return JSON(try IETF.RFC.`8259`.Decode.parse(line))
         } catch {
             throw JSON.Error(error)
         }

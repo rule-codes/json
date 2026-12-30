@@ -11,6 +11,8 @@ extension JSON.Decoder {
 
         internal let form: JSON.Form
 
+        internal let level: Int
+
         internal var rest: ArraySlice<JSON.Decoder.Source>
     }
 }
@@ -30,7 +32,8 @@ extension JSON.Decoder.Unkeyed {
         return JSON.Decoder(
             source: source,
             codingPath: codingPath + [JSON.Decoder.Key.index(currentIndex, form: form)],
-            form: form
+            form: form,
+            level: level
         )
     }
 

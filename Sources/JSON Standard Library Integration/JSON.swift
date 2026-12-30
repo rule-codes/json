@@ -17,7 +17,7 @@ extension JSON {
     public func decode<T: Swift.Decodable>(
         _ type: T.Type = T.self
     ) throws(Swift.DecodingError) -> T {
-        try JSON.Decoder(source: .value(value), codingPath: [], form: .codable).decoded(type)
+        try JSON.Decoder(source: .value(value), codingPath: [], form: .codable, level: 0).decoded(type)
     }
 }
 
@@ -34,7 +34,7 @@ extension JSON {
         form: JSON.Form
     ) throws(Swift.EncodingError) {
         let node = JSON.Encoder.Node()
-        try JSON.Encoder(node: node, codingPath: [], form: form).encoded(value)
+        try JSON.Encoder(node: node, codingPath: [], form: form, level: 0).encoded(value)
         if form == .represented, case .empty = node.state {
             throw .invalid(value, .init(codingPath: [], debugDescription: "Top-level \(T.self) did not encode any values."))
         }

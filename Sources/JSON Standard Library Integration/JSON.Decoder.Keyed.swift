@@ -13,6 +13,8 @@ extension JSON.Decoder {
 
         internal let form: JSON.Form
 
+        internal let level: Int
+
         internal init(members: [(key: Swift::String, source: JSON.Decoder.Source)], in decoder: JSON.Decoder) {
             var index: [IETF.RFC.`8259`.Object.Name: JSON.Decoder.Source] = [:]
             var names: [Swift::String] = []
@@ -29,6 +31,7 @@ extension JSON.Decoder {
             self.names = names
             self.codingPath = decoder.codingPath
             self.form = decoder.form
+            self.level = decoder.level
         }
 
     }
@@ -40,7 +43,7 @@ extension JSON.Decoder.Keyed {
         guard let found = index[IETF.RFC.`8259`.Object.Name(key.stringValue)] else {
             throw .missing(key: key, .init(codingPath: codingPath, debugDescription: "No value associated with key \(key.stringValue)."))
         }
-        return JSON.Decoder(source: found, codingPath: codingPath + [key], form: form)
+        return JSON.Decoder(source: found, codingPath: codingPath + [key], form: form, level: level)
     }
 }
 
@@ -147,7 +150,7 @@ extension JSON.Decoder.Keyed: KeyedDecodingContainerProtocol {
         guard let found = index[IETF.RFC.`8259`.Object.Name(key.stringValue)] else {
             throw .missing(key: key, .init(codingPath: codingPath, debugDescription: "No superclass value associated with key \(key.stringValue)."))
         }
-        return JSON.Decoder(source: found, codingPath: codingPath + [key], form: form)
+        return JSON.Decoder(source: found, codingPath: codingPath + [key], form: form, level: level)
     }
 
     internal func superDecoder(forKey key: Key) throws(DecodingError) -> any Swift.Decoder {
