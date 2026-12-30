@@ -135,10 +135,13 @@ extension JSON.Numeric where Self: Swift.FixedWidthInteger {
 
     @inlinable
     public static func parse(number: IETF.RFC.`8259`.Number) throws(JSON.Error) -> Self {
-        if let signed = number.int64, let value = Self(exactly: signed) { return value }
-        if let unsigned = number.uint64, let value = Self(exactly: unsigned) { return value }
-        if Self.bitWidth > 64, let value = Self(number.original.string) { return value }
-        throw .typeMismatch(expected: "\(Self.isSigned ? "int" : "uint")\(Self.bitWidth)", got: "number out of range")
+        guard let value = Self(exactly: number) else {
+            throw .typeMismatch(
+                expected: "\(Self.isSigned ? "int" : "uint")\(Self.bitWidth)",
+                got: number.isInteger ? "number out of range" : "a number that is not whole"
+            )
+        }
+        return value
     }
 }
 

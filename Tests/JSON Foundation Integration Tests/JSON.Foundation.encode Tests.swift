@@ -68,6 +68,18 @@
         }
 
         @Test
+        func `a repeated name gives its first value, as in JSONDecoder, where every other reader takes the last`() throws {
+            let text = #"{"a":1,"a":2}"#
+            Oracle.same([String: Int].self, [text])
+            #expect(try JSON.Foundation.decode([String: Int].self, from: Data(text.utf8)) == ["a": 1])
+        }
+
+        @Test
+        func `a whole number is an integer as in JSONDecoder, however it is written`() {
+            Oracle.same(Int.self, ["-0", "1.0", "1e2", "10e-1", "1.5", "9007199254740993.0", "1E400"])
+        }
+
+        @Test
         func `integers of every width`() throws {
             try Oracle.agree([Int.min, -1, 0, Int.max]) { $0 }
             try Oracle.agree([UInt64.max]) { $0 }

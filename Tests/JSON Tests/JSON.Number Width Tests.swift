@@ -41,7 +41,7 @@ struct `JSON.Number Width Tests` {
         #expect(throws: JSON.Error.self) { try UInt128(jsonString: "340282366920938463463374607431768211456") }
         #expect(throws: JSON.Error.self) { try UInt128(jsonString: "-1") }
         #expect(throws: JSON.Error.self) { try Int128(jsonString: "1.5") }
-        #expect(throws: JSON.Error.self) { try Int128(jsonString: "1e30") }
+        #expect(throws: JSON.Error.self) { try Int128(jsonString: "1e39") }
     }
 
     @Test

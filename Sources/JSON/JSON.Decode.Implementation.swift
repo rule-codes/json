@@ -376,31 +376,24 @@ extension JSON.Decode.Implementation {
         let span = scanner.extract(from: startCursor)
         let original = IETF.RFC.`8259`.Number.Original(unchecked: span)
 
-        if isFloat {
-            let parsed = Result<Double, ASCII.Decimal.Float.Error> { () throws(ASCII.Decimal.Float.Error) in try ASCII.Decimal.Float.parse(span) }
-            guard case .success(let value) = parsed, value.isFinite else {
+        guard isFloat else {
+            guard let number = IETF.RFC.`8259`.Number(original) else {
                 throw .invalidNumber(
                     at: position(at: startCursor),
                     reason: .overflow
                 )
             }
-            return IETF.RFC.`8259`.Number(unchecked: .float(value), original: original)
-        } else {
-
-            let numStr = original.string
-            if let value = Int64(numStr) {
-                return IETF.RFC.`8259`.Number(unchecked: .integer(value), original: original)
-            } else if let value = UInt64(numStr) {
-                return IETF.RFC.`8259`.Number(unchecked: .unsigned(value), original: original)
-            } else if let value = Double(numStr), value.isFinite {
-                return IETF.RFC.`8259`.Number(unchecked: .float(value), original: original)
-            } else {
-                throw .invalidNumber(
-                    at: position(at: startCursor),
-                    reason: .overflow
-                )
-            }
+            return number
         }
+
+        let parsed = Result<Double, ASCII.Decimal.Float.Error> { () throws(ASCII.Decimal.Float.Error) in try ASCII.Decimal.Float.parse(span) }
+        guard case .success(let value) = parsed, value.isFinite else {
+            throw .invalidNumber(
+                at: position(at: startCursor),
+                reason: .overflow
+            )
+        }
+        return IETF.RFC.`8259`.Number(unchecked: .float(value), original: original)
     }
 }
 

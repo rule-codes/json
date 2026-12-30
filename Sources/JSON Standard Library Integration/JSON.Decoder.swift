@@ -179,39 +179,22 @@ extension JSON.Decoder {
         _ type: T.Type
     ) throws(DecodingError) -> T {
         guard case .number(let number) = try value() else { throw mismatch(type) }
-        if number.isFloatingPoint, let exact = T(number.original.string) { return exact }
-        switch number.parsed {
-        case .integer(let signed):
-            guard let exact = T(exactly: signed) else { throw overflow(number, type) }
-            return exact
-
-        case .unsigned(let unsigned):
-            guard let exact = T(exactly: unsigned) else { throw overflow(number, type) }
-            return exact
-
-        case .float(let float):
-            guard float.isFinite, float == float.rounded() else {
-                throw corrupt(
-                    "JSON number \(number) is not representable as \(type) "
-                        + "without discarding its fractional part."
-                )
-            }
-            guard let exact = T(exactly: float) else { throw overflow(number, type) }
-            return exact
+        if let exact = T(exactly: number) { return exact }
+        guard number.isInteger else {
+            throw corrupt(
+                "JSON number \(number) is not representable as \(type) "
+                    + "without discarding its fractional part."
+            )
         }
+        throw overflow(number, type)
     }
 
-    internal func floating<T: BinaryFloatingPoint>(
+    internal func floating<T: BinaryFloatingPoint & LosslessStringConvertible>(
         _ type: T.Type
     ) throws(DecodingError) -> T {
         guard case .number(let number) = try value() else { throw mismatch(type) }
-        let converted: T
-        switch number.parsed {
-        case .integer(let signed): converted = T(signed)
-        case .unsigned(let unsigned): converted = T(unsigned)
-        case .float(let float): converted = T(float)
-        }
-        guard converted.isFinite else { throw overflow(number, type) }
+        let converted = T.significandBitCount < Double.significandBitCount ? T(number.original.string) : T(number.double)
+        guard let converted, converted.isFinite else { throw overflow(number, type) }
         if form == .represented, converted == 0, number.underflows { throw overflow(number, type) }
         return converted
     }

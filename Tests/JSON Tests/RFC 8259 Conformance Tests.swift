@@ -273,11 +273,11 @@ extension `IETF.RFC.8259 Tests` {
         }
 
         @Test
-        func `a repeated name gives its first value`() throws {
+        func `a repeated name gives its last value`() throws {
             let json = "{\"key\":1,\"key\":2}"
             let value = try JSON.Decode.parse(json)
 
-            #expect(value["key"]?.number?.int64 == 1)
+            #expect(value["key"]?.number?.int64 == 2)
         }
 
         @Test

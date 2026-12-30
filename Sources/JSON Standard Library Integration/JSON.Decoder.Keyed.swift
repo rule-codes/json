@@ -20,9 +20,10 @@ extension JSON.Decoder {
             names.reserveCapacity(members.count)
             for member in members {
                 let name = IETF.RFC.`8259`.Object.Name(member.key)
-                guard index[name] == nil else { continue }
+                let isRepeated = index[name] != nil
+                if isRepeated, decoder.form == .represented { continue }
                 index[name] = member.source
-                names.append(member.key)
+                if !isRepeated { names.append(member.key) }
             }
             self.index = index
             self.names = names

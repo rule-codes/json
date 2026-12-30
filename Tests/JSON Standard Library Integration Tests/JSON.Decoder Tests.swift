@@ -551,11 +551,11 @@ extension `JSON.Decoder Tests` {
             }
 
             @Test
-            func `duplicate object keys resolve to the first occurrence`() throws {
+            func `duplicate object keys resolve to the last occurrence`() throws {
 
                 let json = try JSON.parse(#"{"first":1,"second":2,"first":99}"#)
                 let value = try json.decode(Pair.self)
-                #expect(value.first == 1)
+                #expect(value.first == 99)
             }
         }
 
