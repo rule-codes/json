@@ -1,3 +1,4 @@
+public import Byte
 public import Coder
 public import IETF_RFC_8259
 
@@ -76,5 +77,16 @@ extension JSON.Coding {
         return try text.span.bytes { (bytes: borrowing Swift::Span<Byte>) throws(JSON.Error) in
             try parse(bytes)
         }
+    }
+}
+
+extension JSON.Coding {
+
+    @_disfavoredOverload
+    @inlinable
+    public func serialize(_ output: borrowing Output) throws(JSON.Error) -> [Byte] {
+        var units: Buffer = []
+        try serialize(output, into: &units)
+        return [Byte](bitPatterns: units)
     }
 }
