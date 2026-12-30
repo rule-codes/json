@@ -30,7 +30,7 @@ extension JSON.Choice: JSON.Coding {
     public typealias Failure = JSON.Error
 
     @inlinable
-    public var shape: JSON.Shape { .choice(values.map(\.description)) }
+    public var shape: JSON.Shape { .choice(values.map { $0.description }) }
 
     @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Value {
