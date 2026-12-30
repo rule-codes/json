@@ -59,4 +59,31 @@
             #expect(throws: JSON.Error.self) { try Self.coder.parse(#""+/8=""#) }
         }
     }
+
+    extension IETF.RFC.`4648`.Base64.URL.Unpadded {
+        @Suite
+        struct Coding {
+            @Suite
+            struct Unit {}
+        }
+    }
+
+    extension IETF.RFC.`4648`.Base64.URL.Unpadded.Coding.Unit {
+        static var coder: Map<Swift::String, IETF.RFC.`4648`.Base64.URL.Unpadded, JSON.Error>.Coder<JSON.String> {
+            IETF.RFC.`4648`.Base64.URL.Unpadded.coder
+        }
+
+        @Test
+        func `bytes are written without padding and read back with or without it`() throws {
+            let value = IETF.RFC.`4648`.Base64.URL.Unpadded(bytes: [Byte(bitPattern: 0xFB), Byte(bitPattern: 0xFF)])
+            #expect(Swift::String(decoding: try Self.coder.serialize(value), as: UTF8.self) == #""-_8""#)
+            #expect(try Self.coder.parse(#""-_8""#) == value)
+            #expect(try Self.coder.parse(#""-_8=""#) == value)
+        }
+
+        @Test
+        func `a text of the other alphabet is refused`() {
+            #expect(throws: JSON.Error.self) { try Self.coder.parse(#""+/8""#) }
+        }
+    }
 #endif

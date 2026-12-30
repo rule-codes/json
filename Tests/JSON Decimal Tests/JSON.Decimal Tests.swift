@@ -25,6 +25,12 @@
         }
 
         @Test
+        func `a number has the shape of a number and describes itself by its digits`() throws {
+            #expect(JSON.Decimal.coder.shape == .number)
+            #expect(String(describing: try JSON.Decimal(text: "100.50")) == "100.50")
+        }
+
+        @Test
         func `a number gives its value in base ten`() throws {
             let value = try Decimal::Decimal.Format128.text("0.30".utf8Span.span)
             #expect(try JSON.Decimal(text: "0.30").value == value)
