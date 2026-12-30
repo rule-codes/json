@@ -73,3 +73,13 @@ extension JSON.Coding {
         return try parse(text.span)
     }
 }
+
+extension JSON.Coding {
+
+    @inlinable
+    public func serialize(_ output: borrowing Output) throws(JSON.Error) -> [Byte] {
+        var buffer: Buffer = []
+        try serialize(output, into: &buffer)
+        return buffer
+    }
+}
