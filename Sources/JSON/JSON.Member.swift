@@ -25,7 +25,7 @@ extension JSON.Member: Sendable where Value: Sendable, Value.Output: Sendable {}
 extension JSON.Member {
 
     @inlinable
-    internal var unread: Value.Output? { nil }
+    public var unread: Value.Output? { nil }
 
     @inlinable
     internal func add(to count: inout Int) { count &+= 1 }
