@@ -4,7 +4,7 @@ Use this package when you read or write JSON text in Swift and want typed errors
 
 Class: composition.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -39,6 +39,18 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "JSON IETF RFC 6570", package: "json")`, which needs `traits: ["IETF_RFC_6570"]` on the `.package` line
 - `.product(name: "JSON IETF RFC 791", package: "json")`, which needs `traits: ["IETF_RFC_791"]` on the `.package` line
 - `.product(name: "JSON IETF RFC 9562", package: "json")`, which needs `traits: ["IETF_RFC_9562"]` on the `.package` line
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
+
+`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
@@ -145,6 +157,11 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `JSON.Coder.Input` (typealias)
 - `JSON.Coder.Output` (typealias)
 - `JSON.Coding` (protocol)
+- `JSON.Contiguous` (struct)
+- `JSON.Contiguous.Buffer` (typealias)
+- `JSON.Contiguous.Failure` (typealias)
+- `JSON.Contiguous.Input` (typealias)
+- `JSON.Contiguous.Output` (typealias)
 - `JSON.Count` (struct)
 - `JSON.Count.Buffer` (typealias)
 - `JSON.Count.Failure` (typealias)
@@ -159,6 +176,12 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `JSON.Encode` (enum)
 - `JSON.Error` (enum)
 - `JSON.Error.Located` (struct)
+- `JSON.Inline` (struct)
+- `JSON.Inline.Buffer` (typealias)
+- `JSON.Inline.Failure` (typealias)
+- `JSON.Inline.Input` (typealias)
+- `JSON.Inline.Output` (typealias)
+- `JSON.Keying` (protocol)
 - `JSON.Layout` (enum)
 - `JSON.Located` (struct)
 - `JSON.Member` (struct)
@@ -184,6 +207,16 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `JSON.Path` (struct)
 - `JSON.Path.Step` (enum)
 - `JSON.Prepared` (struct)
+- `JSON.Range` (struct)
+- `JSON.Range.Buffer` (typealias)
+- `JSON.Range.Failure` (typealias)
+- `JSON.Range.Input` (typealias)
+- `JSON.Range.Output` (typealias)
+- `JSON.Range.Upper` (struct)
+- `JSON.Range.Upper.Buffer` (typealias)
+- `JSON.Range.Upper.Failure` (typealias)
+- `JSON.Range.Upper.Input` (typealias)
+- `JSON.Range.Upper.Output` (typealias)
 - `JSON.Raw` (struct)
 - `JSON.Raw.Buffer` (typealias)
 - `JSON.Raw.Failure` (typealias)
@@ -213,6 +246,15 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `JSON.Tree.Input` (typealias)
 - `JSON.Tree.Output` (typealias)
 
+### JSON_Decimal
+
+- `JSON.Decimal` (struct)
+- `JSON.Decimal.Coder` (struct)
+- `JSON.Decimal.Coder.Buffer` (typealias)
+- `JSON.Decimal.Coder.Failure` (typealias)
+- `JSON.Decimal.Coder.Input` (typealias)
+- `JSON.Decimal.Coder.Output` (typealias)
+
 ### JSON_Foundation_Integration
 
 - `JSON.Foundation` (enum)
@@ -222,6 +264,11 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `Coded(keys:nulls:)` (macro)
 - `Rest()` (macro)
+
+### JSON_Macros_Implementation
+
+- `Macro` (enum)
+- `Macro.Rest` (enum)
 
 ### JSON_Operation
 
