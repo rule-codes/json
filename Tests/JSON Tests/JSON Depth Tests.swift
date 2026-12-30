@@ -86,7 +86,7 @@
         ) throws -> (isSame: [Bool], refusal: JSON.Error?) {
             let isSame = try small { () throws -> [Bool] in
                 let value = try type.from(eventDecodingJsonBytes: [Byte](utf8: text))
-                let json = value.json
+                let json = try value.json
                 var bytes: [UInt8] = []
                 try type.coder.serialize(value, into: &bytes)
                 return [
