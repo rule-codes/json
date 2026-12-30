@@ -58,7 +58,7 @@ extension `JSON.Coder Tests` {
             var outputBuffer: [Byte] = []
             try coder.serialize(parsed, into: &outputBuffer)
 
-            let outputBytes: [Byte] = outputBuffer.map(Byte.init(bitPattern:))
+            let outputBytes: [Byte] = outputBuffer
             var outputSpan = outputBytes.span
             let reparsed = try coder.parse(&outputSpan)
 

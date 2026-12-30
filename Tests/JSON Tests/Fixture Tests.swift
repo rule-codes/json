@@ -32,7 +32,7 @@
             let value = try coder.parse(bytes.span)
             var written: [Byte] = []
             try coder.serialize(value, into: &written)
-            let copy = written.map(Byte.init(bitPattern:))
+            let copy = written
             let again = try coder.parse(copy.span)
             #expect(again == value)
             let clock = ContinuousClock()
