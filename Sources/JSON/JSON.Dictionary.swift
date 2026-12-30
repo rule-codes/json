@@ -62,33 +62,26 @@ extension JSON.Dictionary: JSON.Coding {
 
     @inlinable
     public func serialize(_ output: borrowing [Key.Output: Value.Output], into buffer: inout [UInt8]) throws(JSON.Error) {
-        var members: [(name: Swift::String, element: Value.Output)] = []
-        members.reserveCapacity(output.count)
-        for (name, element) in copy output {
-            members.append((try key.name(name), element))
-        }
-        members.sort { $0.name.utf8.lexicographicallyPrecedes($1.name.utf8) }
-        var separator = UInt8(ascii: "{")
-        for (name, element) in members {
-            buffer.append(separator)
-            separator = UInt8(ascii: ",")
-            JSON.Encode.encode(.string(name), into: &buffer)
-            buffer.append(UInt8(ascii: ":"))
-            try value.serialize(element, into: &buffer)
-        }
-        if separator == UInt8(ascii: "{") { buffer.append(separator) }
-        buffer.append(UInt8(ascii: "}"))
+        try JSON.Pairs(value).serialize(try named(output), into: &buffer)
     }
 
     @inlinable
     public func json(_ output: borrowing [Key.Output: Value.Output]) throws(JSON.Error) -> JSON {
-        var members: [(key: Swift::String, value: IETF.RFC.`8259`.Value)] = []
+        try JSON.Pairs(value).json(try named(output))
+    }
+}
+
+extension JSON.Dictionary {
+
+    @inlinable
+    internal func named(_ output: borrowing [Key.Output: Value.Output]) throws(JSON.Error) -> [(Swift::String, Value.Output)] {
+        var members: [(Swift::String, Value.Output)] = []
         members.reserveCapacity(output.count)
         for (name, element) in copy output {
-            members.append((key: try key.name(name), value: try value.json(element).value))
+            members.append((try key.name(name), element))
         }
-        members.sort { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }
-        return JSON(.object(IETF.RFC.`8259`.Object(members)))
+        members.sort { $0.0.utf8.lexicographicallyPrecedes($1.0.utf8) }
+        return members
     }
 }
 
