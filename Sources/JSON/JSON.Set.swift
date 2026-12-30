@@ -1,3 +1,5 @@
+public import ASCII
+public import Byte
 public import Coder
 
 extension JSON {
@@ -17,7 +19,7 @@ extension JSON.Set: Sendable where Element: Sendable {}
 extension JSON.Set: JSON.Coding {
     public typealias Input = JSON.Span.Stream
     public typealias Output = Swift::Set<Element.Output>
-    public typealias Buffer = [UInt8]
+    public typealias Buffer = [Byte]
     public typealias Failure = JSON.Error
 
     @inlinable
@@ -35,23 +37,23 @@ extension JSON.Set: JSON.Coding {
     }
 
     @inlinable
-    public func serialize(_ output: borrowing Swift::Set<Element.Output>, into buffer: inout [UInt8]) throws(JSON.Error) {
-        var texts: [[UInt8]] = []
+    public func serialize(_ output: borrowing Swift::Set<Element.Output>, into buffer: inout [Byte]) throws(JSON.Error) {
+        var texts: [[Byte]] = []
         texts.reserveCapacity(output.count)
         for value in copy output {
-            var text: [UInt8] = []
+            var text: [Byte] = []
             try element.serialize(value, into: &text)
             texts.append(text)
         }
-        texts.sort { $0.lexicographicallyPrecedes($1) }
-        buffer.append(UInt8(ascii: "["))
-        var separator: UInt8? = nil
+        texts.sort { $0.lexicographicallyPrecedes($1) { $0.bitPattern < $1.bitPattern } }
+        buffer.append(ASCII.Code.leftBracket.byte)
+        var separator: Byte? = nil
         for text in texts {
             if let separator { buffer.append(separator) }
-            separator = UInt8(ascii: ",")
+            separator = ASCII.Code.comma.byte
             buffer.append(contentsOf: text)
         }
-        buffer.append(UInt8(ascii: "]"))
+        buffer.append(ASCII.Code.rightBracket.byte)
     }
 }
 

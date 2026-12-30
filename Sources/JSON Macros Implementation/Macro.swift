@@ -99,11 +99,11 @@
 
                         \(Self.nested(parsing))
 
-                        \(access)func serialize(_ output: borrowing \(name), into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
-                            \(keyword) separator = Swift.UInt8(ascii: "{")
+                        \(access)func serialize(_ output: borrowing \(name), into buffer: inout [Byte::Byte]) throws(JSON::JSON.Error) {
+                            \(keyword) separator = ASCII::ASCII.Code.leftBrace.byte
                             \(writes)
-                            if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
-                            buffer.append(Swift.UInt8(ascii: "}"))
+                            if separator == ASCII::ASCII.Code.leftBrace.byte { buffer.append(separator) }
+                            buffer.append(ASCII::ASCII.Code.rightBrace.byte)
                         }
 
                         \(access)func json(_ output: borrowing \(name)) throws(JSON::JSON.Error) -> JSON::JSON {

@@ -1,3 +1,5 @@
+public import ASCII
+public import Byte
 public import Coder
 public import IETF_RFC_8259
 
@@ -18,7 +20,7 @@ extension JSON.Contiguous: Sendable where Element: Sendable {}
 extension JSON.Contiguous: JSON.Coding {
     public typealias Input = JSON.Span.Stream
     public typealias Output = Swift::ContiguousArray<Element.Output>
-    public typealias Buffer = [UInt8]
+    public typealias Buffer = [Byte]
     public typealias Failure = JSON.Error
 
     @inlinable
@@ -36,15 +38,15 @@ extension JSON.Contiguous: JSON.Coding {
     }
 
     @inlinable
-    public func serialize(_ output: borrowing Swift::ContiguousArray<Element.Output>, into buffer: inout [UInt8]) throws(JSON.Error) {
-        buffer.append(UInt8(ascii: "["))
-        var separator: UInt8? = nil
+    public func serialize(_ output: borrowing Swift::ContiguousArray<Element.Output>, into buffer: inout [Byte]) throws(JSON.Error) {
+        buffer.append(ASCII.Code.leftBracket.byte)
+        var separator: Byte? = nil
         for value in copy output {
             if let separator { buffer.append(separator) }
-            separator = UInt8(ascii: ",")
+            separator = ASCII.Code.comma.byte
             try element.serialize(value, into: &buffer)
         }
-        buffer.append(UInt8(ascii: "]"))
+        buffer.append(ASCII.Code.rightBracket.byte)
     }
 
     @inlinable

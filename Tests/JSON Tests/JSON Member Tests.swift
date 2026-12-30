@@ -41,7 +41,7 @@
                 let note = try Note.coder.parse(text)
                 #expect(note.meta["name"] == "Emma")
                 #expect(note.meta["count"] == 2)
-                var bytes: [UInt8] = []
+                var bytes: [Byte] = []
                 try Note.coder.serialize(note, into: &bytes)
                 #expect(String(decoding: bytes, as: UTF8.self) == text)
             }
@@ -53,7 +53,7 @@
                 let text = #"{"body":{"text":"a"}}"#
                 let codec = try Vendor.Codec.coder.parse(text)
                 #expect(codec == Vendor.Codec(body: Vendor.Body(text: "a")))
-                var bytes: [UInt8] = []
+                var bytes: [Byte] = []
                 try Vendor.Codec.coder.serialize(codec, into: &bytes)
                 #expect(String(decoding: bytes, as: UTF8.self) == text)
             }
@@ -65,7 +65,7 @@
                 let text = #"{"self":"a","init":1}"#
                 let word = try Word.coder.parse(text)
                 #expect(word == Word(self: "a", init: 1))
-                var bytes: [UInt8] = []
+                var bytes: [Byte] = []
                 try Word.coder.serialize(word, into: &bytes)
                 #expect(String(decoding: bytes, as: UTF8.self) == text)
                 #expect(try Word(json: word.json) == word)

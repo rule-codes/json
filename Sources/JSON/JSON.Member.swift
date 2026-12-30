@@ -1,3 +1,5 @@
+public import ASCII
+public import Byte
 public import Coder
 public import IETF_RFC_8259
 
@@ -80,14 +82,14 @@ extension JSON.Member {
     @inlinable
     public func write(
         _ output: borrowing Value.Output,
-        into buffer: inout [UInt8],
-        separator: inout UInt8
+        into buffer: inout [Byte],
+        separator: inout Byte
     ) throws(JSON.Error) {
         guard !value.omits(output) else { return }
         buffer.append(separator)
-        separator = UInt8(ascii: ",")
+        separator = ASCII.Code.comma.byte
         JSON.Encode.encode(.string(key), into: &buffer)
-        buffer.append(UInt8(ascii: ":"))
+        buffer.append(ASCII.Code.colon.byte)
         try value.serialize(output, into: &buffer)
     }
 

@@ -25,7 +25,7 @@ extension `JSON.Layout Tests` {
         func `An indented layout puts members on lines of their own`() {
             let json = JSON.object([("a", .number(1))])
             #expect(json.serialize(layout: .indented).contains("\n"))
-            #expect(json.serialize(layout: .indented, as: [UInt8].self) == Array(json.serialize(layout: .indented).utf8))
+            #expect(json.serialize(layout: .indented, as: [Byte].self) == [Byte](utf8: json.serialize(layout: .indented)))
         }
 
         @Test

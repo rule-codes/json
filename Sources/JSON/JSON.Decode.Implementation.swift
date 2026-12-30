@@ -19,7 +19,7 @@ extension JSON.Decode {
         package let limit: Int
 
         @usableFromInline
-        package var scratch: [UInt8]
+        package var scratch: [Byte]
 
         @inlinable
         @_lifetime(borrow bytes)

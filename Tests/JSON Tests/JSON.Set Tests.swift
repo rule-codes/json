@@ -11,7 +11,7 @@ extension `JSON.Set Tests` {
         @Test
         func `a set is written as an array ordered by the text of its elements`() throws {
             let set: Swift::Set<Swift::String> = ["pear", "apple", "fig"]
-            var text: [UInt8] = []
+            var text: [Byte] = []
             try Swift::Set<Swift::String>.coder.serialize(set, into: &text)
             #expect(Swift::String(decoding: text, as: UTF8.self) == #"["apple","fig","pear"]"#)
         }

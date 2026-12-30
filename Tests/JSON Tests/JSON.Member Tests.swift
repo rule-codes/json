@@ -5,7 +5,7 @@ import Testing
     static let pair = JSON.Object(JSON.Member("a", JSON.Number<Int>()), JSON.Member("b", JSON.Optional(JSON.Bool(), nulls: .omitted), absent: .some(nil)))
 
     static func text<Coding: JSON.Coding>(_ coding: Coding, _ output: Coding.Output) throws -> String {
-        var text: [UInt8] = []
+        var text: [Byte] = []
         try coding.serialize(output, into: &text)
         return String(decoding: text, as: UTF8.self)
     }

@@ -494,7 +494,7 @@
             let coding = JSON.Set(JSON.Number<Swift.Int>())
             let value: Swift.Set<Swift.Int> = [1, 2]
             Self.record("JSON.Set.serialize(_:into:)", expected: 4) {
-                var buffer: [Swift.UInt8] = []
+                var buffer: [Byte] = []
                 do { try coding.serialize(value, into: &buffer) } catch {}
                 Benchmark.consume(buffer)
             }

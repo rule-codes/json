@@ -1,3 +1,4 @@
+public import Byte
 public import Coder
 public import Either
 public import IETF_RFC_8259
@@ -25,7 +26,7 @@ extension JSON {
 extension JSON.Coder: Coder::Coding {
 
     public typealias Input = Swift.Span<Byte>
-    public typealias Buffer = [UInt8]
+    public typealias Buffer = [Byte]
     public typealias Output = IETF.RFC.`8259`.Value
     public typealias Failure = Either<IETF.RFC.`8259`.Error, IETF.RFC.`8259`.Encode.Error>
 
@@ -47,7 +48,7 @@ extension JSON.Coder: Coder::Coding {
     @inlinable
     public func serialize(
         _ output: IETF.RFC.`8259`.Value,
-        into buffer: inout [UInt8]
+        into buffer: inout [Byte]
     ) throws(Failure) {
         var encoder = IETF.RFC.`8259`.Encode.Encoder(options: encodeOptions)
         do throws(IETF.RFC.`8259`.Encode.Error) {

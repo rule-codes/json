@@ -1,3 +1,5 @@
+public import ASCII
+public import Byte
 public import Coder
 public import IETF_RFC_8259
 
@@ -28,7 +30,7 @@ extension JSON.Dictionary: Sendable where Key: Sendable, Value: Sendable {}
 extension JSON.Dictionary: JSON.Coding {
     public typealias Input = JSON.Span.Stream
     public typealias Output = [Key.Output: Value.Output]
-    public typealias Buffer = [UInt8]
+    public typealias Buffer = [Byte]
     public typealias Failure = JSON.Error
 
     @inlinable
@@ -61,23 +63,23 @@ extension JSON.Dictionary: JSON.Coding {
     }
 
     @inlinable
-    public func serialize(_ output: borrowing [Key.Output: Value.Output], into buffer: inout [UInt8]) throws(JSON.Error) {
+    public func serialize(_ output: borrowing [Key.Output: Value.Output], into buffer: inout [Byte]) throws(JSON.Error) {
         var members: [(name: Swift::String, element: Value.Output)] = []
         members.reserveCapacity(output.count)
         for (name, element) in copy output {
             members.append((try key.name(name), element))
         }
         members.sort { $0.name.utf8.lexicographicallyPrecedes($1.name.utf8) }
-        var separator = UInt8(ascii: "{")
+        var separator = ASCII.Code.leftBrace.byte
         for (name, element) in members {
             buffer.append(separator)
-            separator = UInt8(ascii: ",")
+            separator = ASCII.Code.comma.byte
             JSON.Encode.encode(.string(name), into: &buffer)
-            buffer.append(UInt8(ascii: ":"))
+            buffer.append(ASCII.Code.colon.byte)
             try value.serialize(element, into: &buffer)
         }
-        if separator == UInt8(ascii: "{") { buffer.append(separator) }
-        buffer.append(UInt8(ascii: "}"))
+        if separator == ASCII.Code.leftBrace.byte { buffer.append(separator) }
+        buffer.append(ASCII.Code.rightBrace.byte)
     }
 
     @inlinable

@@ -1,3 +1,4 @@
+public import Byte
 public import Coder
 
 extension JSON {
@@ -18,7 +19,7 @@ extension JSON.Raw: Sendable where Underlying: Sendable {}
 extension JSON.Raw: JSON.Coding {
     public typealias Input = JSON.Span.Stream
     public typealias Output = Value
-    public typealias Buffer = [UInt8]
+    public typealias Buffer = [Byte]
     public typealias Failure = JSON.Error
 
     @inlinable
@@ -44,7 +45,7 @@ extension JSON.Raw: JSON.Coding {
     }
 
     @inlinable
-    public func serialize(_ output: borrowing Value, into buffer: inout [UInt8]) throws(JSON.Error) {
+    public func serialize(_ output: borrowing Value, into buffer: inout [Byte]) throws(JSON.Error) {
         try underlying.serialize(Value.raw(copy output), into: &buffer)
     }
 

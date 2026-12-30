@@ -9,7 +9,7 @@
         public static func encode<T: Swift.Encodable>(_ value: T) throws(Swift.EncodingError) -> Data {
             let json = try JSON(encoding: value, form: .represented)
             let options = IETF.RFC.`8259`.Encode.Options(escapeSlashes: true)
-            return Data(IETF.RFC.`8259`.Encode.encode(json.value, options: options))
+            return unsafe IETF.RFC.`8259`.Encode.encode(json.value, options: options).withUnsafeBytes { unsafe Data($0) }
         }
     }
 #endif

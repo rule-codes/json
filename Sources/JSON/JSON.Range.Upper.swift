@@ -1,3 +1,4 @@
+public import Byte
 public import Coder
 
 extension JSON.Range {
@@ -17,7 +18,7 @@ extension JSON.Range.Upper: Sendable where Bound: Sendable {}
 extension JSON.Range.Upper: JSON.Coding {
     public typealias Input = JSON.Span.Stream
     public typealias Output = Swift::PartialRangeUpTo<Bound.Output>
-    public typealias Buffer = [UInt8]
+    public typealias Buffer = [Byte]
     public typealias Failure = JSON.Error
 
     @inlinable
@@ -35,7 +36,7 @@ extension JSON.Range.Upper: JSON.Coding {
     }
 
     @inlinable
-    public func serialize(_ output: borrowing Swift::PartialRangeUpTo<Bound.Output>, into buffer: inout [UInt8]) throws(JSON.Error) {
+    public func serialize(_ output: borrowing Swift::PartialRangeUpTo<Bound.Output>, into buffer: inout [Byte]) throws(JSON.Error) {
         try JSON.Inline<1, Bound>(bound).serialize([(copy output).upperBound], into: &buffer)
     }
 

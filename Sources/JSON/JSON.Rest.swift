@@ -1,3 +1,5 @@
+public import ASCII
+public import Byte
 public import Coder
 public import IETF_RFC_8259
 
@@ -33,15 +35,15 @@ extension JSON.Rest {
     @inlinable
     public func write(
         _ output: borrowing [Swift::String: Value.Output],
-        into buffer: inout [UInt8],
-        separator: inout UInt8,
+        into buffer: inout [Byte],
+        separator: inout Byte,
         except named: [Swift::String]
     ) throws(JSON.Error) {
         for (key, element) in Self.sorted(output, except: named) {
             buffer.append(separator)
-            separator = UInt8(ascii: ",")
+            separator = ASCII.Code.comma.byte
             JSON.Encode.encode(.string(key), into: &buffer)
-            buffer.append(UInt8(ascii: ":"))
+            buffer.append(ASCII.Code.colon.byte)
             try value.serialize(element, into: &buffer)
         }
     }

@@ -199,12 +199,12 @@ extension `JSON.Coded Tests`.Test.Record {
     struct Coder: JSON.Coding {
         typealias Input = JSON.Span.Stream
         typealias Output = `JSON.Coded Tests`.Test.Record
-        typealias Buffer = [UInt8]
+        typealias Buffer = [Byte]
         typealias Failure = JSON.Error
 
         func serialize(
             _ output: borrowing `JSON.Coded Tests`.Test.Record,
-            into buffer: inout [UInt8]
+            into buffer: inout [Byte]
         ) throws(JSON.Error) {
             JSON.Encode.encode(JSON(["name": .string(output.name)]).value, into: &buffer)
         }
@@ -329,7 +329,7 @@ extension `JSON.Coded Tests`.Test.Record {
             #expect(record.p69 == "c")
             #expect(record.p70 == 4)
             #expect(record.others == ["other": "d"])
-            var bytes: [UInt8] = []
+            var bytes: [Byte] = []
             try `JSON.Coded Tests`.Wide.coder.serialize(record, into: &bytes)
             #expect(String(decoding: bytes, as: UTF8.self) == text)
         }

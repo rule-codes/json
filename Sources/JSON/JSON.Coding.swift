@@ -1,12 +1,13 @@
+public import Byte
 public import Coder
-public import IETF_RFC_8259
+import IETF_RFC_8259
 
 extension JSON {
 
     public protocol Coding<Output>: Coder::Coding
     where
         Input == JSON.Span.Stream,
-        Buffer == [UInt8],
+        Buffer == [Byte],
         Failure == JSON.Error,
         Output: Copyable & Escapable
     {
@@ -57,14 +58,10 @@ extension JSON.Coding {
 
     @inlinable
     public func json(_ output: borrowing Output) throws(JSON.Error) -> JSON {
-        var text: [UInt8] = []
+        var text: [Byte] = []
         try serialize(output, into: &text)
         do throws(IETF.RFC.`8259`.Error) {
-            return JSON(
-                try text.span.bytes { (bytes: borrowing Swift::Span<Byte>) throws(IETF.RFC.`8259`.Error) in
-                    try JSON.Decode.Implementation.parse(bytes, depth: 512)
-                }
-            )
+            return JSON(try JSON.Decode.Implementation.parse(text.span, depth: 512))
         } catch {
             throw JSON.Error(error)
         }
@@ -73,8 +70,6 @@ extension JSON.Coding {
     @inlinable
     public func parse(json: JSON) throws(JSON.Error) -> Output {
         let text = JSON.Encode.encode(json.value)
-        return try text.span.bytes { (bytes: borrowing Swift::Span<Byte>) throws(JSON.Error) in
-            try parse(bytes)
-        }
+        return try parse(text.span)
     }
 }

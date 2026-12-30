@@ -132,16 +132,16 @@
                               return Entry(title: try member0.resolve(output0, at: input), count: try member1.resolve(output1, at: input), tags: try member2.resolve(output2, at: input), note: try member3.resolve(output3, at: input), done: try member4.resolve(output4, at: input), owner: try member5.resolve(output5, at: input))
                           }
 
-                          public func serialize(_ output: borrowing Entry, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
-                              var separator = Swift.UInt8(ascii: "{")
+                          public func serialize(_ output: borrowing Entry, into buffer: inout [Byte::Byte]) throws(JSON::JSON.Error) {
+                              var separator = ASCII::ASCII.Code.leftBrace.byte
                               try member0.write(output.`title`, into: &buffer, separator: &separator)
                               try member1.write(output.`count`, into: &buffer, separator: &separator)
                               try member2.write(output.`tags`, into: &buffer, separator: &separator)
                               try member3.write(output.`note`, into: &buffer, separator: &separator)
                               try member4.write(output.`done`, into: &buffer, separator: &separator)
                               try member5.write(output.`owner`, into: &buffer, separator: &separator)
-                              if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
-                              buffer.append(Swift.UInt8(ascii: "}"))
+                              if separator == ASCII::ASCII.Code.leftBrace.byte { buffer.append(separator) }
+                              buffer.append(ASCII::ASCII.Code.rightBrace.byte)
                           }
 
                           public func json(_ output: borrowing Entry) throws(JSON::JSON.Error) -> JSON::JSON {
@@ -213,11 +213,11 @@
                                   return Library.Find.Input(try member0.resolve(output0, at: input))
                               }
 
-                              func serialize(_ output: borrowing Library.Find.Input, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
-                                  var separator = Swift.UInt8(ascii: "{")
+                              func serialize(_ output: borrowing Library.Find.Input, into buffer: inout [Byte::Byte]) throws(JSON::JSON.Error) {
+                                  var separator = ASCII::ASCII.Code.leftBrace.byte
                                   try member0.write(output.`title`, into: &buffer, separator: &separator)
-                                  if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
-                                  buffer.append(Swift.UInt8(ascii: "}"))
+                                  if separator == ASCII::ASCII.Code.leftBrace.byte { buffer.append(separator) }
+                                  buffer.append(ASCII::ASCII.Code.rightBrace.byte)
                               }
 
                               func json(_ output: borrowing Library.Find.Input) throws(JSON::JSON.Error) -> JSON::JSON {
@@ -283,13 +283,13 @@
                               return Part(body: try member0.resolve(output0, at: input), size: try member1.resolve(output1, at: input), extra: try member2.resolve(output2, at: input))
                           }
 
-                          func serialize(_ output: borrowing Part, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
-                              var separator = Swift.UInt8(ascii: "{")
+                          func serialize(_ output: borrowing Part, into buffer: inout [Byte::Byte]) throws(JSON::JSON.Error) {
+                              var separator = ASCII::ASCII.Code.leftBrace.byte
                               try member0.write(output.`body`, into: &buffer, separator: &separator)
                               try member1.write(output.`size`, into: &buffer, separator: &separator)
                               try member2.write(output.`extra`, into: &buffer, separator: &separator)
-                              if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
-                              buffer.append(Swift.UInt8(ascii: "}"))
+                              if separator == ASCII::ASCII.Code.leftBrace.byte { buffer.append(separator) }
+                              buffer.append(ASCII::ASCII.Code.rightBrace.byte)
                           }
 
                           func json(_ output: borrowing Part) throws(JSON::JSON.Error) -> JSON::JSON {
@@ -345,11 +345,11 @@
                               return Names(byLanguage: try member0.resolve(output0, at: input))
                           }
 
-                          func serialize(_ output: borrowing Names, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
-                              var separator = Swift.UInt8(ascii: "{")
+                          func serialize(_ output: borrowing Names, into buffer: inout [Byte::Byte]) throws(JSON::JSON.Error) {
+                              var separator = ASCII::ASCII.Code.leftBrace.byte
                               try member0.write(output.`byLanguage`, into: &buffer, separator: &separator)
-                              if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
-                              buffer.append(Swift.UInt8(ascii: "}"))
+                              if separator == ASCII::ASCII.Code.leftBrace.byte { buffer.append(separator) }
+                              buffer.append(ASCII::ASCII.Code.rightBrace.byte)
                           }
 
                           func json(_ output: borrowing Names) throws(JSON::JSON.Error) -> JSON::JSON {
@@ -417,12 +417,12 @@
                               return Firm(operator: try member0.resolve(output0, at: input), site: try member1.resolve(output1, at: input))
                           }
 
-                          func serialize(_ output: borrowing Firm, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
-                              var separator = Swift.UInt8(ascii: "{")
+                          func serialize(_ output: borrowing Firm, into buffer: inout [Byte::Byte]) throws(JSON::JSON.Error) {
+                              var separator = ASCII::ASCII.Code.leftBrace.byte
                               try member0.write(output.`operator`, into: &buffer, separator: &separator)
                               try member1.write(output.`site`, into: &buffer, separator: &separator)
-                              if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
-                              buffer.append(Swift.UInt8(ascii: "}"))
+                              if separator == ASCII::ASCII.Code.leftBrace.byte { buffer.append(separator) }
+                              buffer.append(ASCII::ASCII.Code.rightBrace.byte)
                           }
 
                           func json(_ output: borrowing Firm) throws(JSON::JSON.Error) -> JSON::JSON {
@@ -503,16 +503,16 @@
                               return Session(successURL: try member0.resolve(output0, at: input), lineItems: try member1.resolve(output1, at: input), line1: try member2.resolve(output2, at: input), metadata: try member3.resolve(output3, at: input), customerEmail: try member4.resolve(output4, at: input), link: try member5.resolve(output5, at: input))
                           }
 
-                          func serialize(_ output: borrowing Session, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
-                              var separator = Swift.UInt8(ascii: "{")
+                          func serialize(_ output: borrowing Session, into buffer: inout [Byte::Byte]) throws(JSON::JSON.Error) {
+                              var separator = ASCII::ASCII.Code.leftBrace.byte
                               try member0.write(output.`successURL`, into: &buffer, separator: &separator)
                               try member1.write(output.`lineItems`, into: &buffer, separator: &separator)
                               try member2.write(output.`line1`, into: &buffer, separator: &separator)
                               try member3.write(output.`metadata`, into: &buffer, separator: &separator)
                               try member4.write(output.`customerEmail`, into: &buffer, separator: &separator)
                               try member5.write(output.`link`, into: &buffer, separator: &separator)
-                              if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
-                              buffer.append(Swift.UInt8(ascii: "}"))
+                              if separator == ASCII::ASCII.Code.leftBrace.byte { buffer.append(separator) }
+                              buffer.append(ASCII::ASCII.Code.rightBrace.byte)
                           }
 
                           func json(_ output: borrowing Session) throws(JSON::JSON.Error) -> JSON::JSON {

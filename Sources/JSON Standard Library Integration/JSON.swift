@@ -6,9 +6,7 @@ extension JSON {
         _ value: T,
         options: IETF.RFC.`8259`.Encode.Options = IETF.RFC.`8259`.Encode.Options()
     ) throws(Swift.EncodingError) -> [Byte] {
-        var bytes = JSON.Encode.Bytes()
-        IETF.RFC.`8259`.Encode.encode(IETF.RFC.`8259`.Value(try JSON(encoding: value)), into: &bytes, options: options)
-        return bytes.storage
+        IETF.RFC.`8259`.Encode.encode(IETF.RFC.`8259`.Value(try JSON(encoding: value)), options: options)
     }
 }
 

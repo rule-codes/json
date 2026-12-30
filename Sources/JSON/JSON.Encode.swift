@@ -1,3 +1,4 @@
+public import Byte
 public import IETF_RFC_8259
 
 extension JSON {
@@ -11,7 +12,7 @@ extension JSON.Encode {
     public static func encode(
         _ value: IETF.RFC.`8259`.Value,
         options: IETF.RFC.`8259`.Encode.Options = IETF.RFC.`8259`.Encode.Options()
-    ) -> [UInt8] {
+    ) -> [Byte] {
         IETF.RFC.`8259`.Encode.encode(value, options: options)
     }
 
@@ -20,7 +21,7 @@ extension JSON.Encode {
         _ value: IETF.RFC.`8259`.Value,
         into buffer: inout Buffer,
         options: IETF.RFC.`8259`.Encode.Options = IETF.RFC.`8259`.Encode.Options()
-    ) where Buffer.Element == UInt8 {
+    ) where Buffer.Element == Byte {
         IETF.RFC.`8259`.Encode.encode(value, into: &buffer, options: options)
     }
 }

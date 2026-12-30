@@ -1,3 +1,4 @@
+public import Byte
 import Coder
 
 extension JSON {
@@ -11,7 +12,7 @@ extension JSON {
 extension JSON.Tree: JSON.Coding {
     public typealias Input = JSON.Span.Stream
     public typealias Output = JSON
-    public typealias Buffer = [UInt8]
+    public typealias Buffer = [Byte]
     public typealias Failure = JSON.Error
 
     @inlinable
@@ -20,7 +21,7 @@ extension JSON.Tree: JSON.Coding {
     }
 
     @inlinable
-    public func serialize(_ output: borrowing JSON, into buffer: inout [UInt8]) throws(JSON.Error) {
+    public func serialize(_ output: borrowing JSON, into buffer: inout [Byte]) throws(JSON.Error) {
         JSON.Encode.encode(output.value, into: &buffer)
     }
 

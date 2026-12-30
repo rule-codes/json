@@ -1,4 +1,5 @@
 #if Decimal
+    public import Byte
     import Coder
     import IETF_RFC_8259
     public import JSON
@@ -18,7 +19,7 @@
     extension JSON.Decimal.Coder: JSON.Coding {
         public typealias Input = JSON.Span.Stream
         public typealias Output = JSON.Decimal
-        public typealias Buffer = [UInt8]
+        public typealias Buffer = [Byte]
         public typealias Failure = JSON.Error
 
         public var shape: JSON.Shape { .number }
@@ -29,8 +30,8 @@
             return JSON.Decimal(unchecked: try input.number().original.string)
         }
 
-        public func serialize(_ output: borrowing JSON.Decimal, into buffer: inout [UInt8]) throws(JSON.Error) {
-            buffer.append(contentsOf: output.text.utf8)
+        public func serialize(_ output: borrowing JSON.Decimal, into buffer: inout [Byte]) throws(JSON.Error) {
+            buffer.append(utf8: output.text)
         }
 
         public func json(_ output: borrowing JSON.Decimal) throws(JSON.Error) -> JSON {

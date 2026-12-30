@@ -21,7 +21,7 @@ extension `JSON.Dictionary Tests` {
         @Test
         func `a dictionary keyed by a type written as a string round-trips, its keys ordered`() throws {
             let prices: [Fruit: Int] = [.pear: 2, .apple: 1]
-            var text: [UInt8] = []
+            var text: [Byte] = []
             try [Fruit: Int].coder.serialize(prices, into: &text)
             #expect(Swift::String(decoding: text, as: UTF8.self) == #"{"apple":1,"pear":2}"#)
             #expect(try [Fruit: Int].coder.parse(#"{"pear":2,"apple":1}"#) == prices)
@@ -35,7 +35,7 @@ extension `JSON.Dictionary Tests` {
         @Test
         func `an integer key is written as its text and read back`() throws {
             let value: [Int8: Int] = [.min: 1, .max: 2]
-            var text: [UInt8] = []
+            var text: [Byte] = []
             try [Int8: Int].coder.serialize(value, into: &text)
             #expect(Swift::String(decoding: text, as: UTF8.self) == #"{"-128":1,"127":2}"#)
             #expect(try [Int8: Int].coder.parse(#"{"-128":1,"127":2}"#) == value)
@@ -45,7 +45,7 @@ extension `JSON.Dictionary Tests` {
         @Test
         func `the widest integer keys are read back whole`() throws {
             let value: [UInt128: Bool] = [.max: true]
-            var text: [UInt8] = []
+            var text: [Byte] = []
             try [UInt128: Bool].coder.serialize(value, into: &text)
             #expect(try [UInt128: Bool].coder.parse(Swift::String(decoding: text, as: UTF8.self)) == value)
         }
@@ -58,7 +58,7 @@ extension `JSON.Dictionary Tests` {
         @Test
         func `an enum with an integer raw value is a key`() throws {
             let value: [Rank: Int] = [.second: 2, .first: 1]
-            var text: [UInt8] = []
+            var text: [Byte] = []
             try [Rank: Int].coder.serialize(value, into: &text)
             #expect(Swift::String(decoding: text, as: UTF8.self) == #"{"1":1,"2":2}"#)
             #expect(try [Rank: Int].coder.parse(#"{"1":1,"2":2}"#) == value)

@@ -172,7 +172,7 @@ extension `JSON.Encode Tests` {
 
         @Test
         func `JSON.Encode.encode appends into buffer`() {
-            var buffer: [UInt8] = []
+            var buffer: [Byte] = []
             let value: IETF.RFC.`8259`.Value = 42
             JSON.Encode.encode(value, into: &buffer)
             #expect(String(decoding: buffer, as: UTF8.self) == "42")
@@ -223,7 +223,7 @@ extension `JSON.Encode Tests` {
 
         @Test func `JSON.Encode appends into a buffer`() throws {
             let value = try JSON.Decode.parse(#"{"k":"v"}"#)
-            var buffer: [UInt8] = Array("x".utf8)
+            var buffer: [Byte] = [Byte](utf8: "x")
             JSON.Encode.encode(value, into: &buffer)
             #expect(String(decoding: buffer, as: UTF8.self) == #"x{"k":"v"}"#)
         }

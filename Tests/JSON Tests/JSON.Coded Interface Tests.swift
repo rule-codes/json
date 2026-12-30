@@ -19,7 +19,7 @@
             #expect(input.title == "Emma")
             #expect(input.copies == 2)
             #expect(input.note == nil)
-            var bytes: [UInt8] = []
+            var bytes: [Byte] = []
             try Input.coder.serialize(input, into: &bytes)
             #expect(String(decoding: bytes, as: UTF8.self) == #"{"title":"Emma","copies":2,"note":null}"#)
         }
@@ -28,7 +28,7 @@
             typealias Input = Library.Find.Input
             let input = try Input.coder.parse(#"{"title":"Emma"}"#)
             #expect(input.title == "Emma")
-            var bytes: [UInt8] = []
+            var bytes: [Byte] = []
             try Input.coder.serialize(input, into: &bytes)
             #expect(String(decoding: bytes, as: UTF8.self) == #"{"title":"Emma"}"#)
         }

@@ -11,7 +11,7 @@
         func `a number is written digit for digit as it was read`(text: String) throws {
             let amounts = try [JSON.Decimal].coder.parse("[\(text)]")
             #expect(amounts.map(\.text) == [text])
-            var written: [UInt8] = []
+            var written: [Byte] = []
             try [JSON.Decimal].coder.serialize(amounts, into: &written)
             #expect(String(decoding: written, as: UTF8.self) == "[\(text)]")
         }
