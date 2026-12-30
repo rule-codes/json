@@ -17,10 +17,16 @@
             } catch {
                 return .invalid(error)
             }
+            let output: Output
             do throws(Failure) {
-                return .returned(Returned.value(of: try await run(owner, input)))
+                output = try await run(owner, input)
             } catch {
                 return .failed(error)
+            }
+            do throws(JSON.Error) {
+                return .returned(try Returned.value(of: output))
+            } catch {
+                return .unwritable(error)
             }
         }
     }

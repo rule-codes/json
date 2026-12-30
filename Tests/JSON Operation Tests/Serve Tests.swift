@@ -22,6 +22,7 @@
             func lend(title: String, copies: Int) async throws(Refused) -> Int
             func close() async
             func loan(title: String) async -> Lending
+            func weigh(title: String) async -> Double
         }
     }
 
@@ -32,7 +33,8 @@
                 return input.copies
             },
             close: { _ in },
-            loan: { input in Lending(title: input.title, copies: 1) }
+            loan: { input in Lending(title: input.title, copies: 1) },
+            weigh: { _ in .nan }
         )
     }
 
@@ -79,6 +81,15 @@
                     Issue.record("the arguments were read")
                     return
                 }
+            }
+
+            @Test(.timeLimit(.minutes(1))) func `a result that has no JSON is given as the reason it has none`() async throws {
+                let arguments = try JSON.parse(#"{"title":"Emma"}"#)
+                guard case .unwritable(let error) = await Library.Weigh.serve(arguments, on: Library.open) else {
+                    Issue.record("a number that is none was written")
+                    return
+                }
+                #expect(error == .typeMismatch(expected: "a finite number", got: "nan"))
             }
         }
     }

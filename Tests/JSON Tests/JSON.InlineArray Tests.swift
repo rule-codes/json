@@ -19,6 +19,14 @@ struct `JSON.InlineArray Tests` {
         #expect(try text([0 of Int].coder.parse("[]")) == "[]")
     }
 
+    @Test
+    func `each list of one kind has the shape of a list of its element`() {
+        #expect([2 of Int8].coder.shape == .array(.integer))
+        #expect(ContiguousArray<Bool>.coder.shape == .array(.boolean))
+        #expect(Range<Double>.coder.shape == .array(.number))
+        #expect(PartialRangeUpTo<UInt8>.coder.shape == .array(.integer))
+    }
+
     @Test(arguments: ["[]", "[1]", "[1,2,3]", "[1,2", "[1,]", "[1 2]", "{}"])
     func `another count of elements is refused`(text: Swift::String) {
         #expect(throws: JSON.Error.self) { _ = try [2 of Int].coder.parse(text) }

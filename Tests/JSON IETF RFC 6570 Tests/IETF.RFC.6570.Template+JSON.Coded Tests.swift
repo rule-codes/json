@@ -10,7 +10,7 @@
         @Test
         func `a URI template is read and written as its text`() throws {
             let value = try IETF.RFC.`6570`.Template(json: .string("https://a.example/{user}{?page,size}"))
-            #expect(value.json == .string("https://a.example/{user}{?page,size}"))
+            #expect(try value.json == .string("https://a.example/{user}{?page,size}"))
         }
 
         @Test

@@ -1,5 +1,4 @@
 #if Macros
-    import JSON_Macros_Implementation
     import SwiftDiagnostics
     import SwiftSyntax
     import SwiftSyntaxBuilder
@@ -7,6 +6,8 @@
     import SwiftSyntaxMacros
     import SwiftSyntaxMacrosGenericTestSupport
     import Testing
+
+    @testable import JSON_Macros_Implementation
 
     private func assertCodedMacro(
         _ source: () -> String,
@@ -23,6 +24,7 @@
                 "Coded": MacroSpec(type: JSON_Macros_Implementation::Macro.self, conformances: ["JSON.Coded"]),
                 "Absent": MacroSpec(type: Mark.self),
                 "Named": MacroSpec(type: Mark.self),
+                "Rest": MacroSpec(type: JSON_Macros_Implementation::Macro.Rest.self),
             ],
             indentationWidth: .spaces(2),
             failureHandler: { failure in
@@ -43,9 +45,15 @@
         )
     }
 
-    private func diagnostics(of declaration: DeclSyntax) throws -> [String] {
+    private func expansion(_ declaration: DeclSyntax) throws -> String {
         let context = BasicMacroExpansionContext()
-        let node: AttributeSyntax = "@Coded"
+        let group = try #require(declaration.asProtocol((any DeclGroupSyntax).self))
+        return JSON_Macros_Implementation::Macro.expansion(of: "@Coded", providingMembersOf: group, conformingTo: [], in: context)
+            .map(\.description).joined(separator: "\n")
+    }
+
+    private func diagnostics(of declaration: DeclSyntax, by node: AttributeSyntax = "@Coded") throws -> [String] {
+        let context = BasicMacroExpansionContext()
         let group = try #require(declaration.asProtocol((any DeclGroupSyntax).self))
         _ = JSON_Macros_Implementation::Macro.expansion(of: node, providingMembersOf: group, conformingTo: [], in: context)
         return context.diagnostics.map { "\($0.node.trimmedDescription): \($0.message)" }
@@ -562,6 +570,196 @@
                 let found = try diagnostics(of: "struct S { var (low, high): (Int, Int) }")
 
                 #expect(found == ["(low, high): @Coded cannot code `(low, high)`: declare each name on its own, with its type"])
+            }
+
+            @Test func `a generic record with a change and a rest keeps its arguments, its access and its unknown keys`() throws {
+                let made = try expansion("package struct Box<Item> { var item: Item; var change: JSON.Change<String>; @Rest var others: [String: Int] }")
+                #expect(
+                    made == #"""
+                        package struct Coder: JSON::JSON.Coding {
+                            private var member0: JSON::JSON.Member<Item.Codec> { JSON::JSON.Member("item", Item.coder) }
+                            private var member1: JSON::JSON.Member<JSON.Change<String>.Codec> { JSON::JSON.Member("change", JSON.Change<String>.coder, absent: .kept) }
+                            private var rest: JSON::JSON.Rest<JSON::JSON.Number<Int>> { JSON::JSON.Rest(JSON::JSON.Number<Int>()) }
+
+                            package init() {}
+
+                            package var shape: JSON::JSON.Shape {
+                                var trail = JSON::JSON.Shape.Trail()
+                                return shape(in: &trail)
+                            }
+
+                            package func shape(in trail: inout JSON::JSON.Shape.Trail) -> JSON::JSON.Shape {
+                                trail.record(Box<Item>.self, named: "Box") { trail in [member0.shape(in: &trail), member1.shape(in: &trail)] }
+                            }
+
+                            package func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Box<Item> {
+                                var output0: (Item)? = nil
+                                var output1: (JSON.Change<String>)? = nil
+                                var output2: [String: Int] = [:]
+                                var place = JSON::JSON.Span.Stream.Place.first
+                                while let key = try input.member(at: &place) {
+                                    if try member0.read(key, from: &input, into: &output0) { continue }
+                                    if try member1.read(key, from: &input, into: &output1) { continue }
+                                    try rest.read(key, from: &input, into: &output2)
+                                }
+                                return Box<Item>(item: try member0.resolve(output0, at: input), change: try member1.resolve(output1, at: input), others: output2)
+                            }
+
+                            package func serialize(_ output: borrowing Box<Item>, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
+                                var separator = Swift.UInt8(ascii: "{")
+                                try member0.write(output.`item`, into: &buffer, separator: &separator)
+                                try member1.write(output.`change`, into: &buffer, separator: &separator)
+                                try rest.write(output.`others`, into: &buffer, separator: &separator, except: [member0.key, member1.key])
+                                if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
+                                buffer.append(Swift.UInt8(ascii: "}"))
+                            }
+
+                            package func json(_ output: borrowing Box<Item>) throws(JSON::JSON.Error) -> JSON::JSON {
+                                var members: [(Swift.String, JSON::JSON)] = []
+                                try member0.write(output.`item`, into: &members)
+                                try member1.write(output.`change`, into: &members)
+                                try rest.write(output.`others`, into: &members, except: [member0.key, member1.key])
+                                return JSON::JSON.object(members)
+                            }
+                        }
+                        package static var coder: Self.Coder { Self.Coder() }
+                        """#
+                )
+            }
+
+            @Test func `a record of more than thirty-two members is shaped and read in pieces`() throws {
+                let lines = { (indent: String, line: (Int) -> String) in (0..<33).map(line).joined(separator: "\n" + indent) }
+                let keys = (0..<33).map { "member\($0).key" }.joined(separator: ", ")
+                let made = try expansion("struct Wide { \(raw: lines("") { "var p\($0): Int" }); @Rest var others: [String: Bool] }")
+                #expect(
+                    made == """
+                        struct Coder: JSON::JSON.Coding {
+                            \(lines("    ") { "private var member\($0): JSON::JSON.Member<JSON::JSON.Number<Int>> { JSON::JSON.Member(\"p\($0)\", JSON::JSON.Number<Int>()) }" })
+                            private var rest: JSON::JSON.Rest<JSON::JSON.Bool> { JSON::JSON.Rest(JSON::JSON.Bool()) }
+
+                            init() {}
+
+                            var shape: JSON::JSON.Shape {
+                                var trail = JSON::JSON.Shape.Trail()
+                                return shape(in: &trail)
+                            }
+
+                            func shape(in trail: inout JSON::JSON.Shape.Trail) -> JSON::JSON.Shape {
+                                trail.record(Wide.self, named: "Wide") { trail in var shapes: [JSON::JSON.Shape.Member] = []
+                            shapes += self.shapes0(in: &trail)
+                                    shapes += self.shapes1(in: &trail)
+                            return shapes }
+                            }
+
+                            private func shapes0(in trail: inout JSON::JSON.Shape.Trail) -> [JSON::JSON.Shape.Member] {
+                                [\((0..<32).map { "member\($0).shape(in: &trail)" }.joined(separator: ", "))]
+                            }
+
+                            private func shapes1(in trail: inout JSON::JSON.Shape.Trail) -> [JSON::JSON.Shape.Member] {
+                                [member32.shape(in: &trail)]
+                            }
+
+                            private struct _Slots {
+                                \(lines("        ") { "var output\($0): (Int)? = nil" })
+                                var output33: [String: Bool] = [:]
+                            }
+
+                            @inline(never)
+                            private func read(_ key: Swift.String, from input: inout JSON::JSON.Span.Stream, into slots: inout _Slots) throws(JSON::JSON.Error) -> Swift.Bool {
+                                \(lines("        ") { "if try member\($0).read(key, from: &input, into: &slots.output\($0)) { return true }" })
+                                return false
+                            }
+
+                            @inline(never)
+                            private func resolve(_ slots: inout _Slots, at input: borrowing JSON::JSON.Span.Stream) throws(JSON::JSON.Error) {
+                                \(lines("        ") { "slots.output\($0) = try member\($0).resolve(slots.output\($0), at: input)" })
+                            }
+
+                            @inline(never)
+                            private func record(_ slots: consuming _Slots) -> Wide {
+                                return Wide(\((0..<33).map { "p\($0): slots.output\($0)!" }.joined(separator: ", ")), others: slots.output33)
+                            }
+
+                            func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Wide {
+                                var slots = _Slots()
+                                var place = JSON::JSON.Span.Stream.Place.first
+                                while let key = try input.member(at: &place) {
+                                    if try read(key, from: &input, into: &slots) { continue }
+                                    try rest.read(key, from: &input, into: &slots.output33)
+                                }
+                                try resolve(&slots, at: input)
+                                return record(slots)
+                            }
+
+                            func serialize(_ output: borrowing Wide, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
+                                var separator = Swift.UInt8(ascii: "{")
+                                \(lines("        ") { "try member\($0).write(output.`p\($0)`, into: &buffer, separator: &separator)" })
+                                try rest.write(output.`others`, into: &buffer, separator: &separator, except: [\(keys)])
+                                if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
+                                buffer.append(Swift.UInt8(ascii: "}"))
+                            }
+
+                            func json(_ output: borrowing Wide) throws(JSON::JSON.Error) -> JSON::JSON {
+                                var members: [(Swift.String, JSON::JSON)] = []
+                                \(lines("        ") { "try member\($0).write(output.`p\($0)`, into: &members)" })
+                                try rest.write(output.`others`, into: &members, except: [\(keys)])
+                                return JSON::JSON.object(members)
+                            }
+                        }
+                        static var coder: Self.Coder { Self.Coder() }
+                        """
+                )
+            }
+
+            @Test func `the mark of a rest adds nothing of its own`() {
+                let made = JSON_Macros_Implementation::Macro.Rest.expansion(
+                    of: "@Rest",
+                    providingPeersOf: "var others: [String: Int]" as DeclSyntax,
+                    in: BasicMacroExpansionContext()
+                )
+                #expect(made.isEmpty)
+            }
+
+            @Test func `the plugin offers the coded and the rest macro`() {
+                #expect(Plugin().providingMacros.map { "\($0)" } == ["Macro", "Rest"])
+            }
+
+            @Test func `rest on a property that is no dictionary of texts, or on two, is diagnosed`() throws {
+                let reason = "@Coded: @Coded reads `@Rest` on one property of type `[String: Value]`, not on"
+                #expect(try diagnostics(of: "struct S { @Rest var all: [Int: Int] }") == ["\(reason) `all`"])
+                #expect(try diagnostics(of: "struct S { @Rest var one: [String: Int]; @Rest var two: [String: Int] }") == ["\(reason) `two`"])
+            }
+
+            @Test func `an option the macro does not know is diagnosed`() throws {
+                #expect(
+                    try diagnostics(of: "struct S { var a: Int }", by: "@Coded(keys: .kebab)")
+                        == ["@Coded(keys: .kebab): @Coded reads `keys:` only as `.declared` or `.snake`, not `kebab`"]
+                )
+                #expect(
+                    try diagnostics(of: "struct S { var a: Int }", by: "@Coded(nulls: .kept)")
+                        == ["@Coded(nulls: .kept): @Coded reads `nulls:` only as `.written` or `.omitted`, not `kept`"]
+                )
+            }
+
+            @Test func `a diagnostic is an error of its own name`() throws {
+                let context = BasicMacroExpansionContext()
+                let group = try #require(("enum S {}" as DeclSyntax).asProtocol((any DeclGroupSyntax).self))
+                _ = JSON_Macros_Implementation::Macro.expansion(of: "@Coded", providingMembersOf: group, conformingTo: [], in: context)
+                let message = try #require(context.diagnostics.first?.diagMessage)
+                #expect(message.severity == .error)
+                #expect(message.diagnosticID == MessageID(domain: "JSON", id: "Coded"))
+            }
+
+            @Test func `a declaration that is no struct gets no conformance`() throws {
+                let group = try #require(("enum S {}" as DeclSyntax).asProtocol((any DeclGroupSyntax).self))
+                let made = try JSON_Macros_Implementation::Macro.expansion(
+                    of: "@Coded",
+                    attachedTo: group,
+                    providingExtensionsOf: "S" as TypeSyntax,
+                    conformingTo: ["JSON.Coded"],
+                    in: BasicMacroExpansionContext()
+                )
+                #expect(made.isEmpty)
             }
 
             @Test(arguments: ["enum", "class", "actor"])

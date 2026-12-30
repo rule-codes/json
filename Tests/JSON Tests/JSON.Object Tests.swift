@@ -210,9 +210,9 @@
             @Test
             func `A coded record is written as a tree and read back from it`() throws {
                 let nested = Nested(inner: Single(value: "one"), items: [], last: Single(value: "z"))
-                #expect(Nested.serialize(nested)["inner"]["value"] == "one")
+                #expect(try Nested.serialize(nested)["inner"]["value"] == "one")
                 #expect(try Nested.deserialize(Nested.serialize(nested)) == nested)
-                #expect(Nested.serialize(nested) == (try JSON.parse(String(decoding: try Nested.coder.serialize(nested), as: UTF8.self))))
+                #expect(try Nested.serialize(nested) == (JSON.parse(String(decoding: Nested.coder.serialize(nested), as: UTF8.self))))
             }
 
             @Test

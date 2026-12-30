@@ -253,12 +253,16 @@ private struct Broken: JSON.Coding {
         }
     }
 
-    #if os(macOS) || os(Linux) || os(Windows)
-        @Test(.timeLimit(.minutes(1)))
-        func `a value its coder refuses throws there, and stops where the value is asked for without a failure`() async {
-            #expect(throws: JSON.Error.typeMismatch(expected: "a finite number", got: "nan")) { try Double.coder.json(.nan) }
-            #expect(Double.greatestFiniteMagnitude.json.isNumber)
-            await #expect(processExitsWith: .failure) { print(Double.nan.json) }
+    @Test func `a value its coder refuses throws wherever its JSON is asked for`() throws {
+        let nan = JSON.Error.typeMismatch(expected: "a finite number", got: "nan")
+        #expect(throws: nan) { try Double.coder.json(.nan) }
+        #expect(throws: nan) { try Double.serialize(.nan) }
+        #expect(throws: nan) { try Double.nan.json }
+        #expect(throws: nan) { try Coder.Text(Double.nan) }
+        #expect(throws: JSON.Error.typeMismatch(expected: "a value or null", got: "a kept value, which only an absent member states")) {
+            try JSON.Change<String>.kept.json
         }
-    #endif
+        #expect(try Double.greatestFiniteMagnitude.json.isNumber)
+        #expect(try Coder.Text(1.5).text == "1.5")
+    }
 }

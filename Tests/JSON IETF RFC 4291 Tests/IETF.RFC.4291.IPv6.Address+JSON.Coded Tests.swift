@@ -10,7 +10,7 @@
         @Test
         func `an IPv6 address is read and written as its text`() throws {
             let value = try IETF.RFC.`4291`.IPv6.Address(json: .string("2001:db8::1"))
-            #expect(value.json == .string("2001:db8::1"))
+            #expect(try value.json == .string("2001:db8::1"))
         }
 
         @Test

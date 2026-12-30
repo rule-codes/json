@@ -139,7 +139,7 @@ extension `JSON Tests` {
         @Test
         func `String serializable`() throws {
             let string = "hello"
-            let json = string.json
+            let json = try string.json
             #expect(String(json) == "hello")
 
             let decoded = try String(json: json)
@@ -149,7 +149,7 @@ extension `JSON Tests` {
         @Test
         func `Int serializable`() throws {
             let num = 42
-            let json = num.json
+            let json = try num.json
             #expect(Int(json) == 42)
 
             let decoded = try Int(json: json)
@@ -159,7 +159,7 @@ extension `JSON Tests` {
         @Test
         func `Array serializable`() throws {
             let arr = [1, 2, 3]
-            let json = arr.json
+            let json = try arr.json
             #expect(Int(json[0]) == 1)
 
             let decoded = try [Int](json: json)
@@ -169,7 +169,7 @@ extension `JSON Tests` {
         @Test
         func `Dictionary serializable`() throws {
             let dict = ["a": 1, "b": 2]
-            let json = dict.json
+            let json = try dict.json
             #expect(Int(json["a"]) == 1)
 
             let decoded = try [String: Int](json: json)
@@ -182,8 +182,8 @@ extension `JSON Tests` {
             let some: Int? = 42
             let none: Int? = nil
 
-            #expect(Int(some.json) == 42)
-            #expect(none.json.isNull)
+            #expect(try Int(some.json) == 42)
+            #expect(try none.json.isNull)
 
             let decodedSome = try Int?(json: JSON(42))
             let decodedNone = try Int?(json: .null)

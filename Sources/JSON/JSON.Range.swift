@@ -32,10 +32,12 @@ extension JSON.Range: JSON.Coding {
     @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Swift::Range<Bound.Output> {
         let ends = try JSON.Inline<2, Bound>(bound).parse(&input)
-        guard ends[0] <= ends[1] else {
-            throw .typeMismatch(expected: "a lower bound not above the upper bound", got: "\(ends[0]) above \(ends[1])")
+        let lower = ends[0]
+        let upper = ends[1]
+        guard lower <= upper else {
+            throw .typeMismatch(expected: "a lower bound not above the upper bound", got: "\(lower) above \(upper)")
         }
-        return ends[0]..<ends[1]
+        return lower..<upper
     }
 
     @inlinable

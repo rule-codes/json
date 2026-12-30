@@ -6,7 +6,12 @@
             let shapes = { (offsets: ArraySlice<Int>) in
                 "[" + offsets.map { "member\($0).shape(in: &trail)" }.joined(separator: ", ") + "]"
             }
-            let pieces = stride(from: 0, to: offsets.count, by: piece).map { offsets[$0..<min($0 + piece, offsets.count)] }
+            var pieces: [ArraySlice<Int>] = []
+            var rest = offsets[...]
+            while !rest.isEmpty {
+                pieces.append(rest.prefix(piece))
+                rest = rest.dropFirst(piece)
+            }
             let isLarge = offsets.count > piece
             let joined =
                 isLarge

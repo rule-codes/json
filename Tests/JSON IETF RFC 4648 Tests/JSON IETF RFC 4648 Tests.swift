@@ -33,6 +33,25 @@
         }
     }
 
+    extension IETF.RFC.`4648`.Base64.URL.Unpadded {
+        @Suite
+        struct Coding {
+            @Test
+            func `bytes are written as base64url text without padding and read back`() throws {
+                let value = try IETF.RFC.`4648`.Base64.URL.Unpadded("-_8")
+                #expect(try value.json == .string("-_8"))
+                #expect(try IETF.RFC.`4648`.Base64.URL.Unpadded(json: .string("-_8")) == value)
+            }
+
+            @Test
+            func `a text of the other alphabet is refused by name`() {
+                #expect(throws: JSON.Error.typeMismatch(expected: "base64url text", got: "\"+/8\"")) {
+                    try IETF.RFC.`4648`.Base64.URL.Unpadded(json: .string("+/8"))
+                }
+            }
+        }
+    }
+
     extension IETF.RFC.`4648`.Base64.URL.Bytes {
         @Suite
         struct Coding {

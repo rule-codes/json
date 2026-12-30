@@ -5,7 +5,7 @@
         public protocol Returning {
             associatedtype Output
 
-            static func value(of output: Output) -> JSON?
+            static func value(of output: Output) throws(JSON.Error) -> JSON?
         }
     }
 #endif

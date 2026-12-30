@@ -1,3 +1,4 @@
+import Coder
 import Testing
 
 @testable import JSON
@@ -40,6 +41,32 @@ extension `JSON.Dictionary Tests` {
             #expect(Swift::String(decoding: text, as: UTF8.self) == #"{"-128":1,"127":2}"#)
             #expect(try [Int8: Int].coder.parse(#"{"-128":1,"127":2}"#) == value)
             #expect(try [Int8: Int].coder.parse(json: [Int8: Int].coder.json(value)) == value)
+        }
+
+        @Test
+        func `a dictionary coded by hand takes a choice, a count and a mapped coder as its key`() throws {
+            let written = JSON.Dictionary(key: JSON.Choice<Bool>([true, false]), value: JSON.Bool())
+            #expect(try written.json([true: false]) == ["true": false])
+            #expect(try written.parse(#"{"false":true}"#) == [false: true])
+
+            let counted = JSON.Dictionary(key: JSON.Count(), value: JSON.Bool())
+            #expect(try counted.json([3: true]) == ["3": true])
+            #expect(try counted.parse(#"{"3":true}"#) == [3: true])
+
+            let half = Map.Coder(
+                upstream: JSON.Number<Int>(),
+                forward: { (whole: consuming Int) throws(JSON.Error) in whole / 2 },
+                backward: { (half: borrowing Int) throws(JSON.Error) in half * 2 }
+            )
+            let mapped = JSON.Dictionary(key: half, value: JSON.Bool())
+            #expect(try mapped.json([4: true]) == ["8": true])
+            #expect(try mapped.parse(#"{"8":true}"#) == [4: true])
+        }
+
+        @Test
+        func `a key refused by its integer names whether the integer has a sign`() {
+            #expect(throws: JSON.Error.typeMismatch(expected: "int8 as the text of a key", got: "\"x\"")) { try JSON.Number<Int8>().parse(name: "x") }
+            #expect(throws: JSON.Error.typeMismatch(expected: "uint8 as the text of a key", got: "\"-1\"")) { try JSON.Number<UInt8>().parse(name: "-1") }
         }
 
         @Test

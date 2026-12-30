@@ -10,7 +10,7 @@
         @Test
         func `a decimal number is read and written as its text`() throws {
             let value = try Decimal::Decimal.Format128(json: .string("-10.250"))
-            #expect(value.json == .string("-10.250"))
+            #expect(try value.json == .string("-10.250"))
         }
 
         @Test

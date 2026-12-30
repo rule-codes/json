@@ -23,7 +23,7 @@
         @Test
         func `Operation.Return.Value.value(of:) makes the JSON value of a result`() {
             Self.record("Operation::Operation.Return.Value.value(of:)", expected: 2) {
-                Benchmark.consume(Operation::Operation.Return.Value<Swift.Bool>.value(of: true))
+                do { Benchmark.consume(try Operation::Operation.Return.Value<Swift.Bool>.value(of: true)) } catch {}
             }
         }
 

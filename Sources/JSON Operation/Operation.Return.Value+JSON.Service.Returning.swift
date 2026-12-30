@@ -4,8 +4,8 @@
 
     extension Operation::Operation.Return.Value: JSON.Service.Returning where Output: JSON.Coded {
         @inlinable
-        public static func value(of output: Output) -> JSON? {
-            Output.serialize(output)
+        public static func value(of output: Output) throws(JSON.Error) -> JSON? {
+            try Output.serialize(output)
         }
     }
 #endif
