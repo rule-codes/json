@@ -1,3 +1,4 @@
+import Byte
 import Testing
 
 @testable import JSON
@@ -26,6 +27,7 @@ extension `JSON.Layout Tests` {
             let json = JSON.object([("a", .number(1))])
             #expect(json.serialize(layout: .indented).contains("\n"))
             #expect(json.serialize(layout: .indented, as: [UInt8].self) == Array(json.serialize(layout: .indented).utf8))
+            #expect(json.serialize(layout: .indented, as: [Byte].self) == [Byte](bitPatterns: json.serialize(layout: .indented).utf8))
         }
 
         @Test
