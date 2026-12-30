@@ -1,142 +1,72 @@
 [
   {
     "place": "Sources/JSON Foundation Integration/Foundation.Date+JSON.Represented.swift represented unseen",
-    "digest": "e0b39f434dbd064c-321d98cfff09f7de",
+    "digest": "e0b39f434dbd064c-12cf152ca0052217",
     "claim": "safe",
     "reason": "This initializer of Foundation.Date takes every Double and keeps it. It is handed number.double.",
     "writer": 9926
   },
   {
     "place": "Sources/JSON Foundation Integration/Foundation.Decimal+JSON.Represented.swift represented unseen",
-    "digest": "107dcf2be23ba4aa-321d98cfff09f7de",
+    "digest": "107dcf2be23ba4aa-12cf152ca0052217",
     "claim": "safe",
     "reason": "This initializer of Foundation.Decimal takes every text and gives nil for one that is no decimal number. It is handed number.original.string, and nil becomes a thrown error.",
     "writer": 9926
   },
   {
     "place": "Sources/JSON Foundation Integration/Foundation.URL+JSON.Represented.swift represented unseen",
-    "digest": "3edab5a02c85a797-b260d0f758a7aabc",
+    "digest": "3edab5a02c85a797-61d0b4bc4f9e2f7d",
     "claim": "safe",
     "reason": "This initializer of Foundation.URL takes every text and gives nil for one that is no URL. It is handed text, and nil becomes a thrown error.",
     "writer": 9926
   },
   {
-    "place": "Sources/JSON Macros Implementation/Macro.swift report unseen",
-    "digest": "8df9f0cf3f604d61-5f03f7cff83d986c",
-    "claim": "safe",
-    "reason": "The context of the compiler takes every diagnostic and shows it. It is handed one Diagnostic, made in the same call from the attribute that was written and a Message.",
-    "writer": 9926
-  },
-  {
-    "place": "Sources/JSON Macros Implementation/Macro.swift report unseen",
-    "digest": "9ed2bd8e7f5e06e1-5f03f7cff83d986c",
-    "claim": "safe",
-    "reason": "This initializer keeps what it is handed and takes every node and message. It is handed the attribute that was written and a Message, which is one text.",
-    "writer": 9926
-  },
-  {
-    "place": "Sources/JSON Standard Library Integration/Swift.DecodingError.swift corrupt unseen",
-    "digest": "7a00c12a502505db-3b3a114f2d3391ba",
-    "claim": "safe",
-    "reason": "Making a value of an error enum only stores what it is handed; no check runs. It is handed the context, which this function takes and hands on unchanged.",
-    "writer": 9926
-  },
-  {
-    "place": "Sources/JSON Standard Library Integration/Swift.DecodingError.swift missing unseen",
-    "digest": "686d29db6f81677f-3b3a114f2d3391ba",
-    "claim": "safe",
-    "reason": "Making a value of an error enum only stores what it is handed; no check runs. It is handed the type and the context, which this function takes and hands on unchanged.",
-    "writer": 9926
-  },
-  {
-    "place": "Sources/JSON Standard Library Integration/Swift.DecodingError.swift missing unseen",
-    "digest": "7b123c96698ae41a-3b3a114f2d3391ba",
-    "claim": "safe",
-    "reason": "Making a value of an error enum only stores what it is handed; no check runs. It is handed the key and the context, which this function takes and hands on unchanged.",
-    "writer": 9926
-  },
-  {
-    "place": "Sources/JSON Standard Library Integration/Swift.DecodingError.swift mismatch unseen",
-    "digest": "5bd259c2a16ebd63-3b3a114f2d3391ba",
-    "claim": "safe",
-    "reason": "Making a value of an error enum only stores what it is handed; no check runs. It is handed the type and the context, which this function takes and hands on unchanged.",
-    "writer": 9926
-  },
-  {
-    "place": "Sources/JSON Standard Library Integration/Swift.EncodingError.swift invalid unseen",
-    "digest": "0da5bcb2359540e8-3b3a114f2d3391ba",
-    "claim": "safe",
-    "reason": "Making a value of an error enum only stores what it is handed; no check runs. It is handed the value and the context, which this function takes and hands on unchanged.",
-    "writer": 9926
-  },
-  {
     "place": "Sources/JSON/JSON.Array.swift parse call",
-    "digest": "7b2c813bb4c82e8b-5e1ece28aaa38786",
+    "digest": "7df4ac41be1809a6-9b9d5a99b67a801c",
     "claim": "safe",
     "reason": "Only a coder of JSON can stand here: the type is a JSON.Coding, and that protocol in JSON.Coding.swift fixes Input to JSON.Span.Stream. The parsers whose steps can stop read collections, so none of them can be this one, and a coder of JSON answers a wrong text with a thrown JSON.Error.",
     "writer": 9926
   },
   {
     "place": "Sources/JSON/JSON.Inline.swift element call",
-    "digest": "e7a338a6abbda946-fb4ff21111b6f4b5",
+    "digest": "f0c28e645dcf5f63-2000274eca6763cb",
     "claim": "safe",
     "reason": "Only a coder of JSON can stand here: the type is a JSON.Coding, and that protocol in JSON.Coding.swift fixes Input to JSON.Span.Stream. The parsers whose steps can stop read collections, so none of them can be this one, and a coder of JSON answers a wrong text with a thrown JSON.Error.",
     "writer": 9926
   },
   {
     "place": "Sources/JSON/JSON.Coded.swift deserialize call",
-    "digest": "2af82a8b0e3edb50-e793a84520ec2bc3",
+    "digest": "2af82a8b0e3edb50-4b9517befd7e2801",
     "claim": "safe",
     "reason": "Only a coder of JSON can stand here: the type is a JSON.Coding, and that protocol in JSON.Coding.swift fixes Input to JSON.Span.Stream. The parsers whose steps can stop read collections, so none of them can be this one, and a coder of JSON answers a wrong text with a thrown JSON.Error.",
     "writer": 9926
   },
   {
     "place": "Sources/JSON/JSON.Coding.swift parse call",
-    "digest": "16294cb0575825e1-c4c5ef2840064c4c",
+    "digest": "73c53454c9839fbe-90a846ce21d8f10e",
     "claim": "safe",
     "reason": "Only a coder of JSON can stand here: the type is a JSON.Coding, and that protocol in JSON.Coding.swift fixes Input to JSON.Span.Stream. The parsers whose steps can stop read collections, so none of them can be this one, and a coder of JSON answers a wrong text with a thrown JSON.Error.",
     "writer": 9926
   },
   {
     "place": "Sources/JSON/JSON.Dictionary.swift parse call",
-    "digest": "169b8409f47d726f-39a2e6abf2febc76",
+    "digest": "fa6f1f55cd0045ce-a866d878b70f5366",
     "claim": "safe",
     "reason": "Only a coder of JSON can stand here: the type is a JSON.Coding, and that protocol in JSON.Coding.swift fixes Input to JSON.Span.Stream. The parsers whose steps can stop read collections, so none of them can be this one, and a coder of JSON answers a wrong text with a thrown JSON.Error.",
     "writer": 9926
   },
   {
     "place": "Sources/JSON/JSON.swift subscript call",
-    "digest": "d6c2149a12e18138-09d78f34e513b1f4",
+    "digest": "d6c2149a12e18138-392d66acb57c0250",
     "claim": "safe",
     "reason": "The guard above lets only a position that a.indices contains through, and those are the places the subscript of the array takes.",
     "writer": 9926
   },
   {
     "place": "Sources/JSON/Lexer.Scanner.swift place precondition",
-    "digest": "984f8e6eefed8a57-3b3a114f2d3391ba",
+    "digest": "984f8e6eefed8a57-bb637e90fdb5080d",
     "claim": "safe",
     "reason": "The location is missing only for a place past the end of the text. place(at:) is not public, and both callers hand over a position of this same scanner, now or earlier: position() in JSON.Span.Stream its present one, position(at:) in JSON.Decode.Implementation its present one or the start of the token it is in. A scanner never stands past its end.",
-    "writer": 9926
-  },
-  {
-    "place": "Sources/JSON/JSON.Encode.Bytes.swift subscript index",
-    "digest": "8abfc83c00fc90e8-cdf4d736f157b1ed",
-    "claim": "precondition",
-    "reason": "Swift.Collection fixes the signature of the subscript, which can neither throw nor give nothing. The place must be before the end; the exit test on a place past the end holds the first one that stops.",
-    "writer": 9926
-  },
-  {
-    "place": "Sources/JSON/JSON.Encode.Bytes.swift index arithmetic",
-    "digest": "4343e89434bde2d2-cdf4d736f157b1ed",
-    "claim": "precondition",
-    "reason": "Swift.Collection fixes the signature of index(after:), which can neither throw nor give nothing. The place must be one the bytes have; the exit test on a place past the end passes the largest Int.",
-    "writer": 9926
-  },
-  {
-    "place": "Sources/JSON/JSON.Encode.Bytes.swift replaceSubrange unseen",
-    "digest": "414287ab4c130eba-1b097be5bb176e25",
-    "claim": "precondition",
-    "reason": "Swift.RangeReplaceableCollection fixes the signature of replaceSubrange, which can neither throw nor give nothing. The range must lie in the bytes; the exit test on a place past the end holds the first range that stops.",
     "writer": 9926
   },
   {
@@ -158,13 +88,6 @@
     "digest": "db37752f78ebd5a5",
     "claim": "unnoticeable",
     "reason": "count is read only by shape(in:) and json(_:), which hand it to reserveCapacity. Another count gives the same members and only changes how often the array is allocated.",
-    "writer": 9769
-  },
-  {
-    "place": "Sources/JSON Macros Implementation/Macro.Message.swift diagnosticID unseen",
-    "digest": "544f2ac4589186dc-63b66bd5d25c4577",
-    "claim": "safe",
-    "reason": "This initializer keeps the two names it is handed, here the literals JSON and Coded.",
     "writer": 9769
   },
   {
