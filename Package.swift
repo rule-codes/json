@@ -96,6 +96,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ascii", branch: "main", traits: ["Coder", "Parser", "Serializer"]),
         .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Carrier", "Map", "Macros", "Syntax"]),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-3166-1", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-3166-2", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-4217", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-8601-1", branch: "main"),
@@ -200,6 +201,7 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .product(name: "Coder", package: "coder", condition: .when(traits: ["ISO_3166"])),
+                .product(name: "ISO 3166-1", package: "iso-3166-1", condition: .when(traits: ["ISO_3166"])),
                 .product(name: "ISO 3166-2", package: "iso-3166-2", condition: .when(traits: ["ISO_3166"])),
             ]
         ),
@@ -468,6 +470,7 @@ let package = Package(
             dependencies: [
                 .target(name: "JSON"),
                 .target(name: "JSON ISO 3166"),
+                .product(name: "ISO 3166-1", package: "iso-3166-1", condition: .when(traits: ["ISO_3166"])),
                 .product(name: "ISO 3166-2", package: "iso-3166-2", condition: .when(traits: ["ISO_3166"])),
             ]
         ),
