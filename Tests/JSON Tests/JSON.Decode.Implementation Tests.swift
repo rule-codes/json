@@ -52,6 +52,7 @@ struct `JSON.Decode.Implementation Tests` {
         let refusals = [
             Self.elements("[1]", depth: 0), Self.elements("[1"), Self.elements("[1 2]"),
             Self.members("{"), Self.members("{1:2}"), Self.members(#"{"a":1"#),
+            Self.elements("[1é]"),
         ]
         #expect(
             refusals.map { $0?.description } == [
@@ -61,6 +62,7 @@ struct `JSON.Decode.Implementation Tests` {
                 "Unexpected end of input at line 1, column 2 (byte 1), expected object key (string)",
                 "Unexpected 0x31 at line 1, column 2 (byte 1), expected object key (string)",
                 "Unexpected end of input at line 1, column 7 (byte 6), expected '}'",
+                "Unexpected 0xc3 at line 1, column 3 (byte 2), expected ']'",
             ]
         )
     }
