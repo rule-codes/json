@@ -2,9 +2,9 @@
     public import Coder
     import JSON
 
-    @attached(member, names: named(Coder), named(coder))
+    @attached(member, names: named(Coder), named(coder), named(parse), named(serialize))
     @attached(extension, conformances: JSON.Coded)
-    public macro Coded(keys: Coder.Keys = .declared, nulls: Coder.Nulls = .written) =
+    public macro Coded(_ formats: any Coder.Format.Type..., keys: Coder.Keys = .declared, nulls: Coder.Nulls = .written) =
         #externalMacro(
             module: "JSON_Macros_Implementation",
             type: "Macro"

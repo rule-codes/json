@@ -102,12 +102,12 @@
                       var shown: Bool { done }
 
                       public struct Coder: JSON::JSON.Coding {
-                          private var member0: JSON::JSON.Member<JSON::JSON.String> { JSON::JSON.Member("title", JSON::JSON.String()) }
-                          private var member1: JSON::JSON.Member<JSON::JSON.Number<Int>> { JSON::JSON.Member("count", JSON::JSON.Number<Int>()) }
-                          private var member2: JSON::JSON.Member<JSON::JSON.Array<JSON::JSON.String>> { JSON::JSON.Member("tags", JSON::JSON.Array(JSON::JSON.String())) }
-                          private var member3: JSON::JSON.Member<JSON::JSON.Optional<JSON::JSON.String>> { JSON::JSON.Member("note", JSON::JSON.Optional(JSON::JSON.String()), absent: .some(nil)) }
-                          private var member4: JSON::JSON.Member<JSON::JSON.Bool> { JSON::JSON.Member("done", JSON::JSON.Bool(), absent: false) }
-                          private var member5: JSON::JSON.Member<Owner.Codec> { JSON::JSON.Member("owner", Owner.coder) }
+                          private var member0: JSON::JSON.Format.Part<JSON::JSON.String> { JSON::JSON.Format.Part(.init("title"), JSON::JSON.String()) }
+                          private var member1: JSON::JSON.Format.Part<JSON::JSON.Number<Int>> { JSON::JSON.Format.Part(.init("count"), JSON::JSON.Number<Int>()) }
+                          private var member2: JSON::JSON.Format.Part<JSON::JSON.Array<JSON::JSON.String>> { JSON::JSON.Format.Part(.init("tags"), JSON::JSON.Array(JSON::JSON.String())) }
+                          private var member3: JSON::JSON.Format.Part<JSON::JSON.Optional<JSON::JSON.String>> { JSON::JSON.Format.Part(.init("note"), JSON::JSON.Optional(JSON::JSON.String())) }
+                          private var member4: JSON::JSON.Format.Part<JSON::JSON.Bool> { JSON::JSON.Format.Part(.init("done"), JSON::JSON.Bool()) }
+                          private var member5: JSON::JSON.Format.Part<Owner.Codec> { JSON::JSON.Format.Part(.init("owner"), Owner.coder) }
 
                           public init() {}
 
@@ -117,7 +117,7 @@
                           }
 
                           public func shape(in trail: inout JSON::JSON.Shape.Trail) -> JSON::JSON.Shape {
-                              trail.record(Entry.self, named: "Entry") { trail in [member0.shape(in: &trail), member1.shape(in: &trail), member2.shape(in: &trail), member3.shape(in: &trail), member4.shape(in: &trail), member5.shape(in: &trail)] }
+                              trail.record(Entry.self, named: "Entry") { trail in [member0.shape(in: &trail, isRequired: true), member1.shape(in: &trail, isRequired: true), member2.shape(in: &trail, isRequired: true), member3.shape(in: &trail, isRequired: false), member4.shape(in: &trail, isRequired: false), member5.shape(in: &trail, isRequired: true)] }
                           }
 
                           public func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Entry {
@@ -127,29 +127,37 @@
                               var output3: (String?)? = nil
                               var output4: (Bool)? = nil
                               var output5: (Owner)? = nil
-                              var place = JSON::JSON.Span.Stream.Place.first
-                              while let key = try input.member(at: &place) {
+                              var reading: JSON::JSON.Format.Reading = try JSON::JSON.Format.reading(&input)
+                              while let key = try JSON::JSON.Format.key(&reading, from: &input) {
                                   if try member0.read(key, from: &input, into: &output0) { continue }
                                   if try member1.read(key, from: &input, into: &output1) { continue }
                                   if try member2.read(key, from: &input, into: &output2) { continue }
                                   if try member3.read(key, from: &input, into: &output3) { continue }
                                   if try member4.read(key, from: &input, into: &output4) { continue }
                                   if try member5.read(key, from: &input, into: &output5) { continue }
-                                  try input.skip()
+                                  try JSON::JSON.Format.skip(&input)
                               }
-                              return Entry(title: try member0.resolve(output0, at: input), count: try member1.resolve(output1, at: input), tags: try member2.resolve(output2, at: input), note: try member3.resolve(output3, at: input), done: try member4.resolve(output4, at: input), owner: try member5.resolve(output5, at: input))
+                              return Entry(title: try member0.resolve(output0, at: input), count: try member1.resolve(output1, at: input), tags: try member2.resolve(output2, at: input), note: try member3.resolve(output3, absent: .some(nil), at: input), done: try member4.resolve(output4, absent: false, at: input), owner: try member5.resolve(output5, at: input))
                           }
 
                           public func serialize(_ output: borrowing Entry, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
-                              var separator = Swift.UInt8(ascii: "{")
-                              try member0.write(output.`title`, into: &buffer, separator: &separator)
-                              try member1.write(output.`count`, into: &buffer, separator: &separator)
-                              try member2.write(output.`tags`, into: &buffer, separator: &separator)
-                              try member3.write(output.`note`, into: &buffer, separator: &separator)
-                              try member4.write(output.`done`, into: &buffer, separator: &separator)
-                              try member5.write(output.`owner`, into: &buffer, separator: &separator)
-                              if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
-                              buffer.append(Swift.UInt8(ascii: "}"))
+                              var count: Swift.UInt = 0
+                              if JSON::JSON.Format.isCounted {
+                                  if !member0.omits(output.`title`) { count += 1 }
+                                  if !member1.omits(output.`count`) { count += 1 }
+                                  if !member2.omits(output.`tags`) { count += 1 }
+                                  if !member3.omits(output.`note`) { count += 1 }
+                                  if !member4.omits(output.`done`) { count += 1 }
+                                  if !member5.omits(output.`owner`) { count += 1 }
+                              }
+                              var writing: JSON::JSON.Format.Writing = try JSON::JSON.Format.writing(count: .init(count), into: &buffer)
+                              try member0.write(output.`title`, &writing, into: &buffer)
+                              try member1.write(output.`count`, &writing, into: &buffer)
+                              try member2.write(output.`tags`, &writing, into: &buffer)
+                              try member3.write(output.`note`, &writing, into: &buffer)
+                              try member4.write(output.`done`, &writing, into: &buffer)
+                              try member5.write(output.`owner`, &writing, into: &buffer)
+                              try JSON::JSON.Format.end(writing, into: &buffer)
                           }
 
                           public func json(_ output: borrowing Entry) throws(JSON::JSON.Error) -> JSON::JSON {
@@ -198,7 +206,7 @@
                           }
 
                           struct Coder: JSON::JSON.Coding {
-                              private var member0: JSON::JSON.Member<JSON::JSON.String> { JSON::JSON.Member("title", JSON::JSON.String()) }
+                              private var member0: JSON::JSON.Format.Part<JSON::JSON.String> { JSON::JSON.Format.Part(.init("title"), JSON::JSON.String()) }
 
                               init() {}
 
@@ -208,24 +216,27 @@
                               }
 
                               func shape(in trail: inout JSON::JSON.Shape.Trail) -> JSON::JSON.Shape {
-                                  trail.record(Library.Find.Input.self, named: "Input") { trail in [member0.shape(in: &trail)] }
+                                  trail.record(Library.Find.Input.self, named: "Input") { trail in [member0.shape(in: &trail, isRequired: true)] }
                               }
 
                               func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Library.Find.Input {
                                   var output0: (String)? = nil
-                                  var place = JSON::JSON.Span.Stream.Place.first
-                                  while let key = try input.member(at: &place) {
+                                  var reading: JSON::JSON.Format.Reading = try JSON::JSON.Format.reading(&input)
+                                  while let key = try JSON::JSON.Format.key(&reading, from: &input) {
                                       if try member0.read(key, from: &input, into: &output0) { continue }
-                                      try input.skip()
+                                      try JSON::JSON.Format.skip(&input)
                                   }
                                   return Library.Find.Input(try member0.resolve(output0, at: input))
                               }
 
                               func serialize(_ output: borrowing Library.Find.Input, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
-                                  var separator = Swift.UInt8(ascii: "{")
-                                  try member0.write(output.`title`, into: &buffer, separator: &separator)
-                                  if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
-                                  buffer.append(Swift.UInt8(ascii: "}"))
+                                  var count: Swift.UInt = 0
+                                  if JSON::JSON.Format.isCounted {
+                                      if !member0.omits(output.`title`) { count += 1 }
+                                  }
+                                  var writing: JSON::JSON.Format.Writing = try JSON::JSON.Format.writing(count: .init(count), into: &buffer)
+                                  try member0.write(output.`title`, &writing, into: &buffer)
+                                  try JSON::JSON.Format.end(writing, into: &buffer)
                               }
 
                               func json(_ output: borrowing Library.Find.Input) throws(JSON::JSON.Error) -> JSON::JSON {
@@ -262,9 +273,9 @@
                       var extra: JSON.JSON?
 
                       struct Coder: JSON::JSON.Coding {
-                          private var member0: JSON::JSON.Member<JSON::JSON.Tree> { JSON::JSON.Member("body", JSON::JSON.Tree()) }
-                          private var member1: JSON::JSON.Member<JSON::JSON.Count> { JSON::JSON.Member("size", JSON::JSON.Count()) }
-                          private var member2: JSON::JSON.Member<JSON::JSON.Optional<JSON::JSON.Tree>> { JSON::JSON.Member("extra", JSON::JSON.Optional(JSON::JSON.Tree()), absent: .some(nil)) }
+                          private var member0: JSON::JSON.Format.Part<JSON::JSON.Tree> { JSON::JSON.Format.Part(.init("body"), JSON::JSON.Tree()) }
+                          private var member1: JSON::JSON.Format.Part<JSON::JSON.Count> { JSON::JSON.Format.Part(.init("size"), JSON::JSON.Count()) }
+                          private var member2: JSON::JSON.Format.Part<JSON::JSON.Optional<JSON::JSON.Tree>> { JSON::JSON.Format.Part(.init("extra"), JSON::JSON.Optional(JSON::JSON.Tree())) }
 
                           init() {}
 
@@ -274,30 +285,35 @@
                           }
 
                           func shape(in trail: inout JSON::JSON.Shape.Trail) -> JSON::JSON.Shape {
-                              trail.record(Part.self, named: "Part") { trail in [member0.shape(in: &trail), member1.shape(in: &trail), member2.shape(in: &trail)] }
+                              trail.record(Part.self, named: "Part") { trail in [member0.shape(in: &trail, isRequired: true), member1.shape(in: &trail, isRequired: true), member2.shape(in: &trail, isRequired: false)] }
                           }
 
                           func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Part {
                               var output0: (JSON)? = nil
                               var output1: (Cardinal)? = nil
                               var output2: (JSON.JSON?)? = nil
-                              var place = JSON::JSON.Span.Stream.Place.first
-                              while let key = try input.member(at: &place) {
+                              var reading: JSON::JSON.Format.Reading = try JSON::JSON.Format.reading(&input)
+                              while let key = try JSON::JSON.Format.key(&reading, from: &input) {
                                   if try member0.read(key, from: &input, into: &output0) { continue }
                                   if try member1.read(key, from: &input, into: &output1) { continue }
                                   if try member2.read(key, from: &input, into: &output2) { continue }
-                                  try input.skip()
+                                  try JSON::JSON.Format.skip(&input)
                               }
-                              return Part(body: try member0.resolve(output0, at: input), size: try member1.resolve(output1, at: input), extra: try member2.resolve(output2, at: input))
+                              return Part(body: try member0.resolve(output0, at: input), size: try member1.resolve(output1, at: input), extra: try member2.resolve(output2, absent: .some(nil), at: input))
                           }
 
                           func serialize(_ output: borrowing Part, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
-                              var separator = Swift.UInt8(ascii: "{")
-                              try member0.write(output.`body`, into: &buffer, separator: &separator)
-                              try member1.write(output.`size`, into: &buffer, separator: &separator)
-                              try member2.write(output.`extra`, into: &buffer, separator: &separator)
-                              if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
-                              buffer.append(Swift.UInt8(ascii: "}"))
+                              var count: Swift.UInt = 0
+                              if JSON::JSON.Format.isCounted {
+                                  if !member0.omits(output.`body`) { count += 1 }
+                                  if !member1.omits(output.`size`) { count += 1 }
+                                  if !member2.omits(output.`extra`) { count += 1 }
+                              }
+                              var writing: JSON::JSON.Format.Writing = try JSON::JSON.Format.writing(count: .init(count), into: &buffer)
+                              try member0.write(output.`body`, &writing, into: &buffer)
+                              try member1.write(output.`size`, &writing, into: &buffer)
+                              try member2.write(output.`extra`, &writing, into: &buffer)
+                              try JSON::JSON.Format.end(writing, into: &buffer)
                           }
 
                           func json(_ output: borrowing Part) throws(JSON::JSON.Error) -> JSON::JSON {
@@ -330,7 +346,7 @@
                       var byLanguage: [Language: String]
 
                       struct Coder: JSON::JSON.Coding {
-                          private var member0: JSON::JSON.Member<JSON::JSON.Dictionary<Language.Codec, JSON::JSON.String>> { JSON::JSON.Member("byLanguage", JSON::JSON.Dictionary(key: Language.coder, value: JSON::JSON.String())) }
+                          private var member0: JSON::JSON.Format.Part<JSON::JSON.Dictionary<Language.Codec, JSON::JSON.String>> { JSON::JSON.Format.Part(.init("byLanguage"), JSON::JSON.Dictionary(key: Language.coder, value: JSON::JSON.String())) }
 
                           init() {}
 
@@ -340,24 +356,27 @@
                           }
 
                           func shape(in trail: inout JSON::JSON.Shape.Trail) -> JSON::JSON.Shape {
-                              trail.record(Names.self, named: "Names") { trail in [member0.shape(in: &trail)] }
+                              trail.record(Names.self, named: "Names") { trail in [member0.shape(in: &trail, isRequired: true)] }
                           }
 
                           func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Names {
                               var output0: ([Language: String])? = nil
-                              var place = JSON::JSON.Span.Stream.Place.first
-                              while let key = try input.member(at: &place) {
+                              var reading: JSON::JSON.Format.Reading = try JSON::JSON.Format.reading(&input)
+                              while let key = try JSON::JSON.Format.key(&reading, from: &input) {
                                   if try member0.read(key, from: &input, into: &output0) { continue }
-                                  try input.skip()
+                                  try JSON::JSON.Format.skip(&input)
                               }
                               return Names(byLanguage: try member0.resolve(output0, at: input))
                           }
 
                           func serialize(_ output: borrowing Names, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
-                              var separator = Swift.UInt8(ascii: "{")
-                              try member0.write(output.`byLanguage`, into: &buffer, separator: &separator)
-                              if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
-                              buffer.append(Swift.UInt8(ascii: "}"))
+                              var count: Swift.UInt = 0
+                              if JSON::JSON.Format.isCounted {
+                                  if !member0.omits(output.`byLanguage`) { count += 1 }
+                              }
+                              var writing: JSON::JSON.Format.Writing = try JSON::JSON.Format.writing(count: .init(count), into: &buffer)
+                              try member0.write(output.`byLanguage`, &writing, into: &buffer)
+                              try JSON::JSON.Format.end(writing, into: &buffer)
                           }
 
                           func json(_ output: borrowing Names) throws(JSON::JSON.Error) -> JSON::JSON {
@@ -399,8 +418,8 @@
                       }
 
                       struct Coder: JSON::JSON.Coding {
-                          private var member0: JSON::JSON.Member<JSON::JSON.String> { JSON::JSON.Member("operator", JSON::JSON.String()) }
-                          private var member1: JSON::JSON.Member<JSON::JSON.String> { JSON::JSON.Member("site", JSON::JSON.String()) }
+                          private var member0: JSON::JSON.Format.Part<JSON::JSON.String> { JSON::JSON.Format.Part(.init("operator"), JSON::JSON.String()) }
+                          private var member1: JSON::JSON.Format.Part<JSON::JSON.String> { JSON::JSON.Format.Part(.init("site"), JSON::JSON.String()) }
 
                           init() {}
 
@@ -410,27 +429,31 @@
                           }
 
                           func shape(in trail: inout JSON::JSON.Shape.Trail) -> JSON::JSON.Shape {
-                              trail.record(Firm.self, named: "Firm") { trail in [member0.shape(in: &trail), member1.shape(in: &trail)] }
+                              trail.record(Firm.self, named: "Firm") { trail in [member0.shape(in: &trail, isRequired: true), member1.shape(in: &trail, isRequired: true)] }
                           }
 
                           func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Firm {
                               var output0: (String)? = nil
                               var output1: (String)? = nil
-                              var place = JSON::JSON.Span.Stream.Place.first
-                              while let key = try input.member(at: &place) {
+                              var reading: JSON::JSON.Format.Reading = try JSON::JSON.Format.reading(&input)
+                              while let key = try JSON::JSON.Format.key(&reading, from: &input) {
                                   if try member0.read(key, from: &input, into: &output0) { continue }
                                   if try member1.read(key, from: &input, into: &output1) { continue }
-                                  try input.skip()
+                                  try JSON::JSON.Format.skip(&input)
                               }
                               return Firm(operator: try member0.resolve(output0, at: input), site: try member1.resolve(output1, at: input))
                           }
 
                           func serialize(_ output: borrowing Firm, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
-                              var separator = Swift.UInt8(ascii: "{")
-                              try member0.write(output.`operator`, into: &buffer, separator: &separator)
-                              try member1.write(output.`site`, into: &buffer, separator: &separator)
-                              if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
-                              buffer.append(Swift.UInt8(ascii: "}"))
+                              var count: Swift.UInt = 0
+                              if JSON::JSON.Format.isCounted {
+                                  if !member0.omits(output.`operator`) { count += 1 }
+                                  if !member1.omits(output.`site`) { count += 1 }
+                              }
+                              var writing: JSON::JSON.Format.Writing = try JSON::JSON.Format.writing(count: .init(count), into: &buffer)
+                              try member0.write(output.`operator`, &writing, into: &buffer)
+                              try member1.write(output.`site`, &writing, into: &buffer)
+                              try JSON::JSON.Format.end(writing, into: &buffer)
                           }
 
                           func json(_ output: borrowing Firm) throws(JSON::JSON.Error) -> JSON::JSON {
@@ -473,12 +496,12 @@
                       var link: String?
 
                       struct Coder: JSON::JSON.Coding {
-                          private var member0: JSON::JSON.Member<JSON::JSON.String> { JSON::JSON.Member("success_url", JSON::JSON.String()) }
-                          private var member1: JSON::JSON.Member<JSON::JSON.Array<Item.Codec>> { JSON::JSON.Member("line_items", JSON::JSON.Array(Item.coder)) }
-                          private var member2: JSON::JSON.Member<JSON::JSON.String> { JSON::JSON.Member("line1", JSON::JSON.String()) }
-                          private var member3: JSON::JSON.Member<JSON::JSON.Dictionary<JSON::JSON.String, JSON::JSON.String>> { JSON::JSON.Member("metadata", JSON::JSON.Dictionary(JSON::JSON.String())) }
-                          private var member4: JSON::JSON.Member<JSON::JSON.Optional<JSON::JSON.String>> { JSON::JSON.Member("customer_email", JSON::JSON.Optional(JSON::JSON.String(), nulls: .omitted), absent: .some(nil)) }
-                          private var member5: JSON::JSON.Member<JSON::JSON.Optional<JSON::JSON.String>> { JSON::JSON.Member("url", JSON::JSON.Optional(JSON::JSON.String(), nulls: .omitted), absent: .some(nil)) }
+                          private var member0: JSON::JSON.Format.Part<JSON::JSON.String> { JSON::JSON.Format.Part(.init("success_url"), JSON::JSON.String()) }
+                          private var member1: JSON::JSON.Format.Part<JSON::JSON.Array<Item.Codec>> { JSON::JSON.Format.Part(.init("line_items"), JSON::JSON.Array(Item.coder)) }
+                          private var member2: JSON::JSON.Format.Part<JSON::JSON.String> { JSON::JSON.Format.Part(.init("line1"), JSON::JSON.String()) }
+                          private var member3: JSON::JSON.Format.Part<JSON::JSON.Dictionary<JSON::JSON.String, JSON::JSON.String>> { JSON::JSON.Format.Part(.init("metadata"), JSON::JSON.Dictionary(JSON::JSON.String())) }
+                          private var member4: JSON::JSON.Format.Part<JSON::JSON.Optional<JSON::JSON.String>> { JSON::JSON.Format.Part(.init("customer_email"), JSON::JSON.Optional(JSON::JSON.String(), nulls: .omitted)) }
+                          private var member5: JSON::JSON.Format.Part<JSON::JSON.Optional<JSON::JSON.String>> { JSON::JSON.Format.Part(.init("url"), JSON::JSON.Optional(JSON::JSON.String(), nulls: .omitted)) }
 
                           init() {}
 
@@ -488,7 +511,7 @@
                           }
 
                           func shape(in trail: inout JSON::JSON.Shape.Trail) -> JSON::JSON.Shape {
-                              trail.record(Session.self, named: "Session") { trail in [member0.shape(in: &trail), member1.shape(in: &trail), member2.shape(in: &trail), member3.shape(in: &trail), member4.shape(in: &trail), member5.shape(in: &trail)] }
+                              trail.record(Session.self, named: "Session") { trail in [member0.shape(in: &trail, isRequired: true), member1.shape(in: &trail, isRequired: true), member2.shape(in: &trail, isRequired: true), member3.shape(in: &trail, isRequired: true), member4.shape(in: &trail, isRequired: false), member5.shape(in: &trail, isRequired: false)] }
                           }
 
                           func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Session {
@@ -498,29 +521,37 @@
                               var output3: ([String: String])? = nil
                               var output4: (String?)? = nil
                               var output5: (String?)? = nil
-                              var place = JSON::JSON.Span.Stream.Place.first
-                              while let key = try input.member(at: &place) {
+                              var reading: JSON::JSON.Format.Reading = try JSON::JSON.Format.reading(&input)
+                              while let key = try JSON::JSON.Format.key(&reading, from: &input) {
                                   if try member0.read(key, from: &input, into: &output0) { continue }
                                   if try member1.read(key, from: &input, into: &output1) { continue }
                                   if try member2.read(key, from: &input, into: &output2) { continue }
                                   if try member3.read(key, from: &input, into: &output3) { continue }
                                   if try member4.read(key, from: &input, into: &output4) { continue }
                                   if try member5.read(key, from: &input, into: &output5) { continue }
-                                  try input.skip()
+                                  try JSON::JSON.Format.skip(&input)
                               }
-                              return Session(successURL: try member0.resolve(output0, at: input), lineItems: try member1.resolve(output1, at: input), line1: try member2.resolve(output2, at: input), metadata: try member3.resolve(output3, at: input), customerEmail: try member4.resolve(output4, at: input), link: try member5.resolve(output5, at: input))
+                              return Session(successURL: try member0.resolve(output0, at: input), lineItems: try member1.resolve(output1, at: input), line1: try member2.resolve(output2, at: input), metadata: try member3.resolve(output3, at: input), customerEmail: try member4.resolve(output4, absent: .some(nil), at: input), link: try member5.resolve(output5, absent: .some(nil), at: input))
                           }
 
                           func serialize(_ output: borrowing Session, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
-                              var separator = Swift.UInt8(ascii: "{")
-                              try member0.write(output.`successURL`, into: &buffer, separator: &separator)
-                              try member1.write(output.`lineItems`, into: &buffer, separator: &separator)
-                              try member2.write(output.`line1`, into: &buffer, separator: &separator)
-                              try member3.write(output.`metadata`, into: &buffer, separator: &separator)
-                              try member4.write(output.`customerEmail`, into: &buffer, separator: &separator)
-                              try member5.write(output.`link`, into: &buffer, separator: &separator)
-                              if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
-                              buffer.append(Swift.UInt8(ascii: "}"))
+                              var count: Swift.UInt = 0
+                              if JSON::JSON.Format.isCounted {
+                                  if !member0.omits(output.`successURL`) { count += 1 }
+                                  if !member1.omits(output.`lineItems`) { count += 1 }
+                                  if !member2.omits(output.`line1`) { count += 1 }
+                                  if !member3.omits(output.`metadata`) { count += 1 }
+                                  if !member4.omits(output.`customerEmail`) { count += 1 }
+                                  if !member5.omits(output.`link`) { count += 1 }
+                              }
+                              var writing: JSON::JSON.Format.Writing = try JSON::JSON.Format.writing(count: .init(count), into: &buffer)
+                              try member0.write(output.`successURL`, &writing, into: &buffer)
+                              try member1.write(output.`lineItems`, &writing, into: &buffer)
+                              try member2.write(output.`line1`, &writing, into: &buffer)
+                              try member3.write(output.`metadata`, &writing, into: &buffer)
+                              try member4.write(output.`customerEmail`, &writing, into: &buffer)
+                              try member5.write(output.`link`, &writing, into: &buffer)
+                              try JSON::JSON.Format.end(writing, into: &buffer)
                           }
 
                           func json(_ output: borrowing Session) throws(JSON::JSON.Error) -> JSON::JSON {
@@ -577,8 +608,8 @@
                 #expect(
                     made == #"""
                         package struct Coder: JSON::JSON.Coding {
-                            private var member0: JSON::JSON.Member<Item.Codec> { JSON::JSON.Member("item", Item.coder) }
-                            private var member1: JSON::JSON.Member<JSON.Change<String>.Codec> { JSON::JSON.Member("change", JSON.Change<String>.coder, absent: .kept) }
+                            private var member0: JSON::JSON.Format.Part<Item.Codec> { JSON::JSON.Format.Part(.init("item"), Item.coder) }
+                            private var member1: JSON::JSON.Format.Part<JSON.Change<String>.Codec> { JSON::JSON.Format.Part(.init("change"), JSON.Change<String>.coder) }
                             private var rest: JSON::JSON.Rest<JSON::JSON.Number<Int>> { JSON::JSON.Rest(JSON::JSON.Number<Int>()) }
 
                             package init() {}
@@ -589,36 +620,40 @@
                             }
 
                             package func shape(in trail: inout JSON::JSON.Shape.Trail) -> JSON::JSON.Shape {
-                                trail.record(Box<Item>.self, named: "Box") { trail in [member0.shape(in: &trail), member1.shape(in: &trail)] }
+                                trail.record(Box<Item>.self, named: "Box") { trail in [member0.shape(in: &trail, isRequired: true), member1.shape(in: &trail, isRequired: false)] }
                             }
 
                             package func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Box<Item> {
                                 var output0: (Item)? = nil
                                 var output1: (JSON.Change<String>)? = nil
                                 var output2: [String: Int] = [:]
-                                var place = JSON::JSON.Span.Stream.Place.first
-                                while let key = try input.member(at: &place) {
+                                var reading: JSON::JSON.Format.Reading = try JSON::JSON.Format.reading(&input)
+                                while let key = try JSON::JSON.Format.key(&reading, from: &input) {
                                     if try member0.read(key, from: &input, into: &output0) { continue }
                                     if try member1.read(key, from: &input, into: &output1) { continue }
                                     try rest.read(key, from: &input, into: &output2)
                                 }
-                                return Box<Item>(item: try member0.resolve(output0, at: input), change: try member1.resolve(output1, at: input), others: output2)
+                                return Box<Item>(item: try member0.resolve(output0, at: input), change: try member1.resolve(output1, absent: .kept, at: input), others: output2)
                             }
 
                             package func serialize(_ output: borrowing Box<Item>, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
-                                var separator = Swift.UInt8(ascii: "{")
-                                try member0.write(output.`item`, into: &buffer, separator: &separator)
-                                try member1.write(output.`change`, into: &buffer, separator: &separator)
-                                try rest.write(output.`others`, into: &buffer, separator: &separator, except: [member0.key, member1.key])
-                                if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
-                                buffer.append(Swift.UInt8(ascii: "}"))
+                                var count: Swift.UInt = 0
+                                if JSON::JSON.Format.isCounted {
+                                    if !member0.omits(output.`item`) { count += 1 }
+                                    if !member1.omits(output.`change`) { count += 1 }
+                                }
+                                var writing: JSON::JSON.Format.Writing = try JSON::JSON.Format.writing(count: .init(count), into: &buffer)
+                                try member0.write(output.`item`, &writing, into: &buffer)
+                                try member1.write(output.`change`, &writing, into: &buffer)
+                                try rest.write(output.`others`, into: &buffer, separator: &writing, except: [member0.name.text, member1.name.text])
+                                try JSON::JSON.Format.end(writing, into: &buffer)
                             }
 
                             package func json(_ output: borrowing Box<Item>) throws(JSON::JSON.Error) -> JSON::JSON {
                                 var members: [(Swift.String, JSON::JSON)] = []
                                 try member0.write(output.`item`, into: &members)
                                 try member1.write(output.`change`, into: &members)
-                                try rest.write(output.`others`, into: &members, except: [member0.key, member1.key])
+                                try rest.write(output.`others`, into: &members, except: [member0.name.text, member1.name.text])
                                 return JSON::JSON.object(members)
                             }
                         }
@@ -629,12 +664,12 @@
 
             @Test func `a record of more than thirty-two members is shaped and read in pieces`() throws {
                 let lines = { (indent: String, line: (Int) -> String) in (0..<33).map(line).joined(separator: "\n" + indent) }
-                let keys = (0..<33).map { "member\($0).key" }.joined(separator: ", ")
+                let keys = (0..<33).map { "member\($0).name.text" }.joined(separator: ", ")
                 let made = try expansion("struct Wide { \(raw: lines("") { "var p\($0): Int" }); @Rest var others: [String: Bool] }")
                 #expect(
                     made == """
                         struct Coder: JSON::JSON.Coding {
-                            \(lines("    ") { "private var member\($0): JSON::JSON.Member<JSON::JSON.Number<Int>> { JSON::JSON.Member(\"p\($0)\", JSON::JSON.Number<Int>()) }" })
+                            \(lines("    ") { "private var member\($0): JSON::JSON.Format.Part<JSON::JSON.Number<Int>> { JSON::JSON.Format.Part(.init(\"p\($0)\"), JSON::JSON.Number<Int>()) }" })
                             private var rest: JSON::JSON.Rest<JSON::JSON.Bool> { JSON::JSON.Rest(JSON::JSON.Bool()) }
 
                             init() {}
@@ -652,38 +687,34 @@
                             }
 
                             private func shapes0(in trail: inout JSON::JSON.Shape.Trail) -> [JSON::JSON.Shape.Member] {
-                                [\((0..<32).map { "member\($0).shape(in: &trail)" }.joined(separator: ", "))]
+                                [\((0..<32).map { "member\($0).shape(in: &trail, isRequired: true)" }.joined(separator: ", "))]
                             }
 
                             private func shapes1(in trail: inout JSON::JSON.Shape.Trail) -> [JSON::JSON.Shape.Member] {
-                                [member32.shape(in: &trail)]
-                            }
-
-                            private struct _Slots {
-                                \(lines("        ") { "var output\($0): (Int)? = nil" })
-                                var output33: [String: Bool] = [:]
-                            }
-
-                            @inline(never)
-                            private func read(_ key: Swift.String, from input: inout JSON::JSON.Span.Stream, into slots: inout _Slots) throws(JSON::JSON.Error) -> Swift.Bool {
-                                \(lines("        ") { "if try member\($0).read(key, from: &input, into: &slots.output\($0)) { return true }" })
-                                return false
-                            }
-
-                            @inline(never)
-                            private func resolve(_ slots: inout _Slots, at input: borrowing JSON::JSON.Span.Stream) throws(JSON::JSON.Error) {
-                                \(lines("        ") { "slots.output\($0) = try member\($0).resolve(slots.output\($0), at: input)" })
-                            }
-
-                            @inline(never)
-                            private func record(_ slots: consuming _Slots) -> Wide {
-                                return Wide(\((0..<33).map { "p\($0): slots.output\($0)!" }.joined(separator: ", ")), others: slots.output33)
+                                [member32.shape(in: &trail, isRequired: true)]
                             }
 
                             func parse(_ input: inout JSON::JSON.Span.Stream) throws(JSON::JSON.Error) -> Wide {
-                                var slots = _Slots()
-                                var place = JSON::JSON.Span.Stream.Place.first
-                                while let key = try input.member(at: &place) {
+                                struct Slots {
+                                    \(lines("            ") { "var output\($0): (Int)? = nil" })
+                                    var output33: [String: Bool] = [:]
+                                }
+                                @inline(never)
+                                func read(_ key: JSON::JSON.Format.Key, from input: inout JSON::JSON.Format.Input, into slots: inout Slots) throws(JSON::JSON.Format.Failure) -> Swift.Bool {
+                                    \(lines("            ") { "if try member\($0).read(key, from: &input, into: &slots.output\($0)) { return true }" })
+                                    return false
+                                }
+                                @inline(never)
+                                func resolve(_ slots: inout Slots, at input: borrowing JSON::JSON.Format.Input) throws(JSON::JSON.Format.Failure) {
+                                    \(lines("            ") { "slots.output\($0) = try member\($0).resolve(slots.output\($0), at: input)" })
+                                }
+                                @inline(never)
+                                func record(_ slots: consuming Slots) -> Wide {
+                                    Wide(\((0..<33).map { "p\($0): slots.output\($0)!" }.joined(separator: ", ")), others: slots.output33)
+                                }
+                                var slots = Slots()
+                                var reading: JSON::JSON.Format.Reading = try JSON::JSON.Format.reading(&input)
+                                while let key = try JSON::JSON.Format.key(&reading, from: &input) {
                                     if try read(key, from: &input, into: &slots) { continue }
                                     try rest.read(key, from: &input, into: &slots.output33)
                                 }
@@ -692,11 +723,14 @@
                             }
 
                             func serialize(_ output: borrowing Wide, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
-                                var separator = Swift.UInt8(ascii: "{")
-                                \(lines("        ") { "try member\($0).write(output.`p\($0)`, into: &buffer, separator: &separator)" })
-                                try rest.write(output.`others`, into: &buffer, separator: &separator, except: [\(keys)])
-                                if separator == Swift.UInt8(ascii: "{") { buffer.append(separator) }
-                                buffer.append(Swift.UInt8(ascii: "}"))
+                                var count: Swift.UInt = 0
+                                if JSON::JSON.Format.isCounted {
+                                    \(lines("            ") { "if !member\($0).omits(output.`p\($0)`) { count += 1 }" })
+                                }
+                                var writing: JSON::JSON.Format.Writing = try JSON::JSON.Format.writing(count: .init(count), into: &buffer)
+                                \(lines("        ") { "try member\($0).write(output.`p\($0)`, &writing, into: &buffer)" })
+                                try rest.write(output.`others`, into: &buffer, separator: &writing, except: [\(keys)])
+                                try JSON::JSON.Format.end(writing, into: &buffer)
                             }
 
                             func json(_ output: borrowing Wide) throws(JSON::JSON.Error) -> JSON::JSON {
@@ -728,6 +762,11 @@
                 let reason = "@Coded: @Coded reads `@Rest` on one property of type `[String: Value]`, not on"
                 #expect(try diagnostics(of: "struct S { @Rest var all: [Int: Int] }") == ["\(reason) `all`"])
                 #expect(try diagnostics(of: "struct S { @Rest var one: [String: Int]; @Rest var two: [String: Int] }") == ["\(reason) `two`"])
+            }
+
+            @Test func `a rest on a type that names another format is diagnosed`() throws {
+                let found = try diagnostics(of: "struct S { @Rest var others: [String: Int] }", by: "@Coded(CBOR.Format.self)")
+                #expect(found == ["@Coded(CBOR.Format.self): `@Rest` is read as JSON only: code this type as CBOR.Format by hand"])
             }
 
             @Test func `an option the macro does not know is diagnosed`() throws {

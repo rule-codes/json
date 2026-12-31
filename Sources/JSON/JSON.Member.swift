@@ -5,15 +5,13 @@ extension JSON {
 
     // UNFROZEN: member options sit next to the key; more may join them, such as other keys
     public struct Member<Value: JSON.Coding> {
-        public let key: Swift::String
-        public let value: Value
+        public let part: JSON.Format.Part<Value>
         public let absent: Value.Output?
         public let description: Swift::String?
 
         @inlinable
         public init(_ key: Swift::String, _ value: Value, absent: Value.Output? = nil, description: Swift::String? = nil) {
-            self.key = key
-            self.value = value
+            self.part = JSON.Format.Part(Coder::Coder.Name(key), value)
             self.absent = absent
             self.description = description
         }
@@ -23,6 +21,12 @@ extension JSON {
 extension JSON.Member: Sendable where Value: Sendable, Value.Output: Sendable {}
 
 extension JSON.Member {
+
+    @inlinable
+    public var key: Swift::String { part.name.text }
+
+    @inlinable
+    public var value: Value { part.value }
 
     @inlinable
     public var unread: Value.Output? { nil }
@@ -48,13 +52,7 @@ extension JSON.Member {
         from input: inout JSON.Span.Stream,
         into slot: inout Value.Output?
     ) throws(JSON.Error) -> Swift::Bool {
-        guard IETF.RFC.`8259`.Object.Name(key) == IETF.RFC.`8259`.Object.Name(self.key) else { return false }
-        do throws(JSON.Error) {
-            slot = try value.parse(&input)
-        } catch {
-            throw JSON.Error(error, under: .member(key), at: input.position())
-        }
-        return true
+        try part.read(key, from: &input, into: &slot)
     }
 
     @inlinable
@@ -62,8 +60,7 @@ extension JSON.Member {
         _ slot: consuming Value.Output?,
         at input: borrowing JSON.Span.Stream
     ) throws(JSON.Error) -> Value.Output {
-        guard let output = slot ?? absent else { throw JSON.Error(.missingKey(key), under: nil, at: input.position()) }
-        return output
+        try part.resolve(slot, absent: absent, at: input)
     }
 
     @inlinable
@@ -74,7 +71,7 @@ extension JSON.Member {
 
     @inlinable
     public func shape(in trail: inout JSON.Shape.Trail) -> JSON.Shape.Member {
-        JSON.Shape.Member(key: key, shape: value.shape(in: &trail), isRequired: absent == nil, description: description)
+        part.shape(in: &trail, isRequired: absent == nil, description: description)
     }
 
     @inlinable
@@ -83,12 +80,7 @@ extension JSON.Member {
         into buffer: inout [UInt8],
         separator: inout UInt8
     ) throws(JSON.Error) {
-        guard !value.omits(output) else { return }
-        buffer.append(separator)
-        separator = UInt8(ascii: ",")
-        JSON.Encode.encode(.string(key), into: &buffer)
-        buffer.append(UInt8(ascii: ":"))
-        try value.serialize(output, into: &buffer)
+        try part.write(output, &separator, into: &buffer)
     }
 
     @inlinable
@@ -105,7 +97,6 @@ extension JSON.Member {
         _ output: borrowing Value.Output,
         into members: inout [(Swift::String, JSON)]
     ) throws(JSON.Error) {
-        guard !value.omits(output) else { return }
-        members.append((key, try value.json(output)))
+        try part.write(output, into: &members)
     }
 }

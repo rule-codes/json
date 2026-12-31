@@ -133,6 +133,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-6570", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-791", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9562", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-8949", branch: "main"),
     ],
     targets: [
         .target(
@@ -415,6 +416,8 @@ let package = Package(
         .testTarget(
             name: "JSON Tests",
             dependencies: [
+                .product(name: "Coder Test Support", package: "coder"),
+                .product(name: "IETF RFC 8949", package: "ietf-rfc-8949", condition: .when(traits: ["Macros"])),
                 .target(name: "JSON Standard Library Integration"),
                 .product(name: "Coder Macros", package: "coder", condition: .when(traits: ["Macros"])),
                 .target(name: "JSON"),

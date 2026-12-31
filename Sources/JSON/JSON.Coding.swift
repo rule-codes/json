@@ -11,8 +11,6 @@ extension JSON {
         Failure == JSON.Error,
         Output: Copyable & Escapable
     {
-        func omits(_ output: borrowing Output) -> Swift::Bool
-
         var shape: JSON.Shape { get }
 
         func shape(in trail: inout JSON.Shape.Trail) -> JSON.Shape
@@ -24,11 +22,6 @@ extension JSON {
 }
 
 extension JSON.Coding {
-
-    @inlinable
-    public func omits(_ output: borrowing Output) -> Swift::Bool {
-        false
-    }
 
     @inlinable
     public var shape: JSON.Shape { .any }

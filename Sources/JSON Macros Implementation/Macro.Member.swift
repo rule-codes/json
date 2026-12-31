@@ -78,11 +78,11 @@
             return ["JSON", "JSON.JSON", "JSON::JSON"].contains(member.baseType.trimmedDescription)
         }
 
-        var expression: String {
-            let coder = Self.coder(for: type, nulls: nulls)
-            let fallback = absent ?? (type.is(OptionalTypeSyntax.self) ? ".some(nil)" : Self.changes(type) ? ".kept" : nil)
-            return "JSON::JSON.Member(\(key), \(coder)\(fallback.map { ", absent: \($0)" } ?? ""))"
+        var fallback: String? {
+            absent ?? (type.is(OptionalTypeSyntax.self) ? ".some(nil)" : Self.changes(type) ? ".kept" : nil)
         }
+
+        var expression: String { "JSON::JSON.Format.Part(.init(\(key)), \(Self.coder(for: type, nulls: nulls)))" }
     }
 
     extension AttributeListSyntax {
