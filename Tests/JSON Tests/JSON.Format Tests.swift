@@ -1,16 +1,18 @@
 #if Macros
     import Coder
     import Coder_Macros
-    public import Coder_Test_Support
-    public import IETF_RFC_8949
-    public import JSON
+    import Coder_Test_Support
+    import IETF_RFC_8949
+    import JSON
     import JSON_Macros
     import Testing
 
     private typealias CBOR = IETF.RFC.`8949`
 
-    extension Coder::Coder.Sampled: JSON.Coded {}
-    extension Coder::Coder.Sampled: @retroactive IETF.RFC.`8949`.Coded {}
+    private enum Step: Swift::String, JSON.Coded, IETF.RFC.`8949`.Coded {
+        case first
+        case second = "the second"
+    }
 
     @Coded(CBOR.Format.self)
     private struct Box<Value: JSON.Coded & IETF.RFC.`8949`.Coded>: CBOR.Coded {
@@ -74,7 +76,11 @@
             repeat try check(each samples.types)
         }
 
-        @Test func `each type of the shared list is a member of one record, as JSON and as CBOR`() throws { try check(Coder::Coder.members) }
+        @Test func `each type of the shared list is a member of one record, as JSON and as CBOR`() throws {
+            try check(Coder::Coder.members)
+            try check(Coder::Coder.Sample([Step.first, .second]))
+            try check(Coder::Coder.Sample([[Step.first: [1], .second: []]]))
+        }
 
         @Test func `one annotation gives a record the same members in both formats`() throws {
             let address = Address(street: "Kade", number: 7)
