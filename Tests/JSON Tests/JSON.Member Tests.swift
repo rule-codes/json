@@ -20,6 +20,22 @@ import Testing
         #expect(try Self.text(JSON.Set(JSON.Bool()), []) == "[]")
     }
 
+    @Test func `a member adds itself to the values of an object, and one that omits its value adds nothing`() throws {
+        var members: [(String, JSON)] = []
+        try JSON.Member("a", JSON.Number<Int>()).write(1, into: &members)
+        try JSON.Member("b", JSON.Optional(JSON.Bool(), nulls: .omitted)).write(nil, into: &members)
+        #expect(members.map(\.0) == ["a"])
+        #expect(members.map(\.1) == [1])
+    }
+
+    @Test func `a name that no case has is refused with the name it got`() {
+        let bytes: [Byte] = Array("{}".utf8).map { Byte($0) }
+        let span = bytes.span
+        let input = JSON.Span.Stream(span)
+        let error = JSON.Format.unknown("third", at: input)
+        #expect(error.description.contains("expected one of the cases, got third"))
+    }
+
     @Test func `an object states, writes and reads each of its members`() throws {
         let output: (Int, Bool?) = (1, true)
         #expect(try Self.text(Self.pair, output) == #"{"a":1,"b":true}"#)
