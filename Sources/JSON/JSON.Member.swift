@@ -71,7 +71,7 @@ extension JSON.Member {
 
     @inlinable
     public func shape(in trail: inout JSON.Shape.Trail) -> JSON.Shape.Member {
-        part.shape(in: &trail, isRequired: absent == nil, description: description)
+        part.shape(in: &trail, presence: absent == nil ? .required : .optional, description: description)
     }
 
     @inlinable

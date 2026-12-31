@@ -4,7 +4,7 @@
 
         static func shaping(of name: String, titled title: String, access: String, members: [(offset: Int, isRequired: Bool)]) -> String {
             let shapes = { (members: ArraySlice<(offset: Int, isRequired: Bool)>) in
-                "[" + members.map { "member\($0.offset).shape(in: &trail, isRequired: \($0.isRequired))" }.joined(separator: ", ") + "]"
+                "[" + members.map { "member\($0.offset).shape(in: &trail, presence: .\($0.isRequired ? "required" : "optional"))" }.joined(separator: ", ") + "]"
             }
             var pieces: [ArraySlice<(offset: Int, isRequired: Bool)>] = []
             var rest = members[...]
