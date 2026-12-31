@@ -23,9 +23,7 @@
             for refusal in Derivation.Refusal.members(of: record) + Derivation.Refusal.options(of: node) {
                 Self.report(Message(text: refusal.reason), at: refusal.node, in: context)
             }
-            let arguments = record.genericParameterClause.map { "<" + $0.parameters.map(\.name.text).joined(separator: ", ") + ">" } ?? ""
-            let bare = record.name.trimmedDescription
-            let name = (["Coder", "Codec", "Input", "Output", "Buffer", "Failure", "Body"].contains(bare) ? context.owners : []).map { $0 + "." }.joined() + bare + arguments
+            let name = Derivation.output(of: record, in: context)
             let access = record.modifiers.map(\.name.text).first { $0 == "public" || $0 == "package" }.map { "\($0) " } ?? ""
             let members = Member.all(of: record, keys: Self.keys(in: node), nulls: Self.nulls(in: node))
             let labels = record.labels(for: members.map(\.name))
@@ -71,7 +69,7 @@
                     : "try member\(index).write(output.`\(member.name)`, into: &members)"
             }
             let keyword = members.isEmpty ? "let" : "var"
-            let title = bare.filter { $0 != "`" }
+            let title = record.name.trimmedDescription.filter { $0 != "`" }
             let shaping = Self.shaping(of: name, titled: title, access: access, members: named.map { ($0.offset, $0.element.fallback == nil) })
             return [
                 Self.declaration(
