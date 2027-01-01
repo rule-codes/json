@@ -26,6 +26,19 @@
             }
 
             @Test
+            func `the coder of a URI is its JSON coder wherever JSON is read or written`() throws {
+                let uri = try IETF.RFC.`3986`.URI("a:b")
+                #expect(try IETF.RFC.`3986`.URI.coder.parse(json: .string("a:b")) == uri)
+                #expect(try IETF.RFC.`3986`.URI.coder.json(uri).serialize() == #""a:b""#)
+                #expect(try IETF.RFC.`3986`.URI.coder.parse(#""a:b""#) == uri)
+                let bytes: [UInt8] = try IETF.RFC.`3986`.URI.coder.serialize(uri)
+                #expect(String(decoding: bytes, as: UTF8.self) == #""a:b""#)
+                var written: [UInt8] = []
+                try IETF.RFC.`3986`.URI.coder.serialize(uri, into: &written)
+                #expect(written == bytes)
+            }
+
+            @Test
             func `a text that is no URI is refused with the reason`() throws {
                 let text = "https://exa mple.com"
                 let reason = try #require(throws: IETF.RFC.`3986`.Error.self) { try IETF.RFC.`3986`.URI(text) }
