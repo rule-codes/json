@@ -72,7 +72,8 @@ extension JSON.Array: JSON.Coding {
     public func serialize(_ output: borrowing [Element.Output], into buffer: inout [UInt8]) throws(JSON.Error) {
         buffer.append(UInt8(ascii: "["))
         var separator: UInt8? = nil
-        for (index, value) in (copy output).enumerated() {
+        var index = 0
+        for value in copy output {
             if let separator { buffer.append(separator) }
             separator = UInt8(ascii: ",")
             do throws(JSON.Error) {
@@ -80,6 +81,7 @@ extension JSON.Array: JSON.Coding {
             } catch {
                 throw JSON.Error(error, under: .index(index))
             }
+            index += 1
         }
         buffer.append(UInt8(ascii: "]"))
     }
