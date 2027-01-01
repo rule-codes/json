@@ -1,5 +1,6 @@
 import JSON
 import Lexer
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @Suite
@@ -12,7 +13,7 @@ struct `JSON.Span.Stream Tests` {
     }
 
     #if os(macOS) || os(Linux) || os(Windows)
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a position is placed up to the end of the text, and one past it stops`() async {
             #expect(Self.placed("[\n1", at: 3) == "line 2, column 2 (byte 3)")
             await #expect(processExitsWith: .failure) {

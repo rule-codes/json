@@ -1,12 +1,13 @@
 import JSON
 import JSON_Standard_Library_Integration
+import Standard_Library_Extensions_Test_Support
 import Stream_Test_Support
 import Testing
 
 enum `JSON.ND Tests` {}
 
 extension `JSON.ND Tests` {
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct Test {}
 }
 

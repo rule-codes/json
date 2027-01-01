@@ -4,6 +4,7 @@
     import JSON_Macros
     import JSON_Operation
     import JSON_Standard_Library_Integration
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     private enum Refused: Swift::Error, Equatable {
@@ -40,7 +41,7 @@
 
     extension JSON.Service {
         @Suite struct Serve {
-            @Test(.timeLimit(.minutes(1))) func `a call that returns a value gives the value as JSON`() async throws {
+            @Test(.hang) func `a call that returns a value gives the value as JSON`() async throws {
                 let arguments = try JSON.parse(#"{"title":"Emma","copies":2}"#)
                 guard case .returned(let value?) = await Library.Lend.serve(arguments, on: Library.open) else {
                     Issue.record("the call did not return a value")
@@ -49,7 +50,7 @@
                 #expect(value.serialize() == "2")
             }
 
-            @Test(.timeLimit(.minutes(1))) func `a call that returns a coded record gives the record as JSON`() async throws {
+            @Test(.hang) func `a call that returns a coded record gives the record as JSON`() async throws {
                 let arguments = try JSON.parse(#"{"title":"Emma"}"#)
                 guard case .returned(let value?) = await Library.Loan.serve(arguments, on: Library.open) else {
                     Issue.record("the call did not return a value")
@@ -58,7 +59,7 @@
                 #expect(value.serialize() == #"{"title":"Emma","copies":1}"#)
             }
 
-            @Test(.timeLimit(.minutes(1))) func `a call that returns nothing gives no value`() async throws {
+            @Test(.hang) func `a call that returns nothing gives no value`() async throws {
                 let arguments = try JSON.parse("{}")
                 guard case .returned(nil) = await Library.Close.serve(arguments, on: Library.open) else {
                     Issue.record("the call did not return nothing")
@@ -66,7 +67,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1))) func `a failure of the operation is given as its failure`() async throws {
+            @Test(.hang) func `a failure of the operation is given as its failure`() async throws {
                 let arguments = try JSON.parse(#"{"title":"Emma","copies":0}"#)
                 guard case .failed(let failure) = await Library.Lend.serve(arguments, on: Library.open) else {
                     Issue.record("the call did not fail")
@@ -75,7 +76,7 @@
                 #expect(failure == .none)
             }
 
-            @Test(.timeLimit(.minutes(1))) func `arguments that do not read as the input never reach the operation`() async throws {
+            @Test(.hang) func `arguments that do not read as the input never reach the operation`() async throws {
                 let arguments = try JSON.parse(#"{"title":"Emma"}"#)
                 guard case .invalid = await Library.Lend.serve(arguments, on: Library.open) else {
                     Issue.record("the arguments were read")
@@ -83,7 +84,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1))) func `a result that has no JSON is given as the reason it has none`() async throws {
+            @Test(.hang) func `a result that has no JSON is given as the reason it has none`() async throws {
                 let arguments = try JSON.parse(#"{"title":"Emma"}"#)
                 guard case .unwritable(let error) = await Library.Weigh.serve(arguments, on: Library.open) else {
                     Issue.record("a number that is none was written")

@@ -134,6 +134,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-791", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9562", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-8949", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -411,6 +412,7 @@ let package = Package(
                 .target(name: "JSON Operation"),
                 .target(name: "JSON Standard Library Integration"),
                 .product(name: "Interface", package: "interface", condition: .when(traits: ["Operation"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions", condition: .when(traits: ["Operation"])),
             ]
         ),
         .testTarget(
@@ -430,6 +432,7 @@ let package = Package(
                 .product(name: "Stream Test Support", package: "stream"),
                 .product(name: "Interface", package: "interface", condition: .when(traits: ["Macros"])),
                 .product(name: "ISO 9945 Kernel Thread", package: "iso-9945", condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux], traits: ["ISO_9945"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             exclude: ["Fixtures"]
         ),
