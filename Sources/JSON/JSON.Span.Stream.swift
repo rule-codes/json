@@ -105,6 +105,18 @@ extension JSON.Span.Stream {
 extension JSON.Span.Stream {
 
     @inlinable
+    internal static func startsNumber(_ text: Swift::String) -> Swift::Bool {
+        text.utf8.span.bytes { (bytes: borrowing Swift::Span<Byte>) in
+            var stream = JSON.Span.Stream(bytes)
+            guard let unit = stream.peek() else { return false }
+            return unit == UInt8(ascii: "-") || UInt8(ascii: "0")...UInt8(ascii: "9") ~= unit
+        }
+    }
+}
+
+extension JSON.Span.Stream {
+
+    @inlinable
     @_lifetime(self: copy self)
     public mutating func expect(_ expected: Token) throws(JSON.Error) {
         guard let token = try next() else {

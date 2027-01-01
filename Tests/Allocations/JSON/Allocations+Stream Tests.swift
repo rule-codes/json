@@ -1,6 +1,7 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Byte
+    import Coder
     import IETF_RFC_8259
     import JSON
     import Testing
@@ -340,6 +341,14 @@
             // CEILING: The case that holds the place of an error is indirect: its box is the one allocation.
             Self.record("JSON.Error.init(_:under:at:)", expected: 1) {
                 Benchmark.consume(JSON.Error(Self.mismatch, under: nil, at: Self.start))
+            }
+        }
+
+        @Test
+        func `JSON.Format.failure(_:under:) names the member of an error`() {
+            // CEILING: The path's list of steps and the box of the indirect case are the two allocations.
+            Self.record("JSON.Format.failure(_:under:)", expected: 2) {
+                Benchmark.consume(JSON.Format.failure(Self.mismatch, under: .init("a")))
             }
         }
 

@@ -42,7 +42,11 @@ extension JSON.Rest {
             separator = UInt8(ascii: ",")
             JSON.Encode.encode(.string(key), into: &buffer)
             buffer.append(UInt8(ascii: ":"))
-            try value.serialize(element, into: &buffer)
+            do throws(JSON.Error) {
+                try value.serialize(element, into: &buffer)
+            } catch {
+                throw JSON.Error(error, under: .member(key))
+            }
         }
     }
 
@@ -53,7 +57,11 @@ extension JSON.Rest {
         except named: [Swift::String]
     ) throws(JSON.Error) {
         for (key, element) in Self.sorted(output, except: named) {
-            members.append((key, try value.json(element)))
+            do throws(JSON.Error) {
+                members.append((key, try value.json(element)))
+            } catch {
+                throw JSON.Error(error, under: .member(key))
+            }
         }
     }
 

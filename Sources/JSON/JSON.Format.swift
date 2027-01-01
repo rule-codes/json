@@ -30,19 +30,20 @@ extension JSON.Format: Coder::Coder.Format {
     @inlinable
     public static func skip(_ input: inout JSON.Span.Stream) throws(JSON.Error) { try input.skip() }
 
-    @inlinable
     public static func unknown(_ name: Swift::String, at input: borrowing JSON.Span.Stream) -> JSON.Error {
         JSON.Error(.typeMismatch(expected: "one of the cases", got: name), under: nil, at: input.position())
     }
 
-    @inlinable
     public static func missing(_ name: borrowing Coder::Coder.Name, at input: borrowing JSON.Span.Stream) -> JSON.Error {
         JSON.Error(.missingKey(name.text), under: nil, at: input.position())
     }
 
-    @inlinable
     public static func failure(_ failure: JSON.Error, under name: borrowing Coder::Coder.Name, at input: borrowing JSON.Span.Stream) -> JSON.Error {
         JSON.Error(failure, under: .member(name.text), at: input.position())
+    }
+
+    public static func failure(_ failure: JSON.Error, under name: borrowing Coder::Coder.Name) -> JSON.Error {
+        JSON.Error(failure, under: .member(name.text))
     }
 
     @inlinable

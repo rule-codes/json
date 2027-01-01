@@ -42,8 +42,9 @@ extension JSON.Coding {
 
     @inlinable
     public func parse(_ text: Swift::String) throws(JSON.Error) -> Output {
-        let bytes = text.utf8.map { Byte($0) }
-        return try parse(bytes.span)
+        try text.utf8.span.bytes { (bytes: borrowing Swift::Span<Byte>) throws(JSON.Error) in
+            try parse(bytes)
+        }
     }
 }
 
@@ -67,8 +68,12 @@ extension JSON.Coding {
     @inlinable
     public func parse(json: JSON) throws(JSON.Error) -> Output {
         let text = JSON.Encode.encode(json.value)
-        return try text.span.bytes { (bytes: borrowing Swift::Span<Byte>) throws(JSON.Error) in
-            try parse(bytes)
+        do throws(JSON.Error) {
+            return try text.span.bytes { (bytes: borrowing Swift::Span<Byte>) throws(JSON.Error) in
+                try parse(bytes)
+            }
+        } catch {
+            throw error.unplaced
         }
     }
 }

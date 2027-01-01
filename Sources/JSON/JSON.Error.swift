@@ -17,7 +17,7 @@ extension JSON {
 
         case unknown
 
-        indirect case at(JSON.Path, position: IETF.RFC.`8259`.Position, JSON.Error)
+        indirect case at(JSON.Path, position: IETF.RFC.`8259`.Position?, JSON.Error)
 
         @usableFromInline
         internal init(_ error: IETF.RFC.`8259`.Error) {
@@ -92,8 +92,8 @@ extension JSON.Error: CustomStringConvertible {
             return "Unknown JSON error"
 
         case .at(let path, let position, let error):
-            let place = path.steps.isEmpty ? "" : "\(path), "
-            return "at \(place)byte \(position.offset): \(error)"
+            let places = (path.steps.isEmpty ? [] : ["\(path)"]) + (position.map { ["byte \($0.offset)"] } ?? [])
+            return places.isEmpty ? "\(error)" : "at \(places.joined(separator: ", ")): \(error)"
         }
     }
 }
@@ -104,8 +104,7 @@ extension JSON.Error {
         return self
     }
 
-    @inlinable
-    public init(_ error: JSON.Error, under step: JSON.Path.Step?, at position: @autoclosure () -> IETF.RFC.`8259`.Position) {
+    public init(_ error: JSON.Error, under step: JSON.Path.Step?, at position: @autoclosure () -> IETF.RFC.`8259`.Position? = nil) {
         switch error {
         case .at(var path, let found, let inner):
             if let step { path.steps.insert(step, at: 0) }
@@ -114,5 +113,11 @@ extension JSON.Error {
         default:
             self = .at(JSON.Path(step.map { [$0] } ?? []), position: position(), error)
         }
+    }
+
+    @usableFromInline
+    internal var unplaced: JSON.Error {
+        guard case .at(let path, _, let error) = self else { return self }
+        return .at(path, position: nil, error)
     }
 }

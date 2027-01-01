@@ -64,6 +64,29 @@ extension JSON.Member {
     }
 
     @inlinable
+    internal func read(
+        _ key: Swift::String,
+        from json: JSON,
+        into slot: consuming Value.Output?,
+        found: inout Swift::Bool
+    ) throws(JSON.Error) -> Value.Output? {
+        guard !found, JSON.Format.matches(key, part.name) else { return slot }
+        found = true
+        do throws(JSON.Error) {
+            return try value.parse(json: json)
+        } catch {
+            throw JSON.Error(error, under: .member(self.key))
+        }
+    }
+
+    @inlinable
+    internal func resolve(_ slot: consuming Value.Output?) throws(JSON.Error) -> Value.Output {
+        if let output = consume slot { return output }
+        if let absent { return absent }
+        throw JSON.Error(.missingKey(key), under: nil)
+    }
+
+    @inlinable
     public var shape: JSON.Shape.Member {
         var trail = JSON.Shape.Trail()
         return shape(in: &trail)
@@ -89,7 +112,11 @@ extension JSON.Member {
         into members: inout [(key: Swift::String, value: IETF.RFC.`8259`.Value)]
     ) throws(JSON.Error) {
         guard !value.omits(output) else { return }
-        members.append((key, try value.json(output).value))
+        do throws(JSON.Error) {
+            members.append((key, try value.json(output).value))
+        } catch {
+            throw JSON.Error(error, under: .member(key))
+        }
     }
 
     @inlinable

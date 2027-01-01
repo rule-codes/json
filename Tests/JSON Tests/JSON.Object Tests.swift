@@ -137,7 +137,7 @@
                     }
                     #expect(path == JSON.Path([.member("tags"), .index(1)]))
                     #expect("\(path)" == "tags[1]")
-                    #expect("\(position.offset)" == "32")
+                    #expect(position.map { "\($0.offset)" } == "32")
                     #expect("\(error)".hasPrefix("at tags[1], byte 32: "))
                     #expect(error.cause != error)
                 }

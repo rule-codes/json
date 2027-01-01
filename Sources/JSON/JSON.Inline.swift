@@ -65,7 +65,11 @@ extension JSON.Inline: JSON.Coding {
         buffer.append(UInt8(ascii: "["))
         for index in output.indices {
             if index > 0 { buffer.append(UInt8(ascii: ",")) }
-            try element.serialize(output[index], into: &buffer)
+            do throws(JSON.Error) {
+                try element.serialize(output[index], into: &buffer)
+            } catch {
+                throw JSON.Error(error, under: .index(index))
+            }
         }
         buffer.append(UInt8(ascii: "]"))
     }
@@ -74,7 +78,13 @@ extension JSON.Inline: JSON.Coding {
     public func json(_ output: borrowing Swift::InlineArray<count, Element.Output>) throws(JSON.Error) -> JSON {
         var elements: [IETF.RFC.`8259`.Value] = []
         elements.reserveCapacity(count)
-        for index in output.indices { elements.append(try element.json(output[index]).value) }
+        for index in output.indices {
+            do throws(JSON.Error) {
+                elements.append(try element.json(output[index]).value)
+            } catch {
+                throw JSON.Error(error, under: .index(index))
+            }
+        }
         return JSON(.array(IETF.RFC.`8259`.Array(elements)))
     }
 }

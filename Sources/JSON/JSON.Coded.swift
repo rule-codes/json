@@ -41,19 +41,11 @@ extension JSON.Coded {
 
     @inlinable
     public init(jsonString: Swift::String) throws(JSON.Error) {
-        let json = try JSON.parse(jsonString)
-        self = try Self.deserialize(json)
+        self = try Self.coder.parse(jsonString)
     }
 
     @inlinable
-    public init<Bytes>(jsonBytes: Bytes) throws(JSON.Error)
-    where Bytes: Swift.Collection<Byte>, Bytes: Sendable, Bytes.Index: Sendable {
-        let json = try JSON.parse(jsonBytes)
-        self = try Self.deserialize(json)
-    }
-
-    @inlinable
-    public static func from<Bytes>(eventDecodingJsonBytes bytes: Bytes) throws(JSON.Error) -> Self
+    public init<Bytes>(jsonBytes bytes: Bytes) throws(JSON.Error)
     where Bytes: Swift.Collection<Byte>, Bytes: Sendable, Bytes.Index: Sendable {
         let coder = Self.coder
         let fast: Result<Self, JSON.Error>? =
@@ -65,10 +57,16 @@ extension JSON.Coded {
                 }
             }
         switch fast {
-        case .success(let value)?: return value
+        case .success(let value)?: self = value
         case .failure(let error)?: throw error
-        case nil: return try coder.parse(Swift.Array(bytes).span)
+        case nil: self = try coder.parse(Swift.Array(bytes).span)
         }
+    }
+
+    @inlinable
+    public static func from<Bytes>(eventDecodingJsonBytes bytes: Bytes) throws(JSON.Error) -> Self
+    where Bytes: Swift.Collection<Byte>, Bytes: Sendable, Bytes.Index: Sendable {
+        try Self(jsonBytes: bytes)
     }
 }
 

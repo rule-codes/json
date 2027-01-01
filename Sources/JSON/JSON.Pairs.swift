@@ -45,7 +45,26 @@ extension JSON.Pairs: JSON.Coding {
         var pairs: [(Key.Output, Value.Output)] = []
         var place = JSON.Span.Stream.Place.first
         while let name = try input.member(at: &place) {
-            pairs.append((try key.parse(name: name), try value.parse(&input)))
+            do throws(JSON.Error) {
+                pairs.append((try key.parse(name: name), try value.parse(&input)))
+            } catch {
+                throw JSON.Error(error, under: .member(name), at: input.position())
+            }
+        }
+        return pairs
+    }
+
+    @inlinable
+    public func parse(json: JSON) throws(JSON.Error) -> [(Key.Output, Value.Output)] {
+        guard case .object(let object) = json.value else { throw .typeMismatch(expected: "object", got: json.typeName) }
+        var pairs: [(Key.Output, Value.Output)] = []
+        pairs.reserveCapacity(object.count)
+        for (name, element) in object {
+            do throws(JSON.Error) {
+                pairs.append((try key.parse(name: name), try value.parse(json: JSON(element))))
+            } catch {
+                throw JSON.Error(error, under: .member(name))
+            }
         }
         return pairs
     }
@@ -59,7 +78,11 @@ extension JSON.Pairs: JSON.Coding {
             separator = UInt8(ascii: ",")
             JSON.Encode.encode(.string(text), into: &buffer)
             buffer.append(UInt8(ascii: ":"))
-            try value.serialize(element, into: &buffer)
+            do throws(JSON.Error) {
+                try value.serialize(element, into: &buffer)
+            } catch {
+                throw JSON.Error(error, under: .member(text))
+            }
         }
         if separator == UInt8(ascii: "{") { buffer.append(separator) }
         buffer.append(UInt8(ascii: "}"))
@@ -70,7 +93,12 @@ extension JSON.Pairs: JSON.Coding {
         var members: [(key: Swift::String, value: IETF.RFC.`8259`.Value)] = []
         members.reserveCapacity(output.count)
         for (name, element) in copy output {
-            members.append((key: try key.name(name), value: try value.json(element).value))
+            let text = try key.name(name)
+            do throws(JSON.Error) {
+                members.append((key: text, value: try value.json(element).value))
+            } catch {
+                throw JSON.Error(error, under: .member(text))
+            }
         }
         return JSON(.object(IETF.RFC.`8259`.Object(members)))
     }

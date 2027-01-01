@@ -58,6 +58,17 @@ extension JSON.Object: JSON.Coding {
     }
 
     @inlinable
+    public func parse(json: JSON) throws(JSON.Error) -> Output {
+        guard case .object(let object) = json.value else { throw .typeMismatch(expected: "object", got: json.typeName) }
+        var slots: (repeat (each Value).Output?) = (repeat (each members).unread)
+        for (name, value) in object {
+            var found = false
+            slots = (repeat try (each members).read(name, from: JSON(value), into: each slots, found: &found))
+        }
+        return (repeat try (each members).resolve(each slots))
+    }
+
+    @inlinable
     public func serialize(
         _ output: borrowing Output,
         into buffer: inout [UInt8]

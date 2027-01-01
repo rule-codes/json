@@ -1,5 +1,4 @@
 public import Coder
-public import IETF_RFC_8259
 
 extension JSON {
 
@@ -42,22 +41,31 @@ extension JSON.Dictionary: JSON.Coding {
 
     @inlinable
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> [Key.Output: Value.Output] {
-        try input.expect(.objectStart)
-        if input.peek() == UInt8(ascii: "}") {
-            try input.expect(.objectEnd)
-            return [:]
-        }
         var members: [Key.Output: Value.Output] = [:]
-        while true {
-            let name = try key.parse(name: try JSON.String().parse(&input))
-            try input.expect(.colon)
-            members[name] = try value.parse(&input)
-            switch try input.next() {
-            case .comma: continue
-            case .objectEnd: return members
-            default: throw .invalidSyntax(message: "expected ',' or '}' in an object", location: input.position().location)
+        var place = JSON.Span.Stream.Place.first
+        while let name = try input.member(at: &place) {
+            do throws(JSON.Error) {
+                members[try key.parse(name: name)] = try value.parse(&input)
+            } catch {
+                throw JSON.Error(error, under: .member(name), at: input.position())
             }
         }
+        return members
+    }
+
+    @inlinable
+    public func parse(json: JSON) throws(JSON.Error) -> [Key.Output: Value.Output] {
+        guard case .object(let object) = json.value else { throw .typeMismatch(expected: "object", got: json.typeName) }
+        var members: [Key.Output: Value.Output] = [:]
+        members.reserveCapacity(object.count)
+        for (name, element) in object {
+            do throws(JSON.Error) {
+                members[try key.parse(name: name)] = try value.parse(json: JSON(element))
+            } catch {
+                throw JSON.Error(error, under: .member(name))
+            }
+        }
+        return members
     }
 
     @inlinable

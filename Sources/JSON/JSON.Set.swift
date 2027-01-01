@@ -35,6 +35,11 @@ extension JSON.Set: JSON.Coding {
     }
 
     @inlinable
+    public func parse(json: JSON) throws(JSON.Error) -> Swift::Set<Element.Output> {
+        Swift::Set(try JSON.Array(element).parse(json: json))
+    }
+
+    @inlinable
     public func serialize(_ output: borrowing Swift::Set<Element.Output>, into buffer: inout [UInt8]) throws(JSON.Error) {
         var texts: [[UInt8]] = []
         texts.reserveCapacity(output.count)

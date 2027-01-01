@@ -10,6 +10,10 @@ extension Coder::Coder.Member where Format == JSON.Format, Value: JSON.Coding {
     @inlinable
     public func write(_ output: borrowing Value.Output, into members: inout [(Swift::String, JSON)]) throws(JSON.Error) {
         guard !value.omits(output) else { return }
-        members.append((name.text, try value.json(output)))
+        do throws(JSON.Error) {
+            members.append((name.text, try value.json(output)))
+        } catch {
+            throw JSON.Error(error, under: .member(name.text))
+        }
     }
 }

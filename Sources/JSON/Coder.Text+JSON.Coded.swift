@@ -8,9 +8,8 @@ extension Coder.Text where Value: JSON.Coded {
             do throws(JSON.Error) {
                 return try Value.coder.parse(json: .string(text))
             } catch {
-                let json = try JSON.parse(text)
-                guard json.isNumber else { throw error }
-                return try Value.coder.parse(json: json)
+                guard JSON.Span.Stream.startsNumber(text) else { throw error }
+                return try Value.coder.parse(text)
             }
         }
     }
