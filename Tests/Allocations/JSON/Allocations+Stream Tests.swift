@@ -297,7 +297,7 @@
 
         @Test
         func `JSON.Object.shape reads the shape`() {
-            Self.record("JSON.Object.shape", expected: 5) { Benchmark.consume(Self.entry.shape) }
+            Self.record("JSON.Object.shape", expected: 2) { Benchmark.consume(Self.entry.shape) }
         }
 
         @Test

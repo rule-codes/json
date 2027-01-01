@@ -14,5 +14,14 @@
                 do { Benchmark.consume(try JSON.Foundation.encode(true)) } catch {}
             }
         }
+
+        @Test
+        func `JSON.Foundation.decode(_:from:) reads a value from data`() {
+            let data = Data("true".utf8)
+            // CEILING: The bytes that every decoder reads from, and the box of the decoder that Decodable's initializer takes.
+            Self.record("JSON.Foundation.decode(_:from:)", expected: 2) {
+                do { Benchmark.consume(try JSON.Foundation.decode(Swift.Bool.self, from: data)) } catch {}
+            }
+        }
     }
 #endif

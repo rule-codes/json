@@ -48,8 +48,7 @@ extension JSON.Count: JSON.Keying {
 
     @inlinable
     public func parse(name: Swift::String) throws(JSON.Error) -> Cardinal {
-        let value = try JSON.Number<UInt>().parse(name: name)
-        return try Cardinal.counted(IETF.RFC.`8259`.Number(value))
+        Cardinal(try JSON.Number<UInt>().parse(name: name))
     }
 }
 

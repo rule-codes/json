@@ -9,6 +9,14 @@
         case on
     }
 
+    private struct Word: Coder::Coder.Textual, JSON.Coded {
+        let coded: Swift.String
+
+        init(coded text: Swift.String) throws(Coder::Coder.Refusal) {
+            coded = text
+        }
+    }
+
     private struct Flag {
         struct Coding: JSON.Coding {
             func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Flag {
@@ -66,6 +74,23 @@
         @Test
         func `JSON.Object.json(_:) owns the members it makes`() {
             Self.record("JSON.Object.json(_:)", expected: 1) { do { Benchmark.consume(try Self.entry.json(("Emma", 2, true, nil))) } catch {} }
+        }
+
+        @Test
+        func `JSON.Object.parse(json:) reads a record of four members from a tree`() {
+            var tree = JSON.string("")
+            do { tree = try Self.entry.json(("Emma", 2, true, nil)) } catch {}
+            Self.record("JSON.Object.parse(json:)", expected: 0) { do { Benchmark.consume(try Self.entry.parse(json: tree).1) } catch {} }
+        }
+
+        @Test
+        func `JSON.Coded.coder makes the coder of a textual value`() {
+            Self.record("JSON.Coded.coder where Self: Coder::Coder.Textual", expected: 0) { Benchmark.consume(Word.coder) }
+        }
+
+        @Test
+        func `JSON.Coded.coder makes the coder of a raw representable value`() {
+            Self.record("JSON.Coded.coder where RawValue: JSON.Coded, Self: RawRepresentable", expected: 0) { Benchmark.consume(Mode.coder) }
         }
 
         @Test

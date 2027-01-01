@@ -75,7 +75,18 @@ extension JSON.Dictionary: JSON.Coding {
 
     @inlinable
     public func json(_ output: borrowing [Key.Output: Value.Output]) throws(JSON.Error) -> JSON {
-        try JSON.Pairs(value).json(try named(output))
+        var members: [(key: Swift::String, value: IETF.RFC.`8259`.Value)] = []
+        members.reserveCapacity(output.count)
+        for (name, element) in copy output {
+            let text = try key.name(name)
+            do throws(JSON.Error) {
+                members.append((key: text, value: try value.json(element).value))
+            } catch {
+                throw JSON.Error(error, under: .member(text))
+            }
+        }
+        members.sort { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }
+        return JSON(.object(IETF.RFC.`8259`.Object(members)))
     }
 }
 

@@ -220,7 +220,10 @@ extension JSON.Number: JSON.Keying where Value: Swift.FixedWidthInteger {
 
     @inlinable
     public func parse(name: Swift::String) throws(JSON.Error) -> Value {
-        guard let value = Value(name), Swift::String(value) == name else {
+        let digits = name.utf8.first == UInt8(ascii: "-") ? name.utf8.dropFirst() : name.utf8[...]
+        guard let value = Value(name), let first = digits.first,
+            name == "0" || (UInt8(ascii: "1")...UInt8(ascii: "9")).contains(first)
+        else {
             throw .typeMismatch(expected: "\(Value.isSigned ? "int" : "uint")\(Value.bitWidth) as the text of a key", got: "\"\(name)\"")
         }
         return value

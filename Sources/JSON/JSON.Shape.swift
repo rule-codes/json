@@ -1,18 +1,18 @@
 extension JSON {
 
     // UNFROZEN: a list of shapes; schema work will add kinds
-    public indirect enum Shape: Sendable, Hashable {
+    public enum Shape: Sendable, Hashable {
         case any
         case string
         case boolean
         case integer
         case number
-        case array(Shape)
-        case dictionary(Shape)
+        indirect case array(Shape)
+        indirect case dictionary(Shape)
         case object([Shape.Member])
-        case optional(Shape)
+        indirect case optional(Shape)
         case choice([Swift::String])
-        case named(Swift::String, Shape)
+        indirect case named(Swift::String, Shape)
         case reference(Swift::String)
     }
 }

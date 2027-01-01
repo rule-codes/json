@@ -45,6 +45,7 @@ extension JSON.Pairs: JSON.Coding {
         var pairs: [(Key.Output, Value.Output)] = []
         var place = JSON.Span.Stream.Place.first
         while let name = try input.member(at: &place) {
+            if pairs.isEmpty { pairs.reserveCapacity(4) }
             do throws(JSON.Error) {
                 pairs.append((try key.parse(name: name), try value.parse(&input)))
             } catch {

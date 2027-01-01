@@ -23,7 +23,7 @@
 
         @Test
         func `JSON.Choice.shape writes the names of its values`() {
-            Self.record("JSON.Choice.shape", expected: 2) { Benchmark.consume(Self.choice.shape) }
+            Self.record("JSON.Choice.shape", expected: 1) { Benchmark.consume(Self.choice.shape) }
         }
 
         @Test

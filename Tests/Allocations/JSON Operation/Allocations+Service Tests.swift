@@ -17,6 +17,12 @@
         }
     }
 
+    private struct Empty: Operation::Operation.Parameterized, JSON.Coded {
+        typealias Parameters = Void
+
+        let parameters: Void
+    }
+
     extension Allocations {
         static let arguments: JSON = { do { return try JSON.parse("2") } catch { return JSON.null } }()
 
@@ -32,6 +38,11 @@
             Self.record("Operation::Operation.Operable.serve(_:on:)", expected: 4) {
                 Benchmark.consume(await Echo.serve(Self.arguments, on: 1))
             }
+        }
+
+        @Test
+        func `JSON.Coded.coder of an input without parameters makes the coder of an empty object`() {
+            Self.record("JSON.Coded.coder", expected: 0) { Benchmark.consume(Empty.coder) }
         }
     }
 #endif

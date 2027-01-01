@@ -77,7 +77,7 @@ extension `JSON.Dictionary Tests` {
             #expect(try [UInt128: Bool].coder.parse(Swift::String(decoding: text, as: UTF8.self)) == value)
         }
 
-        @Test(arguments: [#"{"128":1}"#, #"{"+1":1}"#, #"{"01":1}"#, #"{"1.0":1}"#, #"{"one":1}"#, #"{"":1}"#])
+        @Test(arguments: [#"{"128":1}"#, #"{"+1":1}"#, #"{"01":1}"#, #"{"-0":1}"#, #"{"-01":1}"#, #"{"-":1}"#, #"{"1.0":1}"#, #"{"one":1}"#, #"{"":1}"#])
         func `a key that is not the text of an integer in range is refused`(text: Swift::String) {
             #expect(throws: JSON.Error.self) { try [Int8: Int].coder.parse(text) }
         }

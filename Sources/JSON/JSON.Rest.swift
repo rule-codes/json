@@ -65,16 +65,20 @@ extension JSON.Rest {
         }
     }
 
-    @usableFromInline
+    @inlinable
     internal static func sorted(
         _ output: borrowing [Swift::String: Value.Output],
         except named: [Swift::String]
     ) -> [(Swift::String, Value.Output)] {
-        let names = named.map(IETF.RFC.`8259`.Object.Name.init)
-        return (copy output)
-            .filter { !names.contains(IETF.RFC.`8259`.Object.Name($0.key)) }
-            .sorted { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }
-            .map { ($0.key, $0.value) }
+        var members: [(Swift::String, Value.Output)] = []
+        for (key, element) in copy output {
+            let name = IETF.RFC.`8259`.Object.Name(key)
+            guard !named.contains(where: { IETF.RFC.`8259`.Object.Name($0) == name }) else { continue }
+            if members.isEmpty { members.reserveCapacity(output.count) }
+            members.append((key, element))
+        }
+        members.sort { $0.0.utf8.lexicographicallyPrecedes($1.0.utf8) }
+        return members
     }
 }
 
