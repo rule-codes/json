@@ -110,7 +110,7 @@
             #expect(cause(#""square""#, as: Figure.self) == .typeMismatch(expected: "one of the cases", got: "square"))
             #expect(cause(#""blue""#, as: Signal.self) == .typeMismatch(expected: #"one of ["dark_red", "default"]"#, got: #""blue""#))
             #expect(cause(#""middle""#, as: Word.self) == .typeMismatch(expected: #"one of ["low", "the highest"]"#, got: #""middle""#))
-            #expect(cause("4", as: Number.self) == .typeMismatch(expected: "Number", got: "4"))
+            #expect(cause("4", as: Number.self) == .typeMismatch(expected: "\(Number.self)", got: "4"))
         }
 
         @Test func `a value of a case is refused at its path, and a second or no case is refused`() {
