@@ -3,25 +3,17 @@
     import JSON
     import Testing
 
-    @Suite(.serialized)
+    @Suite(.bug("https://github.com/rule-codes/Issues/issues/456"))
     struct `Fixture Tests` {
         @Test
-        func `benchmark canada`() throws {
-            let value = try Self.measure("canada", Fixture.Canada.coder)
-            #expect(value.features[0].geometry.coordinates.count == 480)
-        }
-
-        @Test
-        func `benchmark catalog`() throws {
-            let value = try Self.measure("citm_catalog", Fixture.Catalog.coder)
-            #expect(value.performances.count == 243)
-            #expect(value.events.count == 184)
-        }
-
-        @Test
-        func `benchmark timeline`() throws {
-            let value = try Self.measure("twitter", Fixture.Timeline.coder)
-            #expect(value.statuses.count == 100)
+        func `benchmark the fixtures`() throws {
+            let canada = try Self.measure("canada", Fixture.Canada.coder)
+            #expect(canada.features[0].geometry.coordinates.count == 480)
+            let catalog = try Self.measure("citm_catalog", Fixture.Catalog.coder)
+            #expect(catalog.performances.count == 243)
+            #expect(catalog.events.count == 184)
+            let timeline = try Self.measure("twitter", Fixture.Timeline.coder)
+            #expect(timeline.statuses.count == 100)
         }
 
         private static func measure<Coder: JSON.Coding>(
