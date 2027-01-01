@@ -13,7 +13,7 @@ extension JSON.Decoder {
 
         internal let form: JSON.Form
 
-        internal let level: Int
+        internal let level: UInt8
 
         internal init(members: [(key: Swift::String, source: JSON.Decoder.Source)], in decoder: JSON.Decoder) {
             var index: [IETF.RFC.`8259`.Object.Name: JSON.Decoder.Source] = [:]

@@ -12,9 +12,9 @@ extension JSON {
 
 extension JSON.Form {
 
-    internal static let ceiling = 128
+    internal static let ceiling: UInt8 = 128
 
-    internal func refusal(level: Int) -> Swift::String? {
+    internal func refusal(level: UInt8) -> Swift::String? {
         guard self == .codable, level > Self.ceiling else { return nil }
         return "The value holds others more than \(Self.ceiling) levels deep."
     }

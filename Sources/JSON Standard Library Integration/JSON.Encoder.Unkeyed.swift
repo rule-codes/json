@@ -11,7 +11,7 @@ extension JSON.Encoder {
 
         internal let form: JSON.Form
 
-        internal let level: Int
+        internal let level: UInt8
     }
 }
 

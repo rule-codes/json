@@ -5,9 +5,23 @@
     import JSON_Standard_Library_Integration
     import Testing
 
+    private enum Kind: Swift.String, Codable {
+        case note
+    }
+
+    private struct Body: Codable {
+        let text: Swift.String
+    }
+
+    private struct Line: Codable {
+        let kind: Kind
+        let body: Body
+    }
+
     extension Allocations {
         static let one = JSON.number(1)
-        static let oneText: [Byte] = [Byte](utf8: "1")
+        private static let line = Line(kind: .note, body: Body(text: "a"))
+        private static let lineText: [Byte] = [Byte](utf8: #"{"kind":"note","body":{"text":"a"}}"#)
 
         @Test
         func `JSON.init(encoding:) makes the encoder's shared node`() {
@@ -19,10 +33,10 @@
         }
 
         @Test
-        func `JSON.encode(_:options:) makes the encoder's shared node and the bytes it returns`() {
-            Self.record("JSON.encode(_:options:)", expected: 2) {
+        func `JSON.encode(_:options:) keeps the encoders of nested values unboxed`() {
+            Self.record("JSON.encode(_:options:)", expected: 19) {
                 do {
-                    Benchmark.consume(try JSON.encode(1))
+                    Benchmark.consume(try JSON.encode(Self.line))
                 } catch {}
             }
         }
@@ -37,10 +51,10 @@
         }
 
         @Test
-        func `JSON.decode(_:from:) reads bytes`() {
-            Self.record("JSON.decode(_:from:)", expected: 1) {
+        func `JSON.decode(_:from:) keeps the decoders of nested values unboxed`() {
+            Self.record("JSON.decode(_:from:)", expected: 18) {
                 do {
-                    Benchmark.consume(try JSON.decode(Swift.Int.self, from: Self.oneText))
+                    Benchmark.consume(try JSON.decode(Line.self, from: Self.lineText))
                 } catch {}
             }
         }

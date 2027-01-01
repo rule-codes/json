@@ -11,7 +11,7 @@ extension JSON.Decoder {
 
         internal let form: JSON.Form
 
-        internal let level: Int
+        internal let level: UInt8
 
         internal var rest: ArraySlice<JSON.Decoder.Source>
     }
