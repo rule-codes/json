@@ -801,11 +801,42 @@
                 #expect(made.isEmpty)
             }
 
-            @Test(arguments: ["enum", "class", "actor"])
-            func `a declaration that is no struct is diagnosed`(kind: String) throws {
+            @Test(arguments: ["class", "actor"])
+            func `a declaration that is no struct or enum is diagnosed`(kind: String) throws {
                 let found = try diagnostics(of: "\(raw: kind) S {}")
 
-                #expect(found == ["@Coded: @Coded codes only a struct: remove it from this `\(kind)` and write its `coder` by hand"])
+                #expect(found == ["@Coded: @Coded codes only a struct or an enum: remove it from this `\(kind)` and write its `coder` by hand"])
+            }
+
+            @Test func `an enum without cases, and a case that cannot be told apart, is diagnosed`() throws {
+                #expect(try diagnostics(of: "enum S {}") == ["@Coded: @Coded cannot code `S`: an enum without cases has no value"])
+                #expect(
+                    try diagnostics(of: "enum S { case a(x: Int); case a(y: Int) }")
+                        == ["@Coded: @Coded cannot tell two cases named \"a\" apart: give each its own name with `@Named`"]
+                )
+            }
+
+            @Test func `an enum with cases gets a conformance`() throws {
+                let group = try #require(("enum S { case a }" as DeclSyntax).asProtocol((any DeclGroupSyntax).self))
+                let made = try JSON_Macros_Implementation::Macro.expansion(
+                    of: "@Coded",
+                    attachedTo: group,
+                    providingExtensionsOf: "S" as TypeSyntax,
+                    conformingTo: ["JSON.Coded"],
+                    in: BasicMacroExpansionContext()
+                )
+                #expect(made.count == 1)
+            }
+
+            @Test func `an enum with a raw value that is no text has the coder of that value`() throws {
+                #expect(try expansion("enum S: Int { case a, b }").isEmpty)
+            }
+
+            @Test func `a public enum gives its coder its access`() throws {
+                let made = try expansion("public enum S { case a; case b(Int) }")
+                #expect(made.contains("public struct Coder: JSON::JSON.Coding {"))
+                #expect(made.contains("public static var coder: Self.Coder { Self.Coder() }"))
+                #expect(try expansion("package enum S { case a }").contains("package struct Coder: JSON::JSON.Keying {"))
             }
         }
     }

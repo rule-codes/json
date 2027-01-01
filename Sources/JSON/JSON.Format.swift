@@ -23,6 +23,13 @@ extension JSON.Format: Coder::Coder.Format {
     }
 
     @inlinable
+    public static func name(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Swift::String? {
+        guard input.peek() == UInt8(ascii: "\"") else { return nil }
+        try input.expect(.string)
+        return try input.string()
+    }
+
+    @inlinable
     public static func matches(_ key: borrowing Swift::String, _ name: borrowing Coder::Coder.Name) -> Swift::Bool {
         IETF.RFC.`8259`.Object.Name(copy key) == IETF.RFC.`8259`.Object.Name(name.text)
     }
@@ -58,6 +65,11 @@ extension JSON.Format: Coder::Coder.Format {
         writing = UInt8(ascii: ",")
         JSON.Encode.encode(.string(name.text), into: &buffer)
         buffer.append(UInt8(ascii: ":"))
+    }
+
+    @inlinable
+    public static func write(_ name: borrowing Coder::Coder.Name, into buffer: inout [UInt8]) throws(JSON.Error) {
+        JSON.Encode.encode(.string(name.text), into: &buffer)
     }
 
     @inlinable
