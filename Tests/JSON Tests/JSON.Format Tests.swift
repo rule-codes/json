@@ -7,6 +7,28 @@
     import JSON_Macros
     import Testing
 
+    #if IETF_RFC_3986 && IETF_RFC_4648 && IETF_RFC_9562 && Tagged && Text && Time
+        import Byte
+        import IETF_RFC_3986
+        import IETF_RFC_4648
+        import IETF_RFC_8949_IETF_RFC_3986
+        import IETF_RFC_8949_IETF_RFC_4648
+        import IETF_RFC_8949_IETF_RFC_9562
+        import IETF_RFC_8949_Tagged
+        import IETF_RFC_8949_Text
+        import IETF_RFC_8949_Time
+        import IETF_RFC_9562
+        import JSON_IETF_RFC_3986
+        import JSON_IETF_RFC_4648
+        import JSON_IETF_RFC_9562
+        import JSON_Tagged
+        import JSON_Text
+        import JSON_Time
+        import Tagged
+        import Text
+        import Time
+    #endif
+
     private typealias CBOR = IETF.RFC.`8949`
 
     private enum Step: Swift::String, JSON.Coded, IETF.RFC.`8949`.Coded {
@@ -81,6 +103,24 @@
             try check(Coder::Coder.Sample([Step.first, .second]))
             try check(Coder::Coder.Sample([[Step.first: [1], .second: []]]))
         }
+
+        #if IETF_RFC_3986 && IETF_RFC_4648 && IETF_RFC_9562 && Tagged && Text && Time
+            @Test func `each type of another package is a member of one record, as JSON and as CBOR`() throws {
+                let bytes = [[], [0], [251, 255, 254]].map { (octets: [UInt8]) in octets.map { Byte($0) } }
+                try check(
+                    Coder::Coder.Samples(
+                        Coder::Coder.Sample([try IETF.RFC.`3986`.URI("https://example.com/a?b=%20#c"), try IETF.RFC.`3986`.URI("urn:isbn:1")]),
+                        Coder::Coder.Sample(bytes.map { IETF.RFC.`4648`.Base64.Bytes(bytes: $0) }),
+                        Coder::Coder.Sample(bytes.map { IETF.RFC.`4648`.Base64.URL.Bytes(bytes: $0) }),
+                        Coder::Coder.Sample(bytes.map { IETF.RFC.`4648`.Base64.URL.Unpadded(bytes: $0) }),
+                        Coder::Coder.Sample([try IETF.RFC.`9562`.UUID("f81d4fae-7dec-11d0-a765-00a0c91e6bf6")]),
+                        Coder::Coder.Sample([Tagged<Step, Int>(-7)]),
+                        Coder::Coder.Sample([0, 42] as [Text.Line.Number]),
+                        Coder::Coder.Sample([-1, 0, 1_766_102_400].map { Time.Instant(secondsSinceUnixEpoch: $0) })
+                    )
+                )
+            }
+        #endif
 
         @Test func `one annotation gives a record the same members in both formats`() throws {
             let address = Address(street: "Kade", number: 7)

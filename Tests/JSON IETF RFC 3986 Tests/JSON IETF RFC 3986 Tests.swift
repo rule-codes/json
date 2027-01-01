@@ -26,7 +26,16 @@
             }
 
             @Test
-            func `a text that is no URI is refused`() {
+            func `a text that is no URI is refused with the reason`() throws {
+                let text = "https://exa mple.com"
+                let reason = try #require(throws: IETF.RFC.`3986`.Error.self) { try IETF.RFC.`3986`.URI(text) }
+                #expect(throws: JSON.Error.typeMismatch(expected: "RFC 3986 URI", got: "\"\(text)\" (\(reason))")) {
+                    try IETF.RFC.`3986`.URI.deserialize(.string(text))
+                }
+            }
+
+            @Test
+            func `a record with a text that is no URI is refused`() {
                 #expect(throws: JSON.Error.self) { try Link.coder.parse(#"{"target":"https://exa mple.com"}"#) }
             }
         }

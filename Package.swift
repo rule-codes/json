@@ -109,8 +109,16 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-2183", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6838", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
+        .package(
+            url: "https://github.com/rule-codes/ietf-rfc-3986",
+            branch: "main",
+            traits: [.trait(name: "Coder", condition: .when(traits: ["IETF_RFC_3986"]))]
+        ),
+        .package(
+            url: "https://github.com/rule-codes/ietf-rfc-4648",
+            branch: "main",
+            traits: [.trait(name: "Coder", condition: .when(traits: ["IETF_RFC_4648"]))]
+        ),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main", traits: ["Coder"]),
         .package(url: "https://github.com/rule-codes/cursor", branch: "main"),
         .package(url: "https://github.com/rule-codes/domain", branch: "main"),
@@ -132,8 +140,23 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-4291", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6570", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-791", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-9562", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-8949", branch: "main"),
+        .package(
+            url: "https://github.com/rule-codes/ietf-rfc-9562",
+            branch: "main",
+            traits: [.trait(name: "Coder", condition: .when(traits: ["IETF_RFC_9562"]))]
+        ),
+        .package(
+            url: "https://github.com/rule-codes/ietf-rfc-8949",
+            branch: "main",
+            traits: [
+                .trait(name: "IETF_RFC_3986", condition: .when(traits: ["IETF_RFC_3986"])),
+                .trait(name: "IETF_RFC_4648", condition: .when(traits: ["IETF_RFC_4648"])),
+                .trait(name: "IETF_RFC_9562", condition: .when(traits: ["IETF_RFC_9562"])),
+                .trait(name: "Tagged", condition: .when(traits: ["Tagged"])),
+                .trait(name: "Text", condition: .when(traits: ["Text"])),
+                .trait(name: "Time", condition: .when(traits: ["Time"])),
+            ]
+        ),
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
@@ -420,6 +443,24 @@ let package = Package(
             dependencies: [
                 .product(name: "Coder Test Support", package: "coder"),
                 .product(name: "IETF RFC 8949", package: "ietf-rfc-8949", condition: .when(traits: ["Macros"])),
+                .target(name: "JSON IETF RFC 3986"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["IETF_RFC_3986"])),
+                .product(name: "IETF RFC 8949 IETF RFC 3986", package: "ietf-rfc-8949", condition: .when(traits: ["IETF_RFC_3986"])),
+                .target(name: "JSON IETF RFC 4648"),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648", condition: .when(traits: ["IETF_RFC_4648"])),
+                .product(name: "IETF RFC 8949 IETF RFC 4648", package: "ietf-rfc-8949", condition: .when(traits: ["IETF_RFC_4648"])),
+                .target(name: "JSON IETF RFC 9562"),
+                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562", condition: .when(traits: ["IETF_RFC_9562"])),
+                .product(name: "IETF RFC 8949 IETF RFC 9562", package: "ietf-rfc-8949", condition: .when(traits: ["IETF_RFC_9562"])),
+                .target(name: "JSON Tagged"),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Tagged"])),
+                .product(name: "IETF RFC 8949 Tagged", package: "ietf-rfc-8949", condition: .when(traits: ["Tagged"])),
+                .target(name: "JSON Text"),
+                .product(name: "Text", package: "text", condition: .when(traits: ["Text"])),
+                .product(name: "IETF RFC 8949 Text", package: "ietf-rfc-8949", condition: .when(traits: ["Text"])),
+                .target(name: "JSON Time"),
+                .product(name: "Time", package: "time", condition: .when(traits: ["Time"])),
+                .product(name: "IETF RFC 8949 Time", package: "ietf-rfc-8949", condition: .when(traits: ["Time"])),
                 .target(name: "JSON Standard Library Integration"),
                 .product(name: "Coder Macros", package: "coder", condition: .when(traits: ["Macros"])),
                 .target(name: "JSON"),
