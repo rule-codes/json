@@ -53,6 +53,31 @@
     }
 
     @Coded(CBOR.Format.self)
+    private enum Figure: CBOR.Coded, Coder::Coder.Figure {
+        case circle(radius: Double)
+        case label(Swift::String, at: [Int])
+        case weight(Int?)
+        case nothing
+    }
+
+    @Coded(CBOR.Format.self)
+    private enum Signal: CBOR.Coded, Coder::Coder.Signal {
+        case red, green
+    }
+
+    @Coded(CBOR.Format.self)
+    private enum Word: Swift::String, CBOR.Coded, Coder::Coder.Ranked {
+        case low
+        case high = "the highest"
+    }
+
+    @Coded(CBOR.Format.self)
+    private enum Number: Int, CBOR.Coded, Coder::Coder.Ranked {
+        case low
+        case high = 9
+    }
+
+    @Coded(CBOR.Format.self)
     private struct Address: CBOR.Coded, Equatable {
         var street: Swift::String
         var number: Int
@@ -100,6 +125,7 @@
 
         @Test func `each type of the shared list is a member of one record, as JSON and as CBOR`() throws {
             try check(Coder::Coder.members)
+            try check(Coder::Coder.cases(Figure.self, Signal.self, Word.self, Number.self))
             try check(Coder::Coder.Sample([Step.first, .second]))
             try check(Coder::Coder.Sample([[Step.first: [1], .second: []]]))
         }

@@ -15,9 +15,10 @@
             conformingTo protocols: [TypeSyntax],
             in context: some MacroExpansionContext
         ) -> [DeclSyntax] {
+            if let choice = declaration.as(EnumDeclSyntax.self) { return Self.expansion(of: node, for: choice, in: context) }
             guard let record = declaration.as(StructDeclSyntax.self) else {
                 let kind = declaration.introducer.text
-                Self.report(Message(text: "@Coded codes only a struct: remove it from this `\(kind)` and write its `coder` by hand"), at: node, in: context)
+                Self.report(Message(text: "@Coded codes only a struct or an enum: remove it from this `\(kind)` and write its `coder` by hand"), at: node, in: context)
                 return []
             }
             for refusal in Derivation.Refusal.members(of: record) + Derivation.Refusal.options(of: node) {
@@ -108,6 +109,24 @@
     }
 
     extension Macro {
+        private static func expansion(of node: AttributeSyntax, for choice: EnumDeclSyntax, in context: some MacroExpansionContext) -> [DeclSyntax] {
+            let name = Derivation.output(of: choice, in: context)
+            guard let record = Derivation.Record(choice, named: name, attribute: node), !record.isUninhabited else {
+                Self.report(Message(text: "@Coded cannot code `\(choice.name.text)`: an enum without cases has no value"), at: node, in: context)
+                return []
+            }
+            for refusal in Derivation.Refusal.options(of: node) + Derivation.Refusal.cases(of: choice, attribute: node) {
+                Self.report(Message(text: refusal.reason), at: refusal.node, in: context)
+            }
+            let title = choice.name.trimmedDescription.filter { $0 != "`" }
+            let own = Choice(record, titled: title).coder.map {
+                [Self.declaration($0), Self.declaration("\(record.access)static var coder: Self.Coder { Self.Coder() }")]
+            }
+            return (own ?? []) + record.functions(for: node.formats).map(Self.declaration)
+        }
+    }
+
+    extension Macro {
         static func others(than declaration: some DeclGroupSyntax, named name: String, attribute node: AttributeSyntax, in context: some MacroExpansionContext) -> [DeclSyntax] {
             let formats = node.formats
             guard !formats.isEmpty, let record = Derivation.Record(declaration, named: name, attribute: node, owned: ["Rest"]) else { return [] }
@@ -148,7 +167,8 @@
             conformingTo protocols: [TypeSyntax],
             in context: some MacroExpansionContext
         ) throws -> [ExtensionDeclSyntax] {
-            guard declaration.is(StructDeclSyntax.self), !protocols.isEmpty else { return [] }
+            let isCoded = declaration.as(EnumDeclSyntax.self).map { !$0.cases.isEmpty } ?? declaration.is(StructDeclSyntax.self)
+            guard isCoded, !protocols.isEmpty else { return [] }
             return [try ExtensionDeclSyntax("extension \(type.trimmed): JSON::JSON.Coded {}")]
         }
     }
