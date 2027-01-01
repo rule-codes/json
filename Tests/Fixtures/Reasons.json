@@ -1,70 +1,70 @@
 [
   {
     "place": "Sources/JSON Foundation Integration/Foundation.Date+JSON.Represented.swift represented unseen",
-    "digest": "95ada523d5205c6d-39d17bdeac3ea261",
+    "digest": "95ada523d5205c6d-faa6ba6243749e98",
     "claim": "safe",
     "reason": "This initializer of Foundation.Date takes every Double and keeps it. It is handed number.double.",
     "writer": 11725
   },
   {
     "place": "Sources/JSON Foundation Integration/Foundation.Decimal+JSON.Represented.swift represented unseen",
-    "digest": "c51c642a64a6b1af-39d17bdeac3ea261",
+    "digest": "c51c642a64a6b1af-faa6ba6243749e98",
     "claim": "safe",
     "reason": "This initializer of Foundation.Decimal takes every text and gives nil for one that is no decimal number. It is handed number.original.string, and nil becomes a thrown error.",
     "writer": 11725
   },
   {
     "place": "Sources/JSON Foundation Integration/Foundation.URL+JSON.Represented.swift represented unseen",
-    "digest": "6fe8fdbf13ddf7b7-906fc513afc2f6b3",
+    "digest": "6fe8fdbf13ddf7b7-ec268ad47d91429a",
     "claim": "safe",
     "reason": "This initializer of Foundation.URL takes every text and gives nil for one that is no URL. It is handed text, and nil becomes a thrown error.",
     "writer": 11725
   },
   {
     "place": "Sources/JSON/JSON.Array.swift parse call",
-    "digest": "6a5fcaeb4b9f0b28-529cdf0d576d9b44",
+    "digest": "6a5fcaeb4b9f0b28-83d73845ed0a9a99",
     "claim": "safe",
     "reason": "Only a coder of JSON can stand here: the type is a JSON.Coding, and that protocol in JSON.Coding.swift fixes Input to JSON.Span.Stream. The parsers whose steps can stop read collections, so none of them can be this one, and a coder of JSON answers a wrong text with a thrown JSON.Error.",
     "writer": 11725
   },
   {
     "place": "Sources/JSON/JSON.Inline.swift element call",
-    "digest": "e5556785c1041c19-a1f35bd7730d1201",
+    "digest": "e5556785c1041c19-ec2d21f8b0a3b5d4",
     "claim": "safe",
     "reason": "Only a coder of JSON can stand here: the type is a JSON.Coding, and that protocol in JSON.Coding.swift fixes Input to JSON.Span.Stream. The parsers whose steps can stop read collections, so none of them can be this one, and a coder of JSON answers a wrong text with a thrown JSON.Error.",
     "writer": 11725
   },
   {
     "place": "Sources/JSON/JSON.Coded.swift deserialize call",
-    "digest": "166b8fff3d61a032-4adfbfcab2e3f8a1",
+    "digest": "166b8fff3d61a032-979ac7899043c452",
     "claim": "safe",
     "reason": "Only a coder of JSON can stand here: the type is a JSON.Coding, and that protocol in JSON.Coding.swift fixes Input to JSON.Span.Stream. The parsers whose steps can stop read collections, so none of them can be this one, and a coder of JSON answers a wrong text with a thrown JSON.Error.",
     "writer": 11725
   },
   {
     "place": "Sources/JSON/JSON.Coding.swift parse call",
-    "digest": "99d0add782be17d8-c269b097bebf4874",
+    "digest": "99d0add782be17d8-b831e12d9bee092e",
     "claim": "safe",
     "reason": "Only a coder of JSON can stand here: the type is a JSON.Coding, and that protocol in JSON.Coding.swift fixes Input to JSON.Span.Stream. The parsers whose steps can stop read collections, so none of them can be this one, and a coder of JSON answers a wrong text with a thrown JSON.Error.",
     "writer": 11725
   },
   {
     "place": "Sources/JSON/JSON.Dictionary.swift parse call",
-    "digest": "9e6594e4136d997d-a0394dbcaee4ca5f",
+    "digest": "9e6594e4136d997d-7da53e91a1065243",
     "claim": "safe",
     "reason": "Only a coder of JSON can stand here: the type is a JSON.Coding, and that protocol in JSON.Coding.swift fixes Input to JSON.Span.Stream. The parsers whose steps can stop read collections, so none of them can be this one, and a coder of JSON answers a wrong text with a thrown JSON.Error.",
     "writer": 11725
   },
   {
     "place": "Sources/JSON/JSON.swift subscript call",
-    "digest": "d6c2149a12e18138-c5032a65f23fce49",
+    "digest": "d6c2149a12e18138-0208910953cb4ac2",
     "claim": "safe",
     "reason": "The guard above lets only a position that a.indices contains through, and those are the places the subscript of the array takes.",
     "writer": 11725
   },
   {
     "place": "Sources/JSON/Lexer.Scanner.swift place precondition",
-    "digest": "984f8e6eefed8a57-c9d5b8af0c605a96",
+    "digest": "984f8e6eefed8a57-1a9e16c54440c971",
     "claim": "safe",
     "reason": "The location is missing only for a place past the end of the text. place(at:) is not public, and both callers hand over a position of this same scanner, now or earlier: position() in JSON.Span.Stream its present one, position(at:) in JSON.Decode.Implementation the one it is handed, which its one caller, position(), takes from the scanner's present one. A scanner never stands past its end.",
     "writer": 11725
