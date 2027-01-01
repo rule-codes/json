@@ -12,6 +12,7 @@ extension JSON {
         case object([Shape.Member])
         indirect case optional(Shape)
         case choice([Swift::String])
+        case union([Shape])
         indirect case named(Swift::String, Shape)
         case reference(Swift::String)
     }
