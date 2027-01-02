@@ -1,3 +1,4 @@
+import Coder
 import JSON
 import Testing
 
@@ -28,8 +29,24 @@ import Testing
         #expect(members.map(\.1) == [1])
     }
 
+    @Test func `a value refused on its way to or from a tree is refused under the name of its member`() {
+        let refusal = JSON.Error.typeMismatch(expected: "none", got: "one")
+        let refusing = Map.Coder(
+            upstream: JSON.Number<Int>(),
+            forward: { (whole: consuming Int) throws(JSON.Error) in whole },
+            backward: { (_: borrowing Int) throws(JSON.Error) -> Int in throw refusal }
+        )
+        var members: [(String, JSON)] = []
+        #expect(throws: JSON.Error(refusal, under: .member("a"))) { try JSON.Member("a", refusing).write(1, into: &members) }
+        #expect(throws: JSON.Error(refusal, under: .member("a"))) { try JSON.Object(JSON.Member("a", refusing)).json(1) }
+
+        let unread = JSON.Error(.typeMismatch(expected: "bool", got: "number"), under: .member("a"))
+        #expect(throws: unread) { try JSON.Dictionary(JSON.Bool()).parse(json: ["a": 1]) }
+        #expect(throws: unread) { try JSON.Pairs(JSON.Bool()).parse(json: ["a": 1]) }
+    }
+
     @Test func `a name that no case has is refused with the name it got`() {
-        let bytes: [Byte] = Array("{}".utf8).map { Byte($0) }
+        let bytes: [Byte] = [Byte](utf8: "{}")
         let span = bytes.span
         let input = JSON.Span.Stream(span)
         let error = JSON.Format.unknown("third", at: input)
