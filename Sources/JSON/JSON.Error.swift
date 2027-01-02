@@ -9,6 +9,8 @@ extension JSON {
 
         case missingKey(Swift::String)
 
+        case invalid(reason: Swift::String)
+
         case invalidSyntax(message: Swift::String, location: Text.Location)
 
         case emptyInput
@@ -78,6 +80,9 @@ extension JSON.Error: CustomStringConvertible {
 
         case .missingKey(let key):
             return "Missing required key: '\(key)'"
+
+        case .invalid(let reason):
+            return "Invalid value: \(reason)"
 
         case .invalidSyntax(let message, let location):
             return "JSON syntax error at \(location): \(message)"
