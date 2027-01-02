@@ -88,3 +88,6 @@ extension JSON.Inline: JSON.Coding {
         return JSON(.array(IETF.RFC.`8259`.Array(elements)))
     }
 }
+
+extension JSON.Inline: Swift.Equatable where Element: Swift.Equatable {}
+extension JSON.Inline: Swift.Hashable where Element: Swift.Hashable {}

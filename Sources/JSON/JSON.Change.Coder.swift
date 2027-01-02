@@ -62,3 +62,6 @@ extension JSON.Change.Coder: JSON.Coding {
         json.isNull ? .removed : .set(try wrapped.parse(json: json))
     }
 }
+
+extension JSON.Change.Coder: Swift.Equatable where Value: Swift.Equatable, Wrapped: Swift.Equatable {}
+extension JSON.Change.Coder: Swift.Hashable where Value: Swift.Hashable, Wrapped: Swift.Hashable {}

@@ -1,7 +1,7 @@
 extension JSON.Shape.Member {
 
     @frozen
-    public enum Presence: Sendable, Hashable {
+    public enum Presence: Hashable {
         case required
         case optional
     }
