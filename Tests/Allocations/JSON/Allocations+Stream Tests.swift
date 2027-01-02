@@ -353,6 +353,11 @@
         }
 
         @Test
+        func `JSON.Format.name(_:) reads a short name`() {
+            Self.reading("JSON.Format.name(_:)", Self.modeText, expected: 0) { Benchmark.consume(try JSON.Format.name(&$0)) }
+        }
+
+        @Test
         func `JSON.Error.Located.init(_:at:) keeps an offset`() {
             Self.reading("JSON.Error.Located.init(_:at:)", Self.trueText, expected: 0) {
                 Benchmark.consume(JSON.Error.Located(JSON.Error.typeMismatch(expected: "a", got: "b"), at: $0.position().offset))

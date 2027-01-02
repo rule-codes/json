@@ -19,9 +19,9 @@
 
         @usableFromInline
         internal static func jsonText(_ value: borrowing Decimal::Decimal.Format128) throws(JSON.Error) -> Swift::String {
-            var bytes: [UInt8] = []
-            value.text.render(appending: &bytes)
-            return Swift::String(decoding: bytes, as: UTF8.self)
+            var rendering = JSON.Decimal.Rendering()
+            value.text.render(appending: &rendering)
+            return rendering.text
         }
     }
 

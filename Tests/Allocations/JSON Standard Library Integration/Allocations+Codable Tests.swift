@@ -34,7 +34,7 @@
 
         @Test
         func `JSON.encode(_:options:) keeps the encoders of nested values unboxed`() {
-            Self.record("JSON.encode(_:options:)", expected: 19) {
+            Self.record("JSON.encode(_:options:)", expected: 17) {
                 do {
                     Benchmark.consume(try JSON.encode(Self.line))
                 } catch {}

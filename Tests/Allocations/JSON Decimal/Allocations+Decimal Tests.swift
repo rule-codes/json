@@ -15,8 +15,7 @@
         @Test
         func `JSON.Decimal.init(_:) writes the text of a number`() throws {
             let price = try #require(Self.price)
-            // CEILING: The decimal writes its digits into an array of bytes, and the text is made from that array.
-            Self.record("JSON.Decimal.init(_:)", expected: 1) { do { Benchmark.consume(try JSON.Decimal(price)) } catch {} }
+            Self.record("JSON.Decimal.init(_:)", expected: 0) { do { Benchmark.consume(try JSON.Decimal(price)) } catch {} }
         }
 
         @Test

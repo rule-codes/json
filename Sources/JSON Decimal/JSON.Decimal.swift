@@ -26,9 +26,9 @@
         }
 
         public init(_ value: Decimal::Decimal.Format128) throws(JSON.Error) {
-            var bytes: [UInt8] = []
-            value.text.render(appending: &bytes)
-            let text = Swift::String(decoding: bytes, as: UTF8.self)
+            var rendering = Rendering()
+            value.text.render(appending: &rendering)
+            let text = rendering.text
             guard value.isFinite else { throw .typeMismatch(expected: "a finite number", got: text) }
             self.init(unchecked: text)
         }

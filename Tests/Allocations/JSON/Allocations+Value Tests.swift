@@ -14,6 +14,12 @@
         var description: Swift.String { rawValue }
     }
 
+    private struct Leaf: JSON.Treed {
+        init(tree: JSON) throws(JSON.Error) {}
+
+        func tree() throws(JSON.Error) -> JSON { .null }
+    }
+
     extension Allocations {
         static let choice = JSON.Choice<Swift.Int>(Self.three)
         static let members: [Swift.String: Swift.Bool] = ["a": true]
@@ -159,6 +165,21 @@
             Self.record("JSON.Shape.Trail.record(_:named:members:)", expected: 1) {
                 Benchmark.consume(trail.record(Tone.self, named: "Tone") { _ in [] })
             }
+        }
+
+        @Test
+        func `JSON.Shape.Trail.union(_:named:names:members:) owns the shape of its cases`() {
+            var trail = JSON.Shape.Trail()
+            _ = trail.union(Tone.self, named: "Tone", names: ["warm"]) { _ in [] }
+            // CEILING: The returned shape owns what it holds.
+            Self.record("JSON.Shape.Trail.union(_:named:names:members:)", expected: 1) {
+                Benchmark.consume(trail.union(Tone.self, named: "Tone", names: ["warm"]) { _ in [] })
+            }
+        }
+
+        @Test
+        func `JSON.Treed.coder codes a value through its tree`() {
+            Self.record("JSON.Treed.coder", expected: 0) { Benchmark.consume(Leaf.coder) }
         }
 
         @Test

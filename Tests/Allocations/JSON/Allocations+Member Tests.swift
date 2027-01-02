@@ -206,16 +206,15 @@
 
         @Test
         func `JSON.Numeric.value(_:) makes a floating-point number`() {
-            // CEILING: IETF RFC 8259 reads the double back from the number's text through an array of its bytes.
-            Self.record("JSON.Numeric.value(_: JSON.Numeric) where Self: BinaryFloatingPoint & LosslessStringConvertible", expected: 1) {
+            Self.record("JSON.Numeric.value(_: JSON.Numeric) where Self: BinaryFloatingPoint & LosslessStringConvertible", expected: 0) {
                 Benchmark.consume(Swift.Float.value(1.5))
             }
         }
 
         @Test
         func `JSON.serialize(layout:keys:as:) writes bytes`() {
-            // CEILING: The encoder of IETF RFC 8259 writes an array of UInt8, and the array of Byte is made from it.
-            Self.record("JSON.serialize(layout: JSON.Layout, keys: JSON.Order, as: [Byte].Type)", expected: 2) {
+            // CEILING: The one allocation is the array of Byte that is returned.
+            Self.record("JSON.serialize(layout: JSON.Layout, keys: JSON.Order, as: [Byte].Type)", expected: 1) {
                 Benchmark.consume(Self.listJSON.serialize(as: [Byte].self))
             }
         }
