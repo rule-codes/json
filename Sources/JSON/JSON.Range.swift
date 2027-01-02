@@ -35,7 +35,7 @@ extension JSON.Range: JSON.Coding {
         let lower = ends[0]
         let upper = ends[1]
         guard lower <= upper else {
-            throw .typeMismatch(expected: "a lower bound not above the upper bound", got: "\(lower) above \(upper)")
+            throw .invalid(reason: "the lower bound \(lower) is above the upper bound \(upper)")
         }
         return lower..<upper
     }

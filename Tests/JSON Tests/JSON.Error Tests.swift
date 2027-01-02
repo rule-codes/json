@@ -4,6 +4,11 @@ import IETF_RFC_8259
 import JSON
 import Testing
 
+#if Macros
+    import Coder_Macros
+    import JSON_Macros
+#endif
+
 private struct Broken: JSON.Coding {
     typealias Input = JSON.Span.Stream
     typealias Output = Bool
@@ -266,3 +271,73 @@ private struct Broken: JSON.Coding {
         #expect(try Coder.Text(1.5).text == "1.5")
     }
 }
+
+#if Macros
+    extension `JSON.Error Tests` {
+        struct Hours: JSON.Coded, Equatable, Sendable {
+            var opens: Int
+            var closes: Int
+
+            static var coder: Map<[Int], Self, JSON.Error>.Coder<JSON.Array<JSON.Number<Int>>> {
+                Map.Coder(
+                    upstream: JSON.Array(JSON.Number<Int>()),
+                    forward: { (ends: consuming [Int]) throws(JSON.Error) in
+                        guard ends.count == 2 else { throw .invalid(reason: "hours have two ends") }
+                        guard ends[0] < ends[1] else { throw .invalid(reason: "a shop closes after it opens") }
+                        return Self(opens: ends[0], closes: ends[1])
+                    },
+                    backward: { (hours: borrowing Self) throws(JSON.Error) in [hours.opens, hours.closes] }
+                )
+            }
+        }
+
+        @Coded
+        struct Day: Equatable, Sendable {
+            var name: String
+            var hours: Hours
+        }
+
+        @Coded
+        struct Shop: Equatable, Sendable {
+            var days: [Day]
+        }
+
+        static let text = #"{"days":[{"name":"Monday","hours":[9,17]},{"name":"Friday","hours":[17,9]}]}"#
+
+        static let path = JSON.Path([.member("days"), .index(1), .member("hours")])
+
+        static let reason = JSON.Error.invalid(reason: "a shop closes after it opens")
+
+        static func refusal(_ body: () throws(JSON.Error) -> Shop) -> JSON.Error? {
+            do throws(JSON.Error) {
+                _ = try body()
+                return nil
+            } catch {
+                return error
+            }
+        }
+
+        @Test
+        func `a value its coder refuses states the reason, the whole path and the byte where its text ends`() throws {
+            let refusal = try #require(Self.refusal { () throws(JSON.Error) in try Shop.coder.parse(Self.text) })
+            guard case .at(let path, let position, let error) = refusal else {
+                Issue.record("the refusal \(refusal) has no place")
+                return
+            }
+            let value = try #require(Self.text.firstRange(of: "[17,9]"))
+            let end = Self.text.utf8.distance(from: Self.text.startIndex, to: value.upperBound)
+            #expect(error == Self.reason)
+            #expect(path == Self.path)
+            #expect(position.map { "\($0.offset)" } == "\(end)")
+            #expect(refusal.cause == Self.reason)
+            #expect(refusal.description == "at days[1].hours, byte \(end): Invalid value: a shop closes after it opens")
+        }
+
+        @Test
+        func `a value its coder refuses in a tree states the reason and the whole path`() throws {
+            let tree = try JSON.parse(Self.text)
+            let refusal = Self.refusal { () throws(JSON.Error) in try Shop(json: tree) }
+            #expect(refusal == .at(Self.path, position: nil, Self.reason))
+        }
+    }
+#endif
