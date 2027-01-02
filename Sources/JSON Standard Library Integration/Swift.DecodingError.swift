@@ -8,3 +8,18 @@ extension Swift.DecodingError {
 
     package static func mismatch(_ type: Any.Type, _ context: Context) -> Swift.DecodingError { .typeMismatch(type, context) }
 }
+
+extension Swift.DecodingError {
+
+    internal var codingPath: [any CodingKey] {
+        switch self {
+        case .typeMismatch(_, let context), .valueNotFound(_, let context), .keyNotFound(_, let context), .dataCorrupted(let context): context.codingPath
+        @unknown default: []
+        }
+    }
+}
+
+extension Swift.DecodingError.Context {
+
+    internal var reason: Swift::String { underlyingError.map { "\($0)" } ?? debugDescription }
+}

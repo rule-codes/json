@@ -104,6 +104,27 @@ extension JSON.Span.Stream {
 
 extension JSON.Span.Stream {
 
+    package var depth: Int { open }
+
+    @_lifetime(self: copy self)
+    package mutating func text() throws(JSON.Error) -> (bytes: [Byte], start: UInt64) {
+        _ = peek()
+        let start = offset
+        try skip()
+        let text = inner.scanner.extract(from: start)
+        var bytes: [Byte] = []
+        bytes.reserveCapacity(text.count)
+        for index in text.indices { bytes.append(text[index]) }
+        return (bytes, UInt64(start))
+    }
+
+    package func position(at offset: UInt64) -> IETF.RFC.`8259`.Position {
+        inner.scanner.place(at: Text.Position(Ordinal(UInt(clamping: offset))))
+    }
+}
+
+extension JSON.Span.Stream {
+
     @inlinable
     internal static func startsNumber(_ text: Swift::String) -> Swift::Bool {
         text.utf8.span.bytes { (bytes: borrowing Swift::Span<Byte>) in
