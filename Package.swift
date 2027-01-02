@@ -46,6 +46,7 @@ let package = Package(
         .library(name: "JSON IETF RFC 6570", targets: ["JSON IETF RFC 6570"]),
         .library(name: "JSON IETF RFC 791", targets: ["JSON IETF RFC 791"]),
         .library(name: "JSON IETF RFC 9562", targets: ["JSON IETF RFC 9562"]),
+        .library(name: "JSON Test Support", targets: ["JSON Test Support"]),
     ],
     traits: [
         .trait(name: "IETF_RFC_2183", description: "JSON IETF RFC 2183, which codes a MIME file name as its text"),
@@ -427,6 +428,14 @@ let package = Package(
                 .product(name: "IETF RFC 9562", package: "ietf-rfc-9562", condition: .when(traits: ["IETF_RFC_9562"])),
             ]
         ),
+        .target(
+            name: "JSON Test Support",
+            dependencies: [
+                .target(name: "JSON"),
+                .target(name: "JSON Operation"),
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "JSON Operation Tests",
             dependencies: [
@@ -434,6 +443,8 @@ let package = Package(
                 .target(name: "JSON Macros"),
                 .target(name: "JSON Operation"),
                 .target(name: "JSON Standard Library Integration"),
+                .target(name: "JSON Test Support"),
+                .product(name: "Operation", package: "operation", condition: .when(traits: ["Operation"])),
                 .product(name: "Interface", package: "interface", condition: .when(traits: ["Operation"])),
                 .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions", condition: .when(traits: ["Operation"])),
             ]
@@ -470,6 +481,7 @@ let package = Package(
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
                 .product(name: "Lexer", package: "lexer"),
                 .target(name: "JSON Macros"),
+                .target(name: "JSON Test Support"),
                 .product(name: "Stream Test Support", package: "stream"),
                 .product(name: "Interface", package: "interface", condition: .when(traits: ["Macros"])),
                 .product(name: "ISO 9945 Kernel Thread", package: "iso-9945", condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux], traits: ["ISO_9945"])),
