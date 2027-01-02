@@ -58,5 +58,44 @@
                 } catch {}
             }
         }
+
+        @Test
+        func `JSON.Conformance.json(_:) makes the encoder's shared node`() {
+            Self.record("JSON.Conformance.json(_:)", expected: 0) {
+                do {
+                    Benchmark.consume(try JSON.Conformance<Int>().json(1))
+                } catch {}
+            }
+        }
+
+        @Test
+        func `JSON.Conformance.serialize(_:into:) writes the member without a document around it`() {
+            Self.record("JSON.Conformance.serialize(_:into:)", expected: 0) {
+                do {
+                    var buffer: [UInt8] = []
+                    try JSON.Conformance<Int>().serialize(1, into: &buffer)
+                    Benchmark.consume(buffer)
+                } catch {}
+            }
+        }
+
+        @Test
+        func `JSON.Conformance.parse(json:) boxes the decoder that Decodable's initializer takes`() {
+            Self.record("JSON.Conformance.parse(json:)", expected: 0) {
+                do {
+                    Benchmark.consume(try JSON.Conformance<Int>().parse(json: Self.one))
+                } catch {}
+            }
+        }
+
+        @Test
+        func `JSON.Conformance.parse(_:) reads the member's own text`() {
+            Self.record("JSON.Conformance.parse(_:)", expected: 0) {
+                do {
+                    var events = JSON.Span.Stream(Self.lineText.span)
+                    Benchmark.consume(try JSON.Conformance<Line>().parse(&events))
+                } catch {}
+            }
+        }
     }
 #endif
