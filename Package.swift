@@ -493,6 +493,9 @@ let package = Package(
             name: "JSON Standard Library Integration Tests",
             dependencies: [
                 .target(name: "JSON"),
+                .target(name: "JSON Macros"),
+                .target(name: "JSON Test Support"),
+                .product(name: "Coder Macros", package: "coder", condition: .when(traits: ["Macros"])),
                 .target(name: "JSON Standard Library Integration"),
             ]
         ),
