@@ -72,7 +72,7 @@
         func `JSON.Conformance.serialize(_:into:) writes the member without a document around it`() {
             Self.record("JSON.Conformance.serialize(_:into:)", expected: 2) {
                 do {
-                    var buffer: [UInt8] = []
+                    var buffer: [Byte] = []
                     try JSON.Conformance<Int>().serialize(1, into: &buffer)
                     Benchmark.consume(buffer)
                 } catch {}
