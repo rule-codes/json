@@ -83,6 +83,14 @@
         var number: Int
     }
 
+    @Coded(CBOR.Format.self)
+    private struct Article: CBOR.Coded, Coder::Coder.Article {
+        @By(Coder.Description<UInt64>.self) @Also("id") var code: UInt64
+        @By(Coder.Description<UInt64>.self) var codes: [UInt64]
+        @By(Coder.Description<UInt64>.self) var previous: UInt64?
+        @Absent var count: Int = 3
+    }
+
     @Coded
     private struct Pin: CBOR.Coded, Equatable {
         var code: Int
@@ -126,6 +134,7 @@
         @Test func `each type of the shared list is a member of one record, as JSON and as CBOR`() throws {
             try check(Coder::Coder.members)
             try check(Coder::Coder.cases(Figure.self, Signal.self, Word.self, Number.self))
+            try check(Coder::Coder.annotated(Article.self))
             try check(Coder::Coder.Sample([Step.first, .second]))
             try check(Coder::Coder.Sample([[Step.first: [1], .second: []]]))
         }

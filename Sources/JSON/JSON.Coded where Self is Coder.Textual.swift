@@ -10,7 +10,7 @@ extension JSON.Coded where Self: Coder::Coder.Textual {
                 do throws(Coder::Coder.Refusal) {
                     return try Self(coded: text)
                 } catch {
-                    throw .typeMismatch(expected: error.expected, got: error.found)
+                    throw JSON.Error(error)
                 }
             },
             backward: { (value: borrowing Self) throws(JSON.Error) in value.coded }

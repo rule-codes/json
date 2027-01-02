@@ -21,12 +21,12 @@
                 Self.report(Message(text: "@Coded codes only a struct or an enum: remove it from this `\(kind)` and write its `coder` by hand"), at: node, in: context)
                 return []
             }
-            for refusal in Derivation.Refusal.members(of: record) + Derivation.Refusal.options(of: node) {
+            for refusal in Derivation.Refusal.members(of: record) + Derivation.Refusal.options(of: node) + Derivation.Refusal.names(of: record, attribute: node) {
                 Self.report(Message(text: refusal.reason), at: refusal.node, in: context)
             }
             let name = Derivation.output(of: record, in: context)
             let access = record.modifiers.map(\.name.text).first { $0 == "public" || $0 == "package" }.map { "\($0) " } ?? ""
-            let members = Member.all(of: record, keys: Self.keys(in: node), nulls: Self.nulls(in: node))
+            let members = Member.all(of: record, named: name, keys: Self.keys(in: node), nulls: Self.nulls(in: node))
             let labels = record.labels(for: members.map(\.name))
             let lines = { (separator: String, line: (Int, Member) -> String) in
                 members.enumerated().map { line($0, $1) }.joined(separator: separator)
@@ -36,14 +36,18 @@
                 Self.report(Message(text: "@Coded reads `@Rest` on one property of type `[String: Value]`, not on `\(member.name)`"), at: node, in: context)
                 return []
             }
+            for (_, member) in rests where !member.others.isEmpty || member.conversion != nil {
+                Self.report(Message(text: "@Coded reads no name and no conversion on `\(member.name)`, which takes every other member: remove `@Also` and `@By`"), at: node, in: context)
+                return []
+            }
             let rest = rests.first
             let restType = rest.flatMap(\.element.restValue)
             let named = members.enumerated().filter { !$0.element.isRest }
             let held = restType.map { "private var rest: JSON::JSON.Rest<\(Member.coding(for: $0))> { JSON::JSON.Rest(\(Member.coder(for: $0))) }" }
-            let properties = (named.map { "private var member\($0.offset): JSON::JSON.Format.Part<\(Member.coding(for: $0.element.type))> { \($0.element.expression) }" } + [held].compactMap { $0 })
+            let properties = (named.map { "private var member\($0.offset): JSON::JSON.Format.Part<\($0.element.coding)> { \($0.element.expression) }" } + [held].compactMap { $0 })
                 .joined(separator: "\n    ")
             let unmatched = rest.map { "try rest.read(key, from: &input, into: &output\($0.offset))" }
-            let keys = named.map { "member\($0.offset).name.text" }.joined(separator: ", ")
+            let keys = named.flatMap { ["member\($0.offset).name.text"] + $0.element.others.map(\.key) }.joined(separator: ", ")
             let trailing = rest.map {
                 "try rest.write(output.`\($0.element.name)`, into: &buffer, separator: &writing, except: [\(keys)])"
             }
@@ -58,7 +62,8 @@
                         member: "member\(index)",
                         absent: pair.0.fallback,
                         value: "output.`\(pair.0.name)`",
-                        isRead: !pair.0.isRest
+                        isRead: !pair.0.isRest,
+                        others: pair.0.others.map(\.text)
                     )
                 },
                 unmatched: unmatched,

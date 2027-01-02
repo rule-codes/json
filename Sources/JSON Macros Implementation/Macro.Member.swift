@@ -10,14 +10,24 @@
             let absent: String?
             let nulls: Nulls
             let isRest: Bool
+            let others: [Derivation.Annotation.Name]
+            let conversion: Derivation.Annotation.Conversion?
         }
     }
 
     extension Macro.Member {
-        static func all(of record: StructDeclSyntax, keys: Keys = .declared, nulls: Nulls = .written) -> [Self] {
-            record.stored.map { name, type, attributes in
-                let key = attributes.argument(of: "Named") ?? "\"\(keys == .snake ? name.snake : name)\""
-                return Self(name: name, key: key, type: type, absent: attributes.argument(of: "Absent"), nulls: nulls, isRest: attributes.marks("Rest"))
+        static func all(of record: StructDeclSyntax, named output: String, keys: Keys = .declared, nulls: Nulls = .written) -> [Self] {
+            zip(record.stored, record.annotations(in: output)).map { member, annotation in
+                Self(
+                    name: member.name,
+                    key: annotation.name?.key ?? "\"\(keys == .snake ? member.name.snake : member.name)\"",
+                    type: member.type,
+                    absent: annotation.fallback,
+                    nulls: nulls,
+                    isRest: member.attributes.marks("Rest"),
+                    others: annotation.others,
+                    conversion: annotation.conversion
+                )
             }
         }
 
@@ -73,6 +83,21 @@
             }
         }
 
+        private static func converted(_ type: TypeSyntax, by conversion: Derivation.Annotation.Conversion, nulls: Nulls = .written) -> (coding: String, coder: String) {
+            if !conversion.isWhole, let wrapped = type.wrapped {
+                let inner = converted(wrapped, by: conversion)
+                return ("JSON::JSON.Optional<\(inner.coding)>", "JSON::JSON.Optional(\(inner.coder)\(nulls == .omitted ? ", nulls: .omitted" : ""))")
+            }
+            if !conversion.isWhole, let element = type.element {
+                let inner = converted(element, by: conversion)
+                return ("JSON::JSON.Array<\(inner.coding)>", "JSON::JSON.Array(\(inner.coder))")
+            }
+            let coding = "JSON::JSON.Converted<\(conversion.type)>"
+            return (coding, "\(coding)(\(conversion.type).self)")
+        }
+
+        var coding: String { conversion.map { Self.converted(type, by: $0).coding } ?? Self.coding(for: type) }
+
         static func changes(_ type: TypeSyntax) -> Bool {
             guard let member = type.as(MemberTypeSyntax.self), member.name.text == "Change" else { return false }
             return ["JSON", "JSON.JSON", "JSON::JSON"].contains(member.baseType.trimmedDescription)
@@ -82,7 +107,10 @@
             absent ?? (type.is(OptionalTypeSyntax.self) ? ".some(nil)" : Self.changes(type) ? ".kept" : nil)
         }
 
-        var expression: String { "JSON::JSON.Format.Part(.init(\(key)), \(Self.coder(for: type, nulls: nulls)))" }
+        var expression: String {
+            let coder = conversion.map { Self.converted(type, by: $0, nulls: nulls).coder } ?? Self.coder(for: type, nulls: nulls)
+            return "JSON::JSON.Format.Part(.init(\(key)), \(coder))"
+        }
     }
 
     extension AttributeListSyntax {

@@ -41,6 +41,10 @@ extension JSON.Format: Coder::Coder.Format {
         JSON.Error(.typeMismatch(expected: "one of the cases", got: name), under: nil, at: input.position())
     }
 
+    public static func refused(_ refusal: Coder::Coder.Refusal, at input: borrowing JSON.Span.Stream) -> JSON.Error {
+        JSON.Error(JSON.Error(refusal), under: nil, at: input.position())
+    }
+
     public static func missing(_ name: borrowing Coder::Coder.Name, at input: borrowing JSON.Span.Stream) -> JSON.Error {
         JSON.Error(.missingKey(name.text), under: nil, at: input.position())
     }

@@ -1,3 +1,4 @@
+public import Coder
 public import IETF_RFC_8259
 
 extension JSON {
@@ -125,4 +126,10 @@ extension JSON.Error {
         guard case .at(let path, _, let error) = self else { return self }
         return .at(path, position: nil, error)
     }
+}
+
+extension JSON.Error {
+
+    @inlinable
+    public init(_ refusal: Coder::Coder.Refusal) { self = .typeMismatch(expected: refusal.expected, got: refusal.found) }
 }

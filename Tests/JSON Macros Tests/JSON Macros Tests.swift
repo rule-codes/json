@@ -74,6 +74,20 @@
     extension `JSON Macros Tests` {
         @Suite
         struct `Coded macro` {
+            @Test func `an annotation that says nothing is refused with a reason`() throws {
+                #expect(
+                    try diagnostics(of: "struct S { @Absent var a: Int; @Also(\"a\") var b: Int }") == [
+                        "@Absent: @Absent without a value takes the initial value of `a`, which has none: write one after its type, or `@Absent(<value>)`",
+                        "@Coded: @Coded cannot tell two members named \"a\" apart: give each its own names with `@Named` and `@Also`",
+                    ]
+                )
+                #expect(
+                    try diagnostics(of: "struct S { @Rest @Also(\"a\") var b: [String: Int] }") == [
+                        "@Coded: @Coded reads no name and no conversion on `b`, which takes every other member: remove `@Also` and `@By`"
+                    ]
+                )
+            }
+
             @Test func `a record gets one member per stored property, in their order`() {
                 assertCodedMacro {
                     """
