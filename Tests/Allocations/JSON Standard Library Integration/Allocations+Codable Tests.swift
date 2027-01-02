@@ -91,8 +91,10 @@
         @Test
         func `JSON.Conformance.parse(_:) reads the member's own text`() {
             Self.record("JSON.Conformance.parse(_:)", expected: 0) {
+                let bytes = Self.lineText
+                let span = bytes.span
+                var events = JSON.Span.Stream(span)
                 do {
-                    var events = JSON.Span.Stream(Self.lineText.span)
                     Benchmark.consume(try JSON.Conformance<Line>().parse(&events))
                 } catch {}
             }
