@@ -1,3 +1,4 @@
+import Byte
 import JSON
 import Testing
 
@@ -7,7 +8,7 @@ struct `JSON.Pairs Tests` {
     private static let coder = JSON.Pairs(key: Int.coder, value: Swift::String.coder)
 
     private static func text(_ pairs: [(Int, Swift::String)]) throws(JSON.Error) -> Swift::String {
-        var text: [UInt8] = []
+        var text: [Byte] = []
         try coder.serialize(pairs, into: &text)
         return Swift::String(decoding: text, as: UTF8.self)
     }

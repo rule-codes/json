@@ -168,12 +168,6 @@ extension JSON {
     }
 
     @inlinable
-    public func serialize(layout: JSON.Layout = .compacted, keys: JSON.Order = .preserved, as: [UInt8].Type) -> [UInt8] {
-        let options = IETF.RFC.`8259`.Encode.Options(prettyPrint: layout == .indented, sortKeys: keys == .sorted)
-        return IETF.RFC.`8259`.Encode.encode(raw, options: options)
-    }
-
-    @inlinable
     public func serialize(layout: JSON.Layout = .compacted, keys: JSON.Order = .preserved, as: [Byte].Type) -> [Byte] {
         let options = IETF.RFC.`8259`.Encode.Options(prettyPrint: layout == .indented, sortKeys: keys == .sorted)
         return IETF.RFC.`8259`.Encode.encode(raw, options: options)

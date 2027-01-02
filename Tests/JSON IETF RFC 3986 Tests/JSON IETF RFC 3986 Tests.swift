@@ -1,4 +1,5 @@
 #if IETF_RFC_3986
+    import Byte
     import Coder_Macros
     import IETF_RFC_3986
     import JSON
@@ -31,10 +32,11 @@
                 #expect(try IETF.RFC.`3986`.URI.coder.parse(json: .string("a:b")) == uri)
                 #expect(try IETF.RFC.`3986`.URI.coder.json(uri).serialize() == #""a:b""#)
                 #expect(try IETF.RFC.`3986`.URI.coder.parse(#""a:b""#) == uri)
-                let bytes: [UInt8] = try IETF.RFC.`3986`.URI.coder.serialize(uri)
+                let coder: some JSON.Coding<IETF.RFC.`3986`.URI> = IETF.RFC.`3986`.URI.coder
+                let bytes = try coder.serialize(uri)
                 #expect(String(decoding: bytes, as: UTF8.self) == #""a:b""#)
-                var written: [UInt8] = []
-                try IETF.RFC.`3986`.URI.coder.serialize(uri, into: &written)
+                var written: [Byte] = []
+                try coder.serialize(uri, into: &written)
                 #expect(written == bytes)
             }
 

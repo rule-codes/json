@@ -7,7 +7,7 @@ struct `JSON.Number Integer Tests` {
     func `the largest unsigned 64-bit number is read and written whole`() throws {
         let value = try UInt64(jsonString: "18446744073709551615")
         #expect(value == UInt64.max)
-        var bytes: [UInt8] = []
+        var bytes: [Byte] = []
         try JSON.Number<UInt64>().serialize(value, into: &bytes)
         #expect(String(decoding: bytes, as: UTF8.self) == "18446744073709551615")
     }

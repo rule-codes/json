@@ -60,7 +60,7 @@
                     try parse(name: JSON::JSON.String().parse(json: json))
                 }
 
-                \(access)func serialize(_ output: borrowing \(name), into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
+                \(access)func serialize(_ output: borrowing \(name), into buffer: inout [Byte::Byte]) throws(JSON::JSON.Error) {
                     try JSON::JSON.String().serialize(name(output), into: &buffer)
                 }
 
@@ -98,7 +98,7 @@
                         \(text.parse.replacing("\n", with: "\n        "))
                     }
 
-                    \(access)func serialize(_ output: borrowing \(name), into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
+                    \(access)func serialize(_ output: borrowing \(name), into buffer: inout [Byte::Byte]) throws(JSON::JSON.Error) {
                         \(text.serialize.replacing("\n", with: "\n        "))
                     }
                 }

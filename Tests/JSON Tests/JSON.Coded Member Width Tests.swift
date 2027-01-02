@@ -32,15 +32,15 @@
                 fixed: [1, 2],
                 named: [3, 4]
             )
-            var bytes: [UInt8] = []
+            var bytes: [Byte] = []
             try Every.coder.serialize(value, into: &bytes)
             let expected =
                 #"{"small":-128,"wide":170141183460469231731687303715884105727,"ratio":0.5,"bytes":[1],"span":[1,2],"upTo":[3],"# + #""counts":{"7":"seven"},"fixed":[1,2],"named":[3,4]}"#
             #expect(Swift::String(decoding: bytes, as: UTF8.self) == expected)
-            var again: [UInt8] = []
+            var again: [Byte] = []
             try Every.coder.serialize(Every.coder.parse(expected), into: &again)
             #expect(again == bytes)
-            var fromTree: [UInt8] = []
+            var fromTree: [Byte] = []
             try Every.coder.serialize(Every(json: value.json), into: &fromTree)
             #expect(fromTree == bytes)
         }

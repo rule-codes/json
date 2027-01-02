@@ -42,9 +42,9 @@ private func check<Value: JSON.Coded & Equatable>(_ type: Value.Type, _ bytes: [
     guard let read else { return nil }
 
     let written = value { () throws(JSON.Error) in
-        var text: [UInt8] = []
+        var text: [Byte] = []
         try Value.coder.serialize(read, into: &text)
-        return text.map(Byte.init(bitPattern:))
+        return text
     }
     guard let written else { preconditionFailure("\(type) does not write what it read") }
     let again = value { () throws(JSON.Error) in try Value.from(eventDecodingJsonBytes: written) }

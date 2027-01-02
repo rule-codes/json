@@ -12,20 +12,17 @@ struct `JSON.Coding Tests` {
     }
 
     @Test
-    func `What a coder writes as Byte has the octets it writes as UInt8`() throws {
-        let coder = JSON.Array(JSON.String())
-        let units: [UInt8] = try coder.serialize(["a", "\u{E9}"])
-        let bytes: [Byte] = try coder.serialize(["a", "\u{E9}"])
-        #expect(bytes == [Byte](bitPatterns: units))
+    func `What a coder writes is the UTF-8 of its text`() throws {
+        let bytes = try JSON.Array(JSON.String()).serialize(["a", "\u{E9}"])
+        #expect(bytes == [Byte](utf8: "[\"a\",\"\u{E9}\"]"))
         #expect(throws: JSON.Error.self) { let _: [Byte] = try JSON.Number<Double>().serialize(.infinity) }
     }
 
     @Test
-    func `Encode writes a value as Byte, alone and into a buffer`() throws {
+    func `Encode writes a value alone and into a buffer`() throws {
         let value = try JSON.parse(#"{"a":[1,"\u00e9"]}"#).value
-        let units: [UInt8] = JSON.Encode.encode(value)
-        let bytes: [Byte] = JSON.Encode.encode(value)
-        #expect(bytes == [Byte](bitPatterns: units))
+        let bytes = JSON.Encode.encode(value)
+        #expect(bytes == [Byte](utf8: "{\"a\":[1,\"\u{E9}\"]}"))
         var buffer = bytes
         JSON.Encode.encode(value, into: &buffer)
         #expect(buffer == bytes + bytes)

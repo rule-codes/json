@@ -1,3 +1,4 @@
+public import Byte
 public import Coder
 public import IETF_RFC_8259
 
@@ -100,8 +101,8 @@ extension JSON.Member {
     @inlinable
     public func write(
         _ output: borrowing Value.Output,
-        into buffer: inout [UInt8],
-        separator: inout UInt8
+        into buffer: inout [Byte],
+        separator: inout Byte
     ) throws(JSON.Error) {
         try part.write(output, &separator, into: &buffer)
     }

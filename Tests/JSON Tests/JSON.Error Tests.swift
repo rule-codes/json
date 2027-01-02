@@ -7,13 +7,13 @@ import Testing
 private struct Broken: JSON.Coding {
     typealias Input = JSON.Span.Stream
     typealias Output = Bool
-    typealias Buffer = [UInt8]
+    typealias Buffer = [Byte]
     typealias Failure = JSON.Error
 
     func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Bool { try JSON.Bool().parse(&input) }
 
-    func serialize(_ output: borrowing Bool, into buffer: inout [UInt8]) throws(JSON.Error) {
-        buffer.append(UInt8(ascii: "]"))
+    func serialize(_ output: borrowing Bool, into buffer: inout [Byte]) throws(JSON.Error) {
+        buffer.append(ASCII.Code.rightBracket.byte)
     }
 }
 
@@ -81,7 +81,7 @@ private struct Broken: JSON.Coding {
     }
 
     @Test func `a kept change is refused on writing, for only an absent member states it`() {
-        var text: [UInt8] = []
+        var text: [Byte] = []
         #expect(throws: JSON.Error.typeMismatch(expected: "a value or null", got: "a kept value, which only an absent member states")) {
             try JSON.Change<String>.coder.serialize(.kept, into: &text)
         }
@@ -95,7 +95,7 @@ private struct Broken: JSON.Coding {
     @Test func `the value coder refuses to write deeper than it states`() {
         var value: IETF.RFC.`8259`.Value = .null
         for _ in 0..<600 { value = .array(IETF.RFC.`8259`.Array([value])) }
-        var text: [UInt8] = []
+        var text: [Byte] = []
         do throws(JSON.Coder.Failure) {
             try JSON.Coder().serialize(value, into: &text)
             Issue.record("600 arrays inside each other were written")

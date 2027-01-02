@@ -19,8 +19,8 @@
         static let wordText: [Byte] = [Byte](utf8: #""Emma""#)
         static let three: [Int] = [1, 2, 3]
 
-        static func buffer() -> [UInt8] {
-            var buffer: [UInt8] = []
+        static func buffer() -> [Byte] {
+            var buffer: [Byte] = []
             buffer.reserveCapacity(256)
             return buffer
         }

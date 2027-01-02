@@ -1,3 +1,5 @@
+public import ASCII
+public import Byte
 public import Coder
 public import IETF_RFC_8259
 
@@ -8,11 +10,11 @@ extension JSON {
 
 extension JSON.Format: Coder::Coder.Format {
     public typealias Input = JSON.Span.Stream
-    public typealias Buffer = [UInt8]
+    public typealias Buffer = [Byte]
     public typealias Failure = JSON.Error
     public typealias Key = Swift::String
     public typealias Reading = JSON.Span.Stream.Place
-    public typealias Writing = UInt8
+    public typealias Writing = Byte
 
     @inlinable
     public static func reading(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Reading { .first }
@@ -57,24 +59,24 @@ extension JSON.Format: Coder::Coder.Format {
     public static var isCounted: Swift::Bool { false }
 
     @inlinable
-    public static func writing(count: Cardinal, into buffer: inout [UInt8]) throws(JSON.Error) -> UInt8 { UInt8(ascii: "{") }
+    public static func writing(count: Cardinal, into buffer: inout [Byte]) throws(JSON.Error) -> Byte { ASCII.Code.leftBrace.byte }
 
     @inlinable
-    public static func write(_ name: borrowing Coder::Coder.Name, _ writing: inout UInt8, into buffer: inout [UInt8]) throws(JSON.Error) {
+    public static func write(_ name: borrowing Coder::Coder.Name, _ writing: inout Byte, into buffer: inout [Byte]) throws(JSON.Error) {
         buffer.append(writing)
-        writing = UInt8(ascii: ",")
+        writing = ASCII.Code.comma.byte
         JSON.Encode.encode(.string(name.text), into: &buffer)
-        buffer.append(UInt8(ascii: ":"))
+        buffer.append(ASCII.Code.colon.byte)
     }
 
     @inlinable
-    public static func write(_ name: borrowing Coder::Coder.Name, into buffer: inout [UInt8]) throws(JSON.Error) {
+    public static func write(_ name: borrowing Coder::Coder.Name, into buffer: inout [Byte]) throws(JSON.Error) {
         JSON.Encode.encode(.string(name.text), into: &buffer)
     }
 
     @inlinable
-    public static func end(_ writing: consuming UInt8, into buffer: inout [UInt8]) throws(JSON.Error) {
-        if writing == UInt8(ascii: "{") { buffer.append(writing) }
-        buffer.append(UInt8(ascii: "}"))
+    public static func end(_ writing: consuming Byte, into buffer: inout [Byte]) throws(JSON.Error) {
+        if writing == ASCII.Code.leftBrace.byte { buffer.append(writing) }
+        buffer.append(ASCII.Code.rightBrace.byte)
     }
 }

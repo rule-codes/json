@@ -1,3 +1,4 @@
+public import Byte
 import Coder
 public import IETF_RFC_8259
 
@@ -12,7 +13,7 @@ extension JSON {
 extension JSON.Number: JSON.Coding {
     public typealias Input = JSON.Span.Stream
     public typealias Output = Value
-    public typealias Buffer = [UInt8]
+    public typealias Buffer = [Byte]
     public typealias Failure = JSON.Error
 
     @inlinable
@@ -24,7 +25,7 @@ extension JSON.Number: JSON.Coding {
     }
 
     @inlinable
-    public func serialize(_ output: borrowing Value, into buffer: inout [UInt8]) throws(JSON.Error) {
+    public func serialize(_ output: borrowing Value, into buffer: inout [Byte]) throws(JSON.Error) {
         JSON.Encode.encode(try json(output).value, into: &buffer)
     }
 

@@ -13,15 +13,15 @@ private enum Colour: String, JSON.Coded, CaseIterable {
 private struct Flag: JSON.Coding {
     typealias Input = JSON.Span.Stream
     typealias Output = Bool
-    typealias Buffer = [UInt8]
+    typealias Buffer = [Byte]
     typealias Failure = JSON.Error
 
     func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Bool {
         try JSON.Bool().parse(&input)
     }
 
-    func serialize(_ output: borrowing Bool, into buffer: inout [UInt8]) throws(JSON.Error) {
-        buffer.append(contentsOf: (copy output ? "true" : "false").utf8)
+    func serialize(_ output: borrowing Bool, into buffer: inout [Byte]) throws(JSON.Error) {
+        buffer.append(utf8: copy output ? "true" : "false")
     }
 }
 

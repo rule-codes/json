@@ -23,7 +23,7 @@
             #expect(try Row.coder.parse(text) == row)
             #expect(try Row.coder.parse(json: JSON.parse(text)) == row)
             #expect(try Row.coder.json(row) == JSON.parse(text))
-            var bytes: [UInt8] = []
+            var bytes: [Byte] = []
             try Row.coder.serialize(row, into: &bytes)
             #expect(String(decoding: bytes, as: UTF8.self) == text)
         }

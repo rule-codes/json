@@ -41,7 +41,7 @@ extension `JSON.Coder Tests` {
         @Test
         func `serialize via Coder.Protocol surface appends bytes to buffer`() throws {
             let coder = JSON.Coder()
-            var buffer: [UInt8] = []
+            var buffer: [Byte] = []
             let value: IETF.RFC.`8259`.Value = true
             try coder.serialize(value, into: &buffer)
             #expect(String(decoding: buffer, as: UTF8.self) == "true")
@@ -55,10 +55,10 @@ extension `JSON.Coder Tests` {
             var inputSpan = inputBytes.span
             let parsed = try coder.parse(&inputSpan)
 
-            var outputBuffer: [UInt8] = []
+            var outputBuffer: [Byte] = []
             try coder.serialize(parsed, into: &outputBuffer)
 
-            let outputBytes: [Byte] = [Byte](bitPatterns: outputBuffer)
+            let outputBytes: [Byte] = outputBuffer
             var outputSpan = outputBytes.span
             let reparsed = try coder.parse(&outputSpan)
 

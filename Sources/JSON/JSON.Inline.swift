@@ -1,3 +1,5 @@
+public import ASCII
+public import Byte
 public import Coder
 public import IETF_RFC_8259
 
@@ -18,7 +20,7 @@ extension JSON.Inline: Sendable where Element: Sendable {}
 extension JSON.Inline: JSON.Coding {
     public typealias Input = JSON.Span.Stream
     public typealias Output = Swift::InlineArray<count, Element.Output>
-    public typealias Buffer = [UInt8]
+    public typealias Buffer = [Byte]
     public typealias Failure = JSON.Error
 
     @inlinable
@@ -61,17 +63,17 @@ extension JSON.Inline: JSON.Coding {
     }
 
     @inlinable
-    public func serialize(_ output: borrowing Swift::InlineArray<count, Element.Output>, into buffer: inout [UInt8]) throws(JSON.Error) {
-        buffer.append(UInt8(ascii: "["))
+    public func serialize(_ output: borrowing Swift::InlineArray<count, Element.Output>, into buffer: inout [Byte]) throws(JSON.Error) {
+        buffer.append(ASCII.Code.leftBracket.byte)
         for index in output.indices {
-            if index > 0 { buffer.append(UInt8(ascii: ",")) }
+            if index > 0 { buffer.append(ASCII.Code.comma.byte) }
             do throws(JSON.Error) {
                 try element.serialize(output[index], into: &buffer)
             } catch {
                 throw JSON.Error(error, under: .index(index))
             }
         }
-        buffer.append(UInt8(ascii: "]"))
+        buffer.append(ASCII.Code.rightBracket.byte)
     }
 
     @inlinable

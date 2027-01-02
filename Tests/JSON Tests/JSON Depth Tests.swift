@@ -1,4 +1,5 @@
 #if ISO_9945 && Macros && !os(Windows)
+    import Byte
     import Coder_Macros
     import IETF_RFC_8259
     import ISO_9945_Kernel_Thread
@@ -55,7 +56,7 @@
             let outcome = try Self.small { () throws -> [Bool] in
                 let value = try JSON.parse(text)
                 let other = try JSON.coder.parse(text)
-                var bytes: [UInt8] = []
+                var bytes: [Byte] = []
                 try JSON.Coder().serialize(value.value, into: &bytes)
                 return [
                     value == other, value.hashValue == other.hashValue,
@@ -87,7 +88,7 @@
             let isSame = try small { () throws -> [Bool] in
                 let value = try type.from(eventDecodingJsonBytes: [Byte](utf8: text))
                 let json = try value.json
-                var bytes: [UInt8] = []
+                var bytes: [Byte] = []
                 try type.coder.serialize(value, into: &bytes)
                 return [
                     json == (try JSON.parse(text)), String(decoding: bytes, as: UTF8.self) == text,

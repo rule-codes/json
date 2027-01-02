@@ -7,7 +7,7 @@ extension JSON {
     public protocol Coding<Output>: Coder::Coding
     where
         Input == JSON.Span.Stream,
-        Buffer == [UInt8],
+        Buffer == [Byte],
         Failure == JSON.Error,
         Output: Copyable & Escapable
     {
@@ -52,14 +52,10 @@ extension JSON.Coding {
 
     @inlinable
     public func json(_ output: borrowing Output) throws(JSON.Error) -> JSON {
-        var text: [UInt8] = []
+        var text: [Byte] = []
         try serialize(output, into: &text)
         do throws(IETF.RFC.`8259`.Error) {
-            return JSON(
-                try text.span.bytes { (bytes: borrowing Swift::Span<Byte>) throws(IETF.RFC.`8259`.Error) in
-                    try IETF.RFC.`8259`.Decode.parse(bytes)
-                }
-            )
+            return JSON(try IETF.RFC.`8259`.Decode.parse(text.span))
         } catch {
             throw JSON.Error(error)
         }
@@ -69,22 +65,9 @@ extension JSON.Coding {
     public func parse(json: JSON) throws(JSON.Error) -> Output {
         let text = JSON.Encode.encode(json.value)
         do throws(JSON.Error) {
-            return try text.span.bytes { (bytes: borrowing Swift::Span<Byte>) throws(JSON.Error) in
-                try parse(bytes)
-            }
+            return try parse(text.span)
         } catch {
             throw error.unplaced
         }
-    }
-}
-
-extension JSON.Coding {
-
-    @_disfavoredOverload
-    @inlinable
-    public func serialize(_ output: borrowing Output) throws(JSON.Error) -> [Byte] {
-        var units: Buffer = []
-        try serialize(output, into: &units)
-        return [Byte](bitPatterns: units)
     }
 }

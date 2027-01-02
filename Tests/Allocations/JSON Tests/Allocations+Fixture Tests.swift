@@ -10,7 +10,7 @@
         func `canada.json is read and written within its ceiling`() throws {
             let bytes = try Fixture.bytes("canada")
             let value = try Fixture.Canada.coder.parse(bytes.span)
-            var buffer: [UInt8] = []
+            var buffer: [Byte] = []
             try Fixture.Canada.coder.serialize(value, into: &buffer)
             // CEILING: Each pair of coordinates is an array of its own, and the file holds some 56,000.
             Self.record("reading canada.json", expected: 57_384) {
@@ -27,7 +27,7 @@
         func `citm_catalog.json is read and written within its ceiling`() throws {
             let bytes = try Fixture.bytes("citm_catalog")
             let value = try Fixture.Catalog.coder.parse(bytes.span)
-            var buffer: [UInt8] = []
+            var buffer: [Byte] = []
             try Fixture.Catalog.coder.serialize(value, into: &buffer)
             // CEILING: The arrays, dictionaries and longer texts of the value that is read.
             Self.record("reading citm_catalog.json", expected: 4804) {
@@ -44,7 +44,7 @@
         func `twitter.json is read and written within its ceiling`() throws {
             let bytes = try Fixture.bytes("twitter")
             let value = try Fixture.Timeline.coder.parse(bytes.span)
-            var buffer: [UInt8] = []
+            var buffer: [Byte] = []
             try Fixture.Timeline.coder.serialize(value, into: &buffer)
             // CEILING: The arrays and longer texts of the value that is read.
             Self.record("reading twitter.json", expected: 6793) {

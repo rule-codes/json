@@ -1,3 +1,4 @@
+public import Byte
 public import Coder
 
 extension JSON {
@@ -27,7 +28,7 @@ extension JSON.Dictionary: Sendable where Key: Sendable, Value: Sendable {}
 extension JSON.Dictionary: JSON.Coding {
     public typealias Input = JSON.Span.Stream
     public typealias Output = [Key.Output: Value.Output]
-    public typealias Buffer = [UInt8]
+    public typealias Buffer = [Byte]
     public typealias Failure = JSON.Error
 
     @inlinable
@@ -69,7 +70,7 @@ extension JSON.Dictionary: JSON.Coding {
     }
 
     @inlinable
-    public func serialize(_ output: borrowing [Key.Output: Value.Output], into buffer: inout [UInt8]) throws(JSON.Error) {
+    public func serialize(_ output: borrowing [Key.Output: Value.Output], into buffer: inout [Byte]) throws(JSON.Error) {
         try JSON.Pairs(value).serialize(try named(output), into: &buffer)
     }
 

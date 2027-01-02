@@ -91,7 +91,7 @@
                             \(Self.nested(Self.nested(derivation.parse)))
                         }
 
-                        \(access)func serialize(_ output: borrowing \(name), into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
+                        \(access)func serialize(_ output: borrowing \(name), into buffer: inout [Byte::Byte]) throws(JSON::JSON.Error) {
                             \(Self.nested(Self.nested(derivation.serialize)))
                         }
 

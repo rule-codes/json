@@ -1,3 +1,4 @@
+public import Byte
 public import Coder
 
 extension JSON {
@@ -20,7 +21,7 @@ extension JSON.Optional: Sendable where Wrapped: Sendable {}
 extension JSON.Optional: JSON.Coding {
     public typealias Input = JSON.Span.Stream
     public typealias Output = Wrapped.Output?
-    public typealias Buffer = [UInt8]
+    public typealias Buffer = [Byte]
     public typealias Failure = JSON.Error
 
     @inlinable
@@ -40,7 +41,7 @@ extension JSON.Optional: JSON.Coding {
     }
 
     @inlinable
-    public func serialize(_ output: borrowing Wrapped.Output?, into buffer: inout [UInt8]) throws(JSON.Error) {
+    public func serialize(_ output: borrowing Wrapped.Output?, into buffer: inout [Byte]) throws(JSON.Error) {
         guard let value = copy output else {
             JSON.Encode.encode(.null, into: &buffer)
             return

@@ -1,3 +1,5 @@
+public import Byte
+
 extension JSON.Change {
 
     @frozen public struct Coder<Wrapped: JSON.Coding> where Wrapped.Output == Value {
@@ -15,7 +17,7 @@ extension JSON.Change.Coder: Sendable where Wrapped: Sendable {}
 extension JSON.Change.Coder: JSON.Coding {
     public typealias Input = JSON.Span.Stream
     public typealias Output = JSON.Change<Value>
-    public typealias Buffer = [UInt8]
+    public typealias Buffer = [Byte]
     public typealias Failure = JSON.Error
 
     @inlinable
@@ -40,7 +42,7 @@ extension JSON.Change.Coder: JSON.Coding {
     }
 
     @inlinable
-    public func serialize(_ output: borrowing JSON.Change<Value>, into buffer: inout [UInt8]) throws(JSON.Error) {
+    public func serialize(_ output: borrowing JSON.Change<Value>, into buffer: inout [Byte]) throws(JSON.Error) {
         switch copy output {
         case .kept: throw .typeMismatch(expected: "a value or null", got: "a kept value, which only an absent member states")
         case .removed: JSON.Encode.encode(.null, into: &buffer)

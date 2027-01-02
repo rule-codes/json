@@ -203,7 +203,7 @@ extension `JSON.Encoder Tests`.Test {
         func `round-trips through serialized text`() throws {
             let value = Outer(name: "text", inner: Inner(value: -7), list: [])
             let bytes = IETF.RFC.`8259`.Encode.encode(try JSON(encoding: value).raw)
-            #expect(try JSON.parse(bytes.map(Byte.init(bitPattern:))).decode(Outer.self) == value)
+            #expect(try JSON.parse(bytes).decode(Outer.self) == value)
         }
     }
 }

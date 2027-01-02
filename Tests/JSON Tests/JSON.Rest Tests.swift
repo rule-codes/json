@@ -21,7 +21,7 @@
                 let permissions = try Permissions.coder.parse(#"{"checks":"read","issues":"write","actions":"admin"}"#)
                 #expect(permissions.issues == "write")
                 #expect(permissions.additional == ["actions": "admin", "checks": "read"])
-                var bytes: [UInt8] = []
+                var bytes: [Byte] = []
                 try Permissions.coder.serialize(permissions, into: &bytes)
                 let text = String(decoding: bytes, as: UTF8.self)
                 #expect(text == #"{"issues":"write","actions":"admin","checks":"read"}"#)
@@ -32,7 +32,7 @@
             @Test func `writes a key of a property once, with the property's value`() throws {
                 var permissions = try Permissions.coder.parse(#"{"issues":"write"}"#)
                 permissions.additional["issues"] = "read"
-                var bytes: [UInt8] = []
+                var bytes: [Byte] = []
                 try Permissions.coder.serialize(permissions, into: &bytes)
                 #expect(String(decoding: bytes, as: UTF8.self) == #"{"issues":"write"}"#)
             }

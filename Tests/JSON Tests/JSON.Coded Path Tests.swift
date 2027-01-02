@@ -1,3 +1,4 @@
+import Byte
 import Coder
 import IETF_RFC_8259
 import JSON
@@ -6,14 +7,14 @@ import Testing
 private struct Halves: JSON.Coding {
     typealias Input = JSON.Span.Stream
     typealias Output = Int
-    typealias Buffer = [UInt8]
+    typealias Buffer = [Byte]
     typealias Failure = JSON.Error
 
     static let refusal = JSON.Error.typeMismatch(expected: "an even number", got: "an odd one")
 
     func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Int { try JSON.Number<Int>().parse(&input) }
 
-    func serialize(_ output: borrowing Int, into buffer: inout [UInt8]) throws(JSON.Error) {
+    func serialize(_ output: borrowing Int, into buffer: inout [Byte]) throws(JSON.Error) {
         guard output.isMultiple(of: 2) else { throw Self.refusal }
         try JSON.Number<Int>().serialize(output, into: &buffer)
     }
@@ -129,7 +130,7 @@ private struct Order: JSON.Coded, Equatable {
     }
 
     private static func refuses<Value: JSON.Coding>(_ coder: Value, _ output: Value.Output, at path: JSON.Path) {
-        var buffer: [UInt8] = []
+        var buffer: [Byte] = []
         let refusal = JSON.Error.at(path, position: nil, Halves.refusal)
         #expect(throws: refusal) { try coder.serialize(output, into: &buffer) }
         #expect(throws: refusal) { try coder.json(output) }
@@ -150,8 +151,8 @@ private struct Order: JSON.Coded, Equatable {
     }
 
     @Test func `the rest of a record names the member it cannot write`() {
-        var buffer: [UInt8] = []
-        var separator = UInt8(ascii: "{")
+        var buffer: [Byte] = []
+        var separator = ASCII.Code.leftBrace.byte
         var members: [(Swift::String, JSON)] = []
         let refusal = JSON.Error.at(JSON.Path([.member("b")]), position: nil, Halves.refusal)
         let rest = JSON.Rest(Halves())

@@ -5,7 +5,7 @@ import Testing
 @Suite
 struct `JSON.Number Width Tests` {
     private func text<Value: JSON.Coded>(_ value: Value) throws -> Swift::String {
-        var bytes: [UInt8] = []
+        var bytes: [Byte] = []
         try Value.coder.serialize(value, into: &bytes)
         return Swift::String(decoding: bytes, as: UTF8.self)
     }

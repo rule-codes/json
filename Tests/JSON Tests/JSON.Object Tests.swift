@@ -270,7 +270,7 @@
                 return .init(a: output.0, b: output.1)
             }
 
-            func serialize(_ output: borrowing `JSON.Object Tests`.Pair, into buffer: inout [UInt8]) throws(JSON.Error) {
+            func serialize(_ output: borrowing `JSON.Object Tests`.Pair, into buffer: inout [Byte]) throws(JSON.Error) {
                 try object.serialize((output.a, output.b), into: &buffer)
             }
         }

@@ -140,7 +140,7 @@
                               return Entry(title: try member0.resolve(output0, at: input), count: try member1.resolve(output1, at: input), tags: try member2.resolve(output2, at: input), note: try member3.resolve(output3, absent: .some(nil), at: input), done: try member4.resolve(output4, absent: false, at: input), owner: try member5.resolve(output5, at: input))
                           }
 
-                          public func serialize(_ output: borrowing Entry, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
+                          public func serialize(_ output: borrowing Entry, into buffer: inout [Byte::Byte]) throws(JSON::JSON.Error) {
                               var count: Swift.UInt = 0
                               if JSON::JSON.Format.isCounted {
                                   if !member0.omits(output.`title`) { count += 1 }
@@ -229,7 +229,7 @@
                                   return Library.Find.Input(try member0.resolve(output0, at: input))
                               }
 
-                              func serialize(_ output: borrowing Library.Find.Input, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
+                              func serialize(_ output: borrowing Library.Find.Input, into buffer: inout [Byte::Byte]) throws(JSON::JSON.Error) {
                                   var count: Swift.UInt = 0
                                   if JSON::JSON.Format.isCounted {
                                       if !member0.omits(output.`title`) { count += 1 }
@@ -302,7 +302,7 @@
                               return Part(body: try member0.resolve(output0, at: input), size: try member1.resolve(output1, at: input), extra: try member2.resolve(output2, absent: .some(nil), at: input))
                           }
 
-                          func serialize(_ output: borrowing Part, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
+                          func serialize(_ output: borrowing Part, into buffer: inout [Byte::Byte]) throws(JSON::JSON.Error) {
                               var count: Swift.UInt = 0
                               if JSON::JSON.Format.isCounted {
                                   if !member0.omits(output.`body`) { count += 1 }
@@ -369,7 +369,7 @@
                               return Names(byLanguage: try member0.resolve(output0, at: input))
                           }
 
-                          func serialize(_ output: borrowing Names, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
+                          func serialize(_ output: borrowing Names, into buffer: inout [Byte::Byte]) throws(JSON::JSON.Error) {
                               var count: Swift.UInt = 0
                               if JSON::JSON.Format.isCounted {
                                   if !member0.omits(output.`byLanguage`) { count += 1 }
@@ -444,7 +444,7 @@
                               return Firm(operator: try member0.resolve(output0, at: input), site: try member1.resolve(output1, at: input))
                           }
 
-                          func serialize(_ output: borrowing Firm, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
+                          func serialize(_ output: borrowing Firm, into buffer: inout [Byte::Byte]) throws(JSON::JSON.Error) {
                               var count: Swift.UInt = 0
                               if JSON::JSON.Format.isCounted {
                                   if !member0.omits(output.`operator`) { count += 1 }
@@ -534,7 +534,7 @@
                               return Session(successURL: try member0.resolve(output0, at: input), lineItems: try member1.resolve(output1, at: input), line1: try member2.resolve(output2, at: input), metadata: try member3.resolve(output3, at: input), customerEmail: try member4.resolve(output4, absent: .some(nil), at: input), link: try member5.resolve(output5, absent: .some(nil), at: input))
                           }
 
-                          func serialize(_ output: borrowing Session, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
+                          func serialize(_ output: borrowing Session, into buffer: inout [Byte::Byte]) throws(JSON::JSON.Error) {
                               var count: Swift.UInt = 0
                               if JSON::JSON.Format.isCounted {
                                   if !member0.omits(output.`successURL`) { count += 1 }
@@ -636,7 +636,7 @@
                                 return Box<Item>(item: try member0.resolve(output0, at: input), change: try member1.resolve(output1, absent: .kept, at: input), others: output2)
                             }
 
-                            package func serialize(_ output: borrowing Box<Item>, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
+                            package func serialize(_ output: borrowing Box<Item>, into buffer: inout [Byte::Byte]) throws(JSON::JSON.Error) {
                                 var count: Swift.UInt = 0
                                 if JSON::JSON.Format.isCounted {
                                     if !member0.omits(output.`item`) { count += 1 }
@@ -722,7 +722,7 @@
                                 return record(slots)
                             }
 
-                            func serialize(_ output: borrowing Wide, into buffer: inout [Swift.UInt8]) throws(JSON::JSON.Error) {
+                            func serialize(_ output: borrowing Wide, into buffer: inout [Byte::Byte]) throws(JSON::JSON.Error) {
                                 var count: Swift.UInt = 0
                                 if JSON::JSON.Format.isCounted {
                                     \(lines("            ") { "if !member\($0).omits(output.`p\($0)`) { count += 1 }" })

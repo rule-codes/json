@@ -1,3 +1,5 @@
+public import ASCII
+public import Byte
 public import Coder
 public import IETF_RFC_8259
 
@@ -28,7 +30,7 @@ extension JSON.Object {
 
 extension JSON.Object: JSON.Coding {
     public typealias Input = JSON.Span.Stream
-    public typealias Buffer = [UInt8]
+    public typealias Buffer = [Byte]
     public typealias Failure = JSON.Error
 
     @inlinable
@@ -71,12 +73,12 @@ extension JSON.Object: JSON.Coding {
     @inlinable
     public func serialize(
         _ output: borrowing Output,
-        into buffer: inout [UInt8]
+        into buffer: inout [Byte]
     ) throws(JSON.Error) {
-        var separator = UInt8(ascii: "{")
+        var separator = ASCII.Code.leftBrace.byte
         repeat try (each members).write(each output, into: &buffer, separator: &separator)
-        if separator == UInt8(ascii: "{") { buffer.append(separator) }
-        buffer.append(UInt8(ascii: "}"))
+        if separator == ASCII.Code.leftBrace.byte { buffer.append(separator) }
+        buffer.append(ASCII.Code.rightBrace.byte)
     }
 
     @inlinable

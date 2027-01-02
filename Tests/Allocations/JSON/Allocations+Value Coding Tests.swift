@@ -24,8 +24,8 @@
                 return Flag()
             }
 
-            func serialize(_ output: borrowing Flag, into buffer: inout [Swift.UInt8]) throws(JSON.Error) {
-                buffer.append(contentsOf: "true".utf8)
+            func serialize(_ output: borrowing Flag, into buffer: inout [Byte]) throws(JSON.Error) {
+                buffer.append(utf8: "true")
             }
         }
     }

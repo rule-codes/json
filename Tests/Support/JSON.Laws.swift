@@ -1,3 +1,4 @@
+import Byte
 public import JSON
 
 extension JSON {
@@ -76,7 +77,7 @@ extension JSON.Laws {
         of output: Coding.Output,
         by coding: Coding
     ) throws(JSON.Error) -> Swift::String {
-        var units: [UInt8] = []
+        var units: [Byte] = []
         try coding.serialize(output, into: &units)
         return Swift::String(decoding: units, as: UTF8.self)
     }

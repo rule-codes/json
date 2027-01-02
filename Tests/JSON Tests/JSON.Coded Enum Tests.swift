@@ -1,4 +1,5 @@
 #if Macros
+    import Byte
     import Coder
     import Coder_Macros
     import JSON
@@ -57,7 +58,7 @@
     @Suite struct `JSON.Coded Enum Tests` {
 
         private func text<T: JSON.Coded>(_ value: T) throws -> Swift::String {
-            var bytes: [UInt8] = []
+            var bytes: [Byte] = []
             try T.coder.serialize(value, into: &bytes)
             return Swift::String(decoding: bytes, as: UTF8.self)
         }

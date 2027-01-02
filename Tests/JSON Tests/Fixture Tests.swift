@@ -22,9 +22,9 @@
         ) throws -> Coder.Output where Coder.Output: Equatable {
             let bytes = try Fixture.bytes(name)
             let value = try coder.parse(bytes.span)
-            var written: [UInt8] = []
+            var written: [Byte] = []
             try coder.serialize(value, into: &written)
-            let copy = [Byte](bitPatterns: written)
+            let copy = written
             let again = try coder.parse(copy.span)
             #expect(again == value)
             let clock = ContinuousClock()
@@ -34,7 +34,7 @@
                 let start = clock.now
                 _ = try coder.parse(bytes.span)
                 let between = clock.now
-                var buffer: [UInt8] = []
+                var buffer: [Byte] = []
                 try coder.serialize(value, into: &buffer)
                 writing.append(between.duration(to: clock.now))
                 reading.append(start.duration(to: between))
