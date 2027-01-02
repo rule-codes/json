@@ -119,7 +119,7 @@ extension JSON.Span.Stream {
     }
 
     package func position(at offset: UInt64) -> IETF.RFC.`8259`.Position {
-        inner.scanner.place(at: Text.Position(Ordinal(UInt(clamping: offset))))
+        inner.scanner.place(at: Text.Position(UInt(clamping: offset)))
     }
 }
 

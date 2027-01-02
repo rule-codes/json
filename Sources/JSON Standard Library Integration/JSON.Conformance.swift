@@ -52,3 +52,6 @@ extension JSON.Conformance: JSON.Coding {
         }
     }
 }
+
+extension JSON.Conformance: Swift.Equatable {}
+extension JSON.Conformance: Swift.Hashable {}

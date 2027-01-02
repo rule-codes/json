@@ -38,7 +38,8 @@
     }
 
     @Suite struct `JSON.Conformance Tests` {
-        static let text = #"{"people":[{"name":"A","address":{"street":"S","numbers":[1,2]},"former":[],"work":null},{"name":"B","address":{"street":"T","numbers":[]},"former":[{"street":"U","numbers":[3]}],"work":null}]}"#
+        static let text =
+            #"{"people":[{"name":"A","address":{"street":"S","numbers":[1,2]},"former":[],"work":null},{"name":"B","address":{"street":"T","numbers":[]},"former":[{"street":"U","numbers":[3]}],"work":null}]}"#
 
         fileprivate static let team = Team(people: [
             Person(name: "A", address: Address(street: "S", numbers: [1, 2]), former: [], work: nil),

@@ -4,12 +4,17 @@ import JSON
 extension JSON.Decoder {
 
     internal func failure<Value>(_ error: DecodingError, decoding type: Value.Type) -> (place: UInt64, failure: JSON.Error) {
+        func expected(_ type: Any.Type) -> Swift::String {
+            if type == (any UnkeyedDecodingContainer).self { return "array" }
+            let name = "\(type)"
+            return name.hasPrefix("KeyedDecodingContainer<") ? "object" : name
+        }
         let (found, isWhole) = reached(error.codingPath)
         let place = if case .text(let document) = found.source { document.start } else { UInt64.zero }
         let failure: JSON.Error =
             switch error {
             case .typeMismatch(let type, _), .valueNotFound(let type, _):
-                .typeMismatch(expected: Self.name(type), got: isWhole ? found.kind : "nothing")
+                .typeMismatch(expected: expected(type), got: isWhole ? found.kind : "nothing")
 
             case .keyNotFound(let key, _): .missingKey(key.stringValue)
             case .dataCorrupted(let context): .typeMismatch(expected: "\(type)", got: context.reason)
@@ -38,11 +43,5 @@ extension JSON.Decoder {
         } catch {
             return nil
         }
-    }
-
-    private static func name(_ type: Any.Type) -> Swift::String {
-        if type == (any UnkeyedDecodingContainer).self { return "array" }
-        let name = "\(type)"
-        return name.hasPrefix("KeyedDecodingContainer<") ? "object" : name
     }
 }
