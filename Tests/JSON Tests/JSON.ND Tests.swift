@@ -42,7 +42,7 @@ extension `JSON.ND Tests` {
 
     typealias Example = (bytes: [Byte], message: Result<JSON, JSON.Error>)
 
-    static func text(_ text: Swift.String) -> [Byte] { text.utf8.map { Byte(bitPattern: $0) } }
+    static func text(_ text: Swift.String) -> [Byte] { [Byte](utf8: text) }
 
     static func value(_ text: Swift.String) -> Result<JSON, JSON.Error> {
         do throws(JSON.Error) { return .success(try JSON.parse(text)) } catch { return .failure(error) }

@@ -301,7 +301,7 @@ extension `IETF.RFC.8259 Tests` {
         @Test(arguments: [[0x22, 0xFF, 0x22], [0x22, 0xC0, 0xAF, 0x22], [0x22, 0xED, 0xBA, 0xAD, 0x22], [0x7B, 0x22, 0xFF, 0x22, 0x3A, 0x31, 0x7D]] as [[UInt8]])
         func `bytes that are not UTF-8 are refused`(_ octets: [UInt8]) {
             #expect {
-                try JSON.Decode.parse(octets.map(Byte.init(bitPattern:)))
+                try JSON.Decode.parse([Byte](bitPatterns: octets))
             } throws: { error in
                 guard case .invalidUTF8 = error as? IETF.RFC.`8259`.Error else { return false }
                 return true
@@ -311,7 +311,7 @@ extension `IETF.RFC.8259 Tests` {
         @Test
         func `a member is read under its own code units only`() throws {
             let coder = JSON.Object(JSON.Member("\u{e9}", JSON.String()))
-            let text = [UInt8](#"{"e\u0301": "decomposed", "\u00e9": "composed"}"#.utf8).map(Byte.init(bitPattern:))
+            let text = [Byte](utf8: #"{"e\u0301": "decomposed", "\u00e9": "composed"}"#)
             #expect(try Self.read(coder, from: text.span) == "composed")
         }
 

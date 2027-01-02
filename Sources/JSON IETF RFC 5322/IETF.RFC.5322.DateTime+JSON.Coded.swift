@@ -15,7 +15,7 @@
         @usableFromInline
         internal static func validated(_ text: consuming String) throws(JSON.Error) -> IETF.RFC.`5322`.DateTime {
             do throws(IETF.RFC.`5322`.DateTime.Error) {
-                var input = ArraySlice(text.utf8.map { Byte($0) })
+                var input = ArraySlice([Byte](bitPatterns: text.utf8))
                 return try IETF.RFC.`5322`.DateTime.Coder<ArraySlice<Byte>, [Byte]>().parse(&input)
             } catch {
                 throw .typeMismatch(expected: "RFC 5322 date-time", got: "\"\(text)\" (\(error))")

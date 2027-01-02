@@ -10,7 +10,7 @@
         internal static func jsonValue(_ text: consuming Swift::String) throws(JSON.Error) -> IETF.RFC.`4291`.IPv6.Address {
             let text = copy text
             do throws(IETF.RFC.`4291`.IPv6.Address.Error) {
-                return try IETF.RFC.`4291`.IPv6.Address(ascii: text.utf8.map { Byte($0) })
+                return try IETF.RFC.`4291`.IPv6.Address(ascii: [Byte](bitPatterns: text.utf8))
             } catch {
                 throw .typeMismatch(expected: "IPv6 address", got: "\"\(text)\"")
             }

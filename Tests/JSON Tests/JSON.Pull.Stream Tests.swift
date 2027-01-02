@@ -10,7 +10,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `next emits objectStart and objectEnd for empty object`() throws {
-            let bytes: [Byte] = "{}".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "{}")
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -23,7 +23,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `next emits arrayStart and arrayEnd for empty array`() throws {
-            let bytes: [Byte] = "[]".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "[]")
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -36,7 +36,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `next emits comma colon string number sequence`() throws {
-            let bytes: [Byte] = #"{"a":1,"b":2}"#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #"{"a":1,"b":2}"#)
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -59,7 +59,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `next emits null`() throws {
-            let bytes: [Byte] = "null".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "null")
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -71,7 +71,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `next emits true`() throws {
-            let bytes: [Byte] = "true".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "true")
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -82,7 +82,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `next emits false`() throws {
-            let bytes: [Byte] = "false".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "false")
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -93,7 +93,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `currentString decodes ASCII payload`() throws {
-            let bytes: [Byte] = #""hello""#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #""hello""#)
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -105,7 +105,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `currentString decodes escape sequences`() throws {
-            let bytes: [Byte] = #""a\nb\tc\"d""#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #""a\nb\tc\"d""#)
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -117,7 +117,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `currentString decodes unicode escape`() throws {
-            let bytes: [Byte] = #""é""#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #""é""#)
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -130,7 +130,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
         @Test
         func `currentString decodes surrogate pair`() throws {
 
-            let bytes: [Byte] = #""😀""#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #""😀""#)
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -142,7 +142,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `currentNumber decodes integer`() throws {
-            let bytes: [Byte] = "42".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "42")
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -154,7 +154,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `currentNumber decodes negative integer`() throws {
-            let bytes: [Byte] = "-123".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "-123")
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -166,7 +166,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `currentNumber decodes floating point`() throws {
-            let bytes: [Byte] = "3.14".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "3.14")
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -178,7 +178,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `currentNumber decodes scientific notation`() throws {
-            let bytes: [Byte] = "1.5e10".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "1.5e10")
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -190,7 +190,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `isPristine true at init`() throws {
-            let bytes: [Byte] = #"{"a":1}"#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #"{"a":1}"#)
             bytes.withUnsafeBufferPointer { (buf: UnsafeBufferPointer<Byte>) in
                 let span = unsafe buf.span
                 let stream = Lexer.Pull.Stream<IETF.RFC.`8259`.Pull.Tokens>(span)
@@ -200,7 +200,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `isPristine false after next`() throws {
-            let bytes: [Byte] = #"{"a":1}"#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #"{"a":1}"#)
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -213,7 +213,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `isPristine false after skipValue`() throws {
-            let bytes: [Byte] = #"{"a":1}"#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #"{"a":1}"#)
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -226,7 +226,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `skipValue skips a string`() throws {
-            let bytes: [Byte] = #""skip me",42"#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #""skip me",42"#)
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -240,7 +240,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `skipValue skips a number`() throws {
-            let bytes: [Byte] = #"3.14,"after""#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #"3.14,"after""#)
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -254,7 +254,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `skipValue skips a literal`() throws {
-            let bytes: [Byte] = #"null,true,false,42"#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #"null,true,false,42"#)
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -272,7 +272,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `skipValue skips a nested object`() throws {
-            let bytes: [Byte] = #"{"nested":{"a":1,"b":[1,2,3]}},42"#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #"{"nested":{"a":1,"b":[1,2,3]}},42"#)
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -287,7 +287,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
         @Test
         func `skipValue inside object skips remaining members`() throws {
 
-            let bytes: [Byte] = #"{"a":1,"b":2,"c":3},42"#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #"{"a":1,"b":2,"c":3},42"#)
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -319,7 +319,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `skipValue handles nested arrays`() throws {
-            let bytes: [Byte] = #"[[1,2],[3,[4,5]]],99"#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #"[[1,2],[3,[4,5]]],99"#)
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -333,7 +333,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `skipValue handles escaped quote in string`() throws {
-            let bytes: [Byte] = #""skip \"this\" too",42"#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #""skip \"this\" too",42"#)
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -347,7 +347,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `depth exceeded throws`() throws {
-            let bytes: [Byte] = "[[[[[]]]]]".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "[[[[[]]]]]")
             bytes.withUnsafeBufferPointer { (buf: UnsafeBufferPointer<Byte>) in
                 let span = unsafe buf.span
                 var stream = Lexer.Pull.Stream<IETF.RFC.`8259`.Pull.Tokens>(span, limit: 3)
@@ -371,7 +371,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `malformed null throws`() throws {
-            let bytes: [Byte] = "nulX".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "nulX")
             bytes.withUnsafeBufferPointer { (buf: UnsafeBufferPointer<Byte>) in
                 let span = unsafe buf.span
                 var stream = Lexer.Pull.Stream<IETF.RFC.`8259`.Pull.Tokens>(span)
@@ -393,7 +393,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
         @Test
         func `malformed number throws`() throws {
 
-            let bytes: [Byte] = "007".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "007")
             bytes.withUnsafeBufferPointer { (buf: UnsafeBufferPointer<Byte>) in
                 let span = unsafe buf.span
                 var stream = Lexer.Pull.Stream<IETF.RFC.`8259`.Pull.Tokens>(span)
@@ -415,7 +415,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `unterminated string throws`() throws {
-            let bytes: [Byte] = #""unterminated"#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #""unterminated"#)
             bytes.withUnsafeBufferPointer { (buf: UnsafeBufferPointer<Byte>) in
                 let span = unsafe buf.span
                 var stream = Lexer.Pull.Stream<IETF.RFC.`8259`.Pull.Tokens>(span)
@@ -437,7 +437,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `unknown byte throws`() throws {
-            let bytes: [Byte] = "@".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "@")
             bytes.withUnsafeBufferPointer { (buf: UnsafeBufferPointer<Byte>) in
                 let span = unsafe buf.span
                 var stream = Lexer.Pull.Stream<IETF.RFC.`8259`.Pull.Tokens>(span)
@@ -462,7 +462,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `next skips leading whitespace`() throws {
-            let bytes: [Byte] = "   \n\t  null".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "   \n\t  null")
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -473,7 +473,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `next skips whitespace between tokens`() throws {
-            let bytes: [Byte] = #"{   "key"   :   42   }"#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #"{   "key"   :   42   }"#)
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -501,7 +501,7 @@ extension `IETF.RFC.8259.Pull.Tokens Tests` {
 
         @Test
         func `next on whitespace-only returns nil`() throws {
-            let bytes: [Byte] = "   \n   ".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "   \n   ")
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span

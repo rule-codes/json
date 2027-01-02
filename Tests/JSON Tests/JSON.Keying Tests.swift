@@ -29,7 +29,7 @@ extension `JSON.Keying Tests` {
             let key: Map<Cardinal, String, JSON.Error>.Coder<JSON.Count> = Map.Coder(
                 upstream: JSON.Count(),
                 forward: { (count: Cardinal) throws(JSON.Error) in String(repeating: "a", count: Int(UInt(count))) },
-                backward: { (name: String) throws(JSON.Error) in Cardinal(UInt(name.count)) }
+                backward: { (name: String) throws(JSON.Error) in Cardinal(counting: name) }
             )
             let coder = JSON.Dictionary(key: key, value: JSON.Count())
             let text = #"{"3":1}"#

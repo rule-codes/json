@@ -10,7 +10,7 @@ extension `JSON.Decode Tests` {
 
         @Test
         func `Span parses structural tokens via [Byte] path`() throws {
-            let bytes: [Byte] = "[{},[]]".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "[{},[]]")
             let value = try JSON.Decode.parse(bytes)
 
             #expect(value.array?.count == 2)

@@ -278,7 +278,7 @@ extension `JSON.Decoder Tests` {
             @Test(arguments: [#"["\ud800"]"#, #"{"\udc00":1}"#, "[1e999]", "[01]", #"["\x"]"#, "[\u{1}]", #"{"a":-}"#])
             func `a text that is no JSON is refused as a whole, before a part of it is read`(text: String) {
                 #expect {
-                    try JSON.decode([String].self, from: text.utf8.map(Byte.init(bitPattern:)))
+                    try JSON.decode([String].self, from: [Byte](bitPatterns: text.utf8))
                 } throws: { error in
                     guard case .dataCorrupted(let context) = error as? DecodingError else { return false }
                     return context.debugDescription == "The given data was not valid JSON." && context.codingPath.isEmpty
@@ -287,7 +287,7 @@ extension `JSON.Decoder Tests` {
 
             @Test
             func `a number that no double holds is refused where it is read`() {
-                let bytes = #"{"value":1e999}"#.utf8.map(Byte.init(bitPattern:))
+                let bytes = [Byte](utf8: #"{"value":1e999}"#)
                 #expect(throws: DecodingError.self) { try JSON.decode([String: Double].self, from: bytes) }
             }
 

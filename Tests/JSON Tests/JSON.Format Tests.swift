@@ -132,7 +132,7 @@
 
         #if IETF_RFC_3986 && IETF_RFC_4648 && IETF_RFC_9562 && Tagged && Text && Time
             @Test func `each type of another package is a member of one record, as JSON and as CBOR`() throws {
-                let bytes = [[], [0], [251, 255, 254]].map { (octets: [UInt8]) in octets.map { Byte($0) } }
+                let bytes = [[], [0], [251, 255, 254]].map { (octets: [UInt8]) in [Byte](bitPatterns: octets) }
                 try check(
                     Coder::Coder.Samples(
                         Coder::Coder.Sample([try IETF.RFC.`3986`.URI("https://example.com/a?b=%20#c"), try IETF.RFC.`3986`.URI("urn:isbn:1")]),

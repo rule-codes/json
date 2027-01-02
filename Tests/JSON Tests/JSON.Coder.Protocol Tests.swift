@@ -11,7 +11,7 @@ extension `JSON.Coder Tests` {
 
         @Test
         func `parse via Coder.Protocol surface returns IETF.RFC.8259.Value`() throws {
-            let bytes: [Byte] = "true".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "true")
             let coder = JSON.Coder()
             var span = bytes.span
             let value = try coder.parse(&span)
@@ -21,7 +21,7 @@ extension `JSON.Coder Tests` {
 
         @Test
         func `parse via Coder.Protocol surface throws Either left on malformed JSON`() throws {
-            let bytes: [Byte] = "{not json".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "{not json")
             let coder = JSON.Coder()
             var span = bytes.span
             do throws(JSON.Coder.Failure) {
@@ -49,7 +49,7 @@ extension `JSON.Coder Tests` {
 
         @Test
         func `round-trip via Coder.Protocol surface preserves value`() throws {
-            let inputBytes: [Byte] = "[1,2,3]".utf8.map(Byte.init(bitPattern:))
+            let inputBytes: [Byte] = [Byte](utf8: "[1,2,3]")
             let coder = JSON.Coder()
 
             var inputSpan = inputBytes.span
@@ -58,7 +58,7 @@ extension `JSON.Coder Tests` {
             var outputBuffer: [UInt8] = []
             try coder.serialize(parsed, into: &outputBuffer)
 
-            let outputBytes: [Byte] = outputBuffer.map(Byte.init(bitPattern:))
+            let outputBytes: [Byte] = [Byte](bitPatterns: outputBuffer)
             var outputSpan = outputBytes.span
             let reparsed = try coder.parse(&outputSpan)
 

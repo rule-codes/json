@@ -10,7 +10,7 @@ extension `JSON.Assemble Tests` {
 
         @Test
         func `Assemble.from short-circuits at position 0 and returns parsed value`() throws {
-            let bytes: [Byte] = #"{"name":"alice","age":30,"tags":["x","y"]}"#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #"{"name":"alice","age":30,"tags":["x","y"]}"#)
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -32,7 +32,7 @@ extension `JSON.Assemble Tests` {
         @Test
         func `Assemble.from slow path after partial advance rebuilds via events`() throws {
 
-            let bytes: [Byte] = #"[1,2,3]"#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #"[1,2,3]"#)
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -48,7 +48,7 @@ extension `JSON.Assemble Tests` {
 
         @Test
         func `Assemble.from on null produces .null value`() throws {
-            let bytes: [Byte] = "null".utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: "null")
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in
                 let span = unsafe buf.span
@@ -61,7 +61,7 @@ extension `JSON.Assemble Tests` {
         @Test
         func `Assemble.from output matches public JSON.Decode.parse output`() throws {
 
-            let bytes: [Byte] = #"{"a":1,"b":[true,null,"s"]}"#.utf8.map(Byte.init(bitPattern:))
+            let bytes: [Byte] = [Byte](utf8: #"{"a":1,"b":[true,null,"s"]}"#)
             let direct = try JSON.Decode.parse(bytes)
             try bytes.withUnsafeBufferPointer {
                 (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) in

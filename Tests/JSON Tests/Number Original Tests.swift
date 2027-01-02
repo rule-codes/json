@@ -17,7 +17,7 @@ extension `Number Original Tests`.`Number Original` {
 }
 
 private func pullNumber(_ text: String) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Number {
-    let bytes: [Byte] = text.utf8.map(Byte.init(bitPattern:))
+    let bytes: [Byte] = [Byte](utf8: text)
     return try bytes.withUnsafeBufferPointer {
         (buf: UnsafeBufferPointer<Byte>) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Number in
         let span = unsafe buf.span
@@ -28,7 +28,7 @@ private func pullNumber(_ text: String) throws(IETF.RFC.`8259`.Error) -> IETF.RF
 }
 
 private func decodeNumber(_ text: String) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Number {
-    let bytes: [Byte] = text.utf8.map(Byte.init(bitPattern:))
+    let bytes: [Byte] = [Byte](utf8: text)
     let value = try JSON.Decode.parse(bytes)
     guard case .number(let number) = value else {
         Issue.record("expected a number, got \(value)")

@@ -151,7 +151,7 @@ private struct Broken: JSON.Coding {
     }
 
     @Test func `a string that is not UTF-8 is refused where it goes wrong`() {
-        let bytes = ([0x22, 0x61, 0xFF, 0x22] as [UInt8]).map(Byte.init(bitPattern:))
+        let bytes = [Byte](bitPatterns: [0x22, 0x61, 0xFF, 0x22])
         let parse = JSON.parse
         #expect(throws: Self.syntax("Invalid UTF-8 sequence", column: 3)) { try parse(bytes) }
         do throws(JSON.Error.Located) {
@@ -168,7 +168,7 @@ private struct Broken: JSON.Coding {
             _ = try JSON.parse.located().parse(text)
             Issue.record("\(text) was read")
         } catch {
-            #expect(error.offset == Text.Position(Ordinal(offset)))
+            #expect(error.offset == Text.Position(offset))
         }
     }
 

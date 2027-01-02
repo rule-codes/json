@@ -40,7 +40,7 @@
                 let codes = [try ISO.`639`.Alpha2("nl"), try ISO.`639`.Alpha2("fr")]
                 #expect(try [ISO.`639`.Alpha2](jsonString: codes.json.serialize()) == codes)
                 #expect(
-                    try [ISO.`639`.Alpha2].from(eventDecodingJsonBytes: codes.json.serialize().utf8.map(Byte.init(bitPattern:)))
+                    try [ISO.`639`.Alpha2].from(eventDecodingJsonBytes: [Byte](bitPatterns: codes.json.serialize().utf8))
                         == codes
                 )
             }
@@ -70,7 +70,7 @@
                     try ISO.`639`.Alpha2(jsonString: "\"zz\"")
                 }
                 #expect(throws: JSON.Error.self) {
-                    try ISO.`639`.Alpha2.from(eventDecodingJsonBytes: "\"zz\"".utf8.map(Byte.init(bitPattern:)))
+                    try ISO.`639`.Alpha2.from(eventDecodingJsonBytes: [Byte](utf8: "\"zz\""))
                 }
             }
         }

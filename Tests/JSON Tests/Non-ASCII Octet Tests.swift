@@ -30,7 +30,7 @@ extension `JSON Tests` {
         @Test(arguments: inputs)
         func `An octet of 0x80 or more is an error, never a trap`(_ input: [UInt8]) {
             #expect(throws: IETF.RFC.`8259`.Error.self) {
-                try JSON.Decode.parse(input.map(Byte.init(bitPattern:)))
+                try JSON.Decode.parse([Byte](bitPatterns: input))
             }
         }
 

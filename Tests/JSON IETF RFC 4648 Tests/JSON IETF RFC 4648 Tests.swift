@@ -20,7 +20,7 @@
 
         @Test
         func `bytes round-trip as their Base64 text`() throws {
-            let value = IETF.RFC.`4648`.Base64.Bytes(bytes: "foob".utf8.map(Byte.init(bitPattern:)))
+            let value = IETF.RFC.`4648`.Base64.Bytes(bytes: [Byte](utf8: "foob"))
             let text = #""Zm9vYg==""#
             #expect(Swift::String(decoding: try Self.coder.serialize(value), as: UTF8.self) == text)
             #expect(try Self.coder.parse(text) == value)

@@ -6,10 +6,10 @@ import Testing
 @Suite
 struct `JSON.Span.Stream Tests` {
     static func placed(_ text: String, at offset: UInt) -> String {
-        let bytes: [Byte] = Array(text.utf8).map { Byte($0) }
+        let bytes: [Byte] = [Byte](bitPatterns: text.utf8)
         let span = bytes.span
         let scanner = Lexer::Lexer.Scanner(span)
-        return scanner.place(at: Text.Position(Ordinal(offset))).description
+        return scanner.place(at: Text.Position(offset)).description
     }
 
     #if os(macOS) || os(Linux) || os(Windows)
@@ -26,7 +26,7 @@ struct `JSON.Span.Stream Tests` {
     func `an array walked one element at a time gives each element as the whole document has it`() throws {
         let text = #"[{"name": "a", "lines": [1, 2]}, {"name": "b"}, 3, "four"]"#
         let whole = try JSON.parse(text)
-        let bytes: [Byte] = Array(text.utf8).map { Byte($0) }
+        let bytes: [Byte] = [Byte](utf8: text)
         var elements: [JSON] = []
         let span = bytes.span
         var events = JSON.Span.Stream(span)
@@ -40,7 +40,7 @@ struct `JSON.Span.Stream Tests` {
 
     @Test
     func `the offset around a skipped value cuts that value out of the text`() throws {
-        let bytes: [Byte] = Array(#"{"a": [1, [2]], "b": 3}"#.utf8).map { Byte($0) }
+        let bytes: [Byte] = [Byte](utf8: #"{"a": [1, [2]], "b": 3}"#)
         let span = bytes.span
         var events = JSON.Span.Stream(span)
         try events.expect(.objectStart)
@@ -51,11 +51,11 @@ struct `JSON.Span.Stream Tests` {
         #expect(events.offset == events.position().offset)
         let start = Int(bitPattern: events.offset)
         try events.skip()
-        #expect(Array(bytes[start..<Int(bitPattern: events.offset)]) == Array("[1, [2]]".utf8).map { Byte($0) })
+        #expect(Array(bytes[start..<Int(bitPattern: events.offset)]) == [Byte](utf8: "[1, [2]]"))
     }
 
     static func walked(_ text: String) throws -> [String: [JSON]] {
-        let bytes: [Byte] = Array(text.utf8).map { Byte($0) }
+        let bytes: [Byte] = [Byte](bitPatterns: text.utf8)
         let span = bytes.span
         var events = JSON.Span.Stream(span)
         var members: [String: [JSON]] = [:]

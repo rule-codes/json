@@ -36,7 +36,7 @@ extension `JSON.Tree Tests` {
 
         @Test
         func `A count round-trips through its coder, from 0 to the largest`() throws {
-            for count: Cardinal in [0, 7, Cardinal(UInt.max)] {
+            for count: Cardinal in [0, 7, Cardinal.max] {
                 let text = String(decoding: try Cardinal.coder.serialize(count), as: UTF8.self)
                 #expect(text == count.description)
                 #expect(try Cardinal.coder.parse(text) == count)
